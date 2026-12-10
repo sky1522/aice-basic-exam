@@ -87,3 +87,24 @@ export function opToken(op) {
 }
 
 export function opsSignature(ops) { return ops.length ? ops.map(opToken).join('|') : 'raw'; }
+
+export function produced(op) {
+  const { type: t, col: c } = op;
+  if (t === 'filter') return null;
+  if (t === 'impute') return [c + SUFFIX.impute];
+  if (t === 'scale') return [c + (op.method === 'minmax' ? SUFFIX.minmax : SUFFIX.standard)];
+  if (t === 'quantile') return [c + SUFFIX.quantile];
+  if (t === 'encode' && op.method === 'ordinal') return [c + SUFFIX.ordinal];
+  return [c + '_*'];
+}
+
+// 학습 키용 서명 (tools/pyops.py relevant_sig 와 동일)
+export function relevantSig(ops, cols) {
+  const set = new Set(cols), toks = new Set();
+  for (const o of ops) {
+    const p = produced(o);
+    const hit = p === null || p.some(x => (x.endsWith('*') ? [...set].some(c => c.startsWith(x.slice(0, -1))) : set.has(x)));
+    if (hit) toks.add(opToken(o));
+  }
+  return toks.size ? [...toks].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join('|') : 'raw';
+}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AICE BASIC 실전 모의고사</title>
+<link rel="stylesheet" href="assets/css/exam.css">
+<script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js" integrity="sha384-gKF7EaMDoWW1zLWkouldmVWF5jqEKrAswAciW73iNzqlomabVVPO60XkJvL5q/Ie" crossorigin="anonymous" defer></script>
+</head>
+<body data-view="sheet">
+<header class="exam-bar">
+  <div class="eb-l"><span class="entry-badge sm">AICE BASIC</span><span id="round-t" class="round-t"></span></div>
+  <div class="eb-tabs"><button data-tab="sheet" class="on">문제</button><button data-tab="aidu">AIDU</button></div>
+  <div class="eb-r"><span class="timer-l">남은 시간</span><span id="timer" class="timer">60:00</span><button id="submit" class="btn primary">답안 제출</button></div>
+</header>
+<div class="exam-body">
+  <aside id="sheet" class="sheet"></aside>
+  <section id="aidu-root" class="aidu-root">불러오는 중...</section>
+</div>
+<div id="result" class="result"></div>
+<script type="module" src="assets/js/exam/app.js"></script>
+</body>
+</html>

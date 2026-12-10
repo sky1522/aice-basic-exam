@@ -1,0 +1,183 @@
+{
+ "round": 2,
+ "questions": [
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>part_machining.csv</code> 파일을 가져와 기초정보분석을 수행했다. <b>전체 데이터</b> 기준 <code>operator_years</code>의 결측치(missing) 개수를 쓰시오.",
+   "answer": 160,
+   "tol": 0,
+   "explain": "데이터 범위를 전체 행 수로 바꿔야 한다. 기본값 1000행으로 분석하면 앞 1000행의 결측치만 센다.",
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 데이터 기준 <code>machining_min</code>의 중앙값(median)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 23.29,
+   "tol": 0.011,
+   "explain": "기초정보분석 → median ≈ 23.2900.",
+   "id": "q2"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "전체 데이터 기준 <code>machining_min</code>의 왜도(skewness) 값으로 판단한 분포의 모양으로 옳은 것은?",
+   "choices": [
+    "완전한 좌우 대칭 분포이다.",
+    "오른쪽(큰 값 쪽)으로 꼬리가 긴 분포이다.",
+    "모든 값이 같은 상수 분포이다.",
+    "왼쪽(작은 값 쪽)으로 꼬리가 긴 분포이다."
+   ],
+   "answer": 2,
+   "explain": "skewness ≈ 2.619. 양수면 오른쪽 꼬리(큰 값 일부가 평균을 끌어올림), 음수면 왼쪽 꼬리.",
+   "id": "q3"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>machining_min</code>와 <b>양의 상관계수가 가장 큰</b> 컬럼은?",
+   "choices": [
+    "<code>spindle_rpm</code>",
+    "<code>operator_years</code>",
+    "<code>hole_count</code>",
+    "<code>tolerance_um</code>"
+   ],
+   "answer": 3,
+   "explain": "<code>hole_count</code> ≈ 0.422.",
+   "id": "q4"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 데이터로 <code>machining_min</code>의 박스차트를 그렸을 때 <b>q3</b>(3사분위수) 값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 30.02,
+   "tol": 0.011,
+   "explain": "박스차트에 마우스를 올리면 q3가 표시된다. 기초정보분석의 q3와 같은 값이다.",
+   "id": "q5"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "데이터 가공 메뉴에서 아래와 같이 결측치를 처리하려 한다. <code>feed_rate</code>의 결측치에 채워지는 값을 쓰시오.",
+   "bullets": [
+    "<code>feed_rate</code> → 결측치 처리 imputer, strategy <b>median</b>",
+    "<code>operator_years</code> → 결측치 처리 imputer, strategy <b>median</b>",
+    "<code>diameter_mm</code> → 결측치 처리 imputer, strategy <b>median</b>",
+    "<code>material</code> → 결측치 처리 imputer, strategy <b>most_frequent</b>",
+    "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>part_machining.csv</code>)"
+   ],
+   "answer": 0.226,
+   "tol": 0.0011,
+   "explain": "median 전략은 결측치를 제외한 중앙값(0.2255)으로 채워 <code>feed_rate_IM</code> 컬럼을 만든다.",
+   "id": "q6"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "위 가공에서 <code>material</code>의 결측치를 most_frequent로 처리할 때 채워지는 값을 쓰시오.",
+   "answer": "steel",
+   "explain": "최빈값 1위 = steel.",
+   "id": "q7"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "가공 후 저장한 <code>part_machining_processed.csv</code>로 학습할 때, 입력 컬럼 선택에 대한 설명으로 <b>옳은 것</b>은?",
+   "choices": [
+    "결측치가 있는 원본 컬럼을 입력으로 넣으면 학습 오류가 나므로, 가공으로 만든 _IM 컬럼을 입력으로 써야 한다.",
+    "원본 컬럼을 넣어도 AIDU가 자동으로 결측치를 채우고 학습한다.",
+    "결측치는 딥러닝에서만 문제가 되고 머신러닝에서는 상관없다.",
+    "_IM 컬럼은 학습 입력으로 사용할 수 없다."
+   ],
+   "answer": 1,
+   "explain": "가공 데이터에는 원본(결측 포함)과 _IM(결측 없음)이 함께 있다. 원본 컬럼을 같이 선택하면 오류가 난다.",
+   "id": "q8"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "위 가공 후 [가공데이터 저장]을 누르면 만들어지는 파일 이름을 쓰시오.",
+   "answer": "part_machining_processed.csv",
+   "accept": [
+    "part_machining_processed"
+   ],
+   "explain": "저장 파일명은 <code>원본이름_processed.csv</code>.",
+   "id": "q9"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "머신러닝 메뉴에서 출력 컬럼으로 <code>machining_min</code>를 선택하면 자동으로 지정되는 <b>데이터 타입 · 문제 유형 · 교차검증</b>의 조합은?",
+   "choices": [
+    "Categorical · 분류 · stratifiedkfold",
+    "Numeric · 분류 · stratifiedkfold",
+    "Categorical · 회귀 · kfold",
+    "Numeric · 회귀 · kfold"
+   ],
+   "answer": 4,
+   "explain": "숫자형 출력은 Numeric(회귀), 교차검증 기본값 kfold. 가공 시간은 연속값이므로 그대로 회귀로 학습한다.",
+   "id": "q10"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "아래 조건으로 머신러닝 학습을 수행했을 때 <b>R2</b>가 가장 높은 모델은?",
+   "bullets": [
+    "데이터: <code>part_machining_processed.csv</code>",
+    "출력 컬럼: <code>machining_min</code> · 데이터 타입 <b>Numeric</b>",
+    "입력 컬럼: <code>material_IM</code>, <code>machine_type</code>, <code>line_no</code>, <code>shift</code>, <code>part_length_mm</code>, <code>diameter_mm_IM</code>, <code>hole_count</code>, <code>tolerance_um</code>, <code>spindle_rpm</code>, <code>feed_rate_IM</code>, <code>operator_years_IM</code>, <code>tool_wear_min</code>",
+    "학습 데이터 비율 <b>75%</b> · 교차검증 <b>kfold</b> · fold <b>5</b>",
+    "불균형 처리 <b>없음</b> · 이상치 <b>포함</b> · 그 외 기본값"
+   ],
+   "choices": [
+    "Light Gradient Boosting Machine",
+    "K Neighbors Regressor",
+    "Linear Regression",
+    "Random Forest Regressor"
+   ],
+   "answer": 1,
+   "explain": "정렬 기준 R2 1위: Light Gradient Boosting Machine (0.7147).",
+   "id": "q11"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "위 문항에서 R2가 가장 높은 모델의 <b>MAE</b> 값을 결과 표에 나온 그대로(소수 넷째 자리) 쓰시오.",
+   "answer": 3.326,
+   "tol": 0.00011,
+   "explain": "Light Gradient Boosting Machine의 MAE = 3.3260. MAE는 작을수록 좋다.",
+   "id": "q12"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "아래 조건으로 딥러닝 학습을 수행했다. 결과의 <code>===== machining_min =====</code> 아래 <b>r2</b> 값을 소수점 넷째 자리에서 반올림하여 셋째 자리까지 쓰시오.",
+   "bullets": [
+    "데이터: <code>part_machining_processed.csv</code>",
+    "출력 컬럼: <code>machining_min</code> · 타입 <b>Numerical</b> · Activation <b>linear</b> · FC Layers <b>2</b> · FC Size <b>64</b> · Dropout <b>0.1</b>",
+    "입력 컬럼: <code>material_IM</code>, <code>machine_type</code>, <code>line_no</code>, <code>shift</code>, <code>part_length_mm</code>, <code>diameter_mm_IM</code>, <code>hole_count</code>, <code>tolerance_um</code>, <code>spindle_rpm</code>, <code>feed_rate_IM</code>, <code>operator_years_IM</code>, <code>tool_wear_min</code>",
+    "Encoder: <code>material_IM</code>=sparse, <code>machine_type</code>=sparse, <code>shift</code>=sparse (나머지 수치형은 passthrough)",
+    "Epochs <b>30</b> · Batch Size <b>128</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b>"
+   ],
+   "answer": 0.761,
+   "tol": 0.0011,
+   "explain": "r2 ≈ 0.7608.",
+   "id": "q13"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "회귀 모델 평가지표 중 <b>값이 클수록(1에 가까울수록) 좋은</b> 지표는?",
+   "choices": [
+    "R2",
+    "MSE",
+    "MAE",
+    "RMSE"
+   ],
+   "answer": 1,
+   "explain": "MAE·MSE·RMSE는 오차라 작을수록 좋고, R2(결정계수)는 1에 가까울수록 좋다.",
+   "id": "q14"
+  }
+ ]
+}

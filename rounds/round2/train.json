@@ -1,0 +1,90 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "feed_rate",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "operator_years",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "diameter_mm",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "material",
+      "strategy": "most_frequent"
+    }
+  ],
+  "ml": {
+    "out": "machining_min",
+    "dtype": "Numeric",
+    "inputs": [
+      "material_IM",
+      "machine_type",
+      "line_no",
+      "shift",
+      "part_length_mm",
+      "diameter_mm_IM",
+      "hole_count",
+      "tolerance_um",
+      "spindle_rpm",
+      "feed_rate_IM",
+      "operator_years_IM",
+      "tool_wear_min"
+    ],
+    "ratio": 0.75,
+    "cv": "kfold",
+    "folds": 5,
+    "imbalance": "없음",
+    "outlier": "포함"
+  },
+  "dl": {
+    "out": "machining_min",
+    "outType": "Numerical",
+    "inputs": [
+      "material_IM",
+      "machine_type",
+      "line_no",
+      "shift",
+      "part_length_mm",
+      "diameter_mm_IM",
+      "hole_count",
+      "tolerance_um",
+      "spindle_rpm",
+      "feed_rate_IM",
+      "operator_years_IM",
+      "tool_wear_min"
+    ],
+    "outCfg": {
+      "activation": "linear",
+      "fcLayers": 2,
+      "fcSize": 64,
+      "dropout": 0.1
+    },
+    "encoders": {
+      "material_IM": "sparse",
+      "machine_type": "sparse",
+      "line_no": "passthrough",
+      "shift": "sparse",
+      "part_length_mm": "passthrough",
+      "diameter_mm_IM": "passthrough",
+      "hole_count": "passthrough",
+      "tolerance_um": "passthrough",
+      "spindle_rpm": "passthrough",
+      "feed_rate_IM": "passthrough",
+      "operator_years_IM": "passthrough",
+      "tool_wear_min": "passthrough"
+    },
+    "epochs": 30,
+    "batch": 128,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  }
+}

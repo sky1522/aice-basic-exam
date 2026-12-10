@@ -149,6 +149,33 @@ def ops_signature(ops) -> str:
     return "|".join(op_token(o) for o in ops) if ops else "raw"
 
 
+def produced(op: dict):
+    """op가 만드는 컬럼명 목록(onehot은 접두사 표시 'col_*'), filter는 None(행 영향)."""
+    t, c = op["type"], op["col"]
+    if t == "filter":
+        return None
+    if t == "impute":
+        return [c + SUFFIX["impute"]]
+    if t == "scale":
+        return [c + SUFFIX["minmax" if op["method"] == "minmax" else "standard"]]
+    if t == "quantile":
+        return [c + SUFFIX["quantile"]]
+    if t == "encode" and op["method"] == "ordinal":
+        return [c + SUFFIX["ordinal"]]
+    return [c + "_*"]
+
+
+def relevant_sig(ops, cols) -> str:
+    """학습 키용 서명: 사용 컬럼을 만든 op + 모든 filter op 의 토큰을 정렬해 연결. 없으면 'raw'."""
+    cols = set(cols)
+    toks = set()
+    for o in ops:
+        p = produced(o)
+        if p is None or any((x[:-1] and any(c.startswith(x[:-1]) for c in cols)) if x.endswith("*") else x in cols for x in p):
+            toks.add(op_token(o))
+    return "|".join(sorted(toks)) if toks else "raw"
+
+
 def apply_ops(df: pd.DataFrame, ops) -> pd.DataFrame:
     for o in ops:
         df = apply_op(df, o)

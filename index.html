@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AICE BASIC 실전 모의고사</title>
+<link rel="stylesheet" href="assets/css/exam.css">
+</head>
+<body class="entry-page">
+<main class="entry">
+  <div class="entry-card">
+    <div class="entry-badge">AICE BASIC</div>
+    <h1>실전 모의고사</h1>
+    <p class="muted">AIDU 화면을 그대로 옮긴 연습 환경에서 60분 동안 실제 시험처럼 풀어 봅니다.</p>
+
+    <form id="gate" class="gate">
+      <label class="field"><span class="field-l">입장 코드</span>
+        <input id="code" class="inp" type="password" inputmode="numeric" autocomplete="off" placeholder="강사에게 받은 코드">
+      </label>
+      <button class="btn primary" type="submit">입장</button>
+      <p id="gate-msg" class="err"></p>
+    </form>
+
+    <section id="rounds" class="rounds" hidden>
+      <h2>회차 선택</h2>
+      <a class="round" href="exam.html?r=1"><b>1회</b><span>CNC 설비 고장 예측 (분류)</span><em id="st1"></em></a>
+      <a class="round" href="exam.html?r=2"><b>2회</b><span>금속 부품 가공 시간 예측 (회귀)</span><em id="st2"></em></a>
+      <div class="rules">
+        <h3>시험 안내</h3>
+        <ul>
+          <li>시험 시간은 <b>60분</b>, 14문항(10점×6, 5점×8), <b>80점 이상 합격</b>입니다.</li>
+          <li>[시작]하는 순간부터 시간이 흐르며, 새로고침하거나 창을 닫아도 시간은 계속 흐릅니다.</li>
+          <li>답안은 입력할 때마다 이 기기에 자동 저장됩니다. 시간이 끝나면 자동 제출됩니다.</li>
+          <li>PC 화면에 맞춰 만들었습니다. 휴대폰은 위쪽 [문제]/[AIDU] 탭으로 전환하세요.</li>
+          <li>실제 AIDU와 같은 순서로 풀기: 데이터 가져오기 → 분석 → 가공·<b>가공데이터 저장</b> → 학습.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <p class="foot muted">연습용 비공식 환경 · 데이터와 문항은 자체 제작</p>
+</main>
+<script type="module">
+const HASH = 'e7faa8b075ab5b412691a8b097ebfee4bb5fd87c448bfffc35ed519a449702ce';
+const KEY = 'aicebasic.entry';
+async function sha256(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function open() {
+  document.getElementById('gate').hidden = true;
+  document.getElementById('rounds').hidden = false;
+  for (const r of [1, 2]) {
+    const st = localStorage.getItem(`aicebasic.r${r}.submitted`) ? '결과 보기' : localStorage.getItem(`aicebasic.r${r}.startedAt`) ? '이어 풀기' : '시작';
+    document.getElementById('st' + r).textContent = st;
+  }
+}
+if (sessionStorage.getItem(KEY) === 'ok') open();
+document.getElementById('gate').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = document.getElementById('code').value.trim();
+  if (await sha256(v) === HASH) { sessionStorage.setItem(KEY, 'ok'); open(); }
+  else document.getElementById('gate-msg').textContent = '입장 코드가 올바르지 않습니다.';
+});
+</script>
+</body>
+</html>

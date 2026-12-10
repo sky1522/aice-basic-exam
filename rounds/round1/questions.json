@@ -1,0 +1,178 @@
+{
+ "round": 1,
+ "questions": [
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>cnc_failure.csv</code> 파일을 가져와 기초정보분석을 수행하려 한다. <b>전체 데이터</b>의 관측치(행) 수(num_of_obs)를 쓰시오.",
+   "answer": 4000,
+   "tol": 0,
+   "explain": "전체 4000행. 기초정보분석의 데이터 범위 기본값이 <b>1000행</b>이라 그대로 분석하면 1000이 나온다. 범위를 전체 행 수로 바꿔야 한다.",
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 데이터 기준으로 결측치(missing)가 1개 이상 있는 컬럼은 모두 몇 개인가?",
+   "answer": 4,
+   "tol": 0,
+   "explain": "기초정보분석(범위 전체)에서 각 컬럼의 missing 값을 확인한다: <code>machine_type</code>, <code>torque_nm</code>, <code>vibration_mm_s</code>, <code>coolant_level</code>.",
+   "id": "q2"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "데이터의 변수 타입에 대한 설명으로 <b>옳은 것</b>을 고르시오.",
+   "choices": [
+    "<code>machine_type</code>에는 결측치가 없다.",
+    "<code>failure</code>는 0/1 값이므로 머신러닝 메뉴에서 자동으로 Categorical로 지정된다.",
+    "<code>line_no</code>는 숫자로 표시되지만 생산 라인을 구분하는 범주형 의미의 변수이다.",
+    "<code>line_no</code>는 int64이므로 수치형 변수로만 해석해야 한다."
+   ],
+   "answer": 3,
+   "explain": "라인 번호 1·2·3은 크기 의미가 없는 구분값(범주형). failure는 int64라 AIDU가 Numeric으로 자동 지정하므로 분류하려면 Categorical로 바꿔야 한다. machine_type에는 결측치가 있다.",
+   "id": "q3"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 데이터 기준 <code>torque_nm</code>의 평균(mean)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 40.15,
+   "tol": 0.011,
+   "explain": "기초정보분석(범위 전체) → torque_nm의 mean ≈ 40.1471. 결측치는 평균 계산에서 제외된다.",
+   "id": "q4"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "시각화분석의 히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>failure</code>와의 상관계수 <b>절댓값</b>이 가장 큰 컬럼은?",
+   "choices": [
+    "<code>operating_hours</code>",
+    "<code>tool_wear_min</code>",
+    "<code>spindle_rpm</code>",
+    "<code>air_temp_c</code>"
+   ],
+   "answer": 2,
+   "explain": "<code>tool_wear_min</code>와 failure의 상관계수 ≈ 0.314. 히트맵 각 칸은 피어슨 상관계수(소수 셋째 자리).",
+   "id": "q5"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 데이터로 <code>vibration_mm_s</code>의 박스차트를 그렸을 때 <b>upper fence</b> 값을 쓰시오.",
+   "answer": 5.162,
+   "tol": 0.0011,
+   "explain": "박스차트에 마우스를 올리면 upper fence가 표시된다. Q3+1.5×IQR 이하인 실제 데이터 중 최댓값이다.",
+   "id": "q6"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "데이터 가공 메뉴에서 아래와 같이 결측치를 처리하려 한다. 이에 대한 설명으로 <b>옳은 것</b>은?",
+   "bullets": [
+    "<code>torque_nm</code> → 결측치 처리 imputer, strategy <b>mean</b>",
+    "<code>vibration_mm_s</code> → 결측치 처리 imputer, strategy <b>mean</b>",
+    "<code>coolant_level</code> → 결측치 처리 imputer, strategy <b>mean</b>",
+    "<code>machine_type</code> → 결측치 처리 imputer, strategy <b>most_frequent</b>",
+    "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>cnc_failure.csv</code>)"
+   ],
+   "choices": [
+    "<code>torque_nm_IM</code> 컬럼이 새로 추가되고, 원본 <code>torque_nm</code> 컬럼은 결측치가 있는 상태로 그대로 남는다.",
+    "원본 <code>torque_nm</code> 컬럼의 결측치가 직접 채워진다.",
+    "가공데이터를 저장하지 않아도 머신러닝 메뉴에서 _IM 컬럼을 사용할 수 있다.",
+    "결측치가 있는 행이 삭제된다."
+   ],
+   "answer": 1,
+   "explain": "imputer는 원본을 바꾸지 않고 <code>컬럼명_IM</code> 컬럼을 추가한다. 행 삭제는 missing_filter. 가공 결과는 [가공데이터 저장]을 해야 학습 메뉴에서 쓸 수 있다.",
+   "id": "q7"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "위 가공에서 <code>machine_type</code>의 결측치를 most_frequent로 처리할 때 채워지는 값을 쓰시오.",
+   "answer": "A",
+   "explain": "기초정보분석의 최빈값 상위 5(top 5)에서 1위 값 = A.",
+   "id": "q8"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "위 가공을 마친 데이터에서 <code>vibration_mm_s_IM</code>의 표준편차(sd)를 소수점 넷째 자리에서 반올림하여 셋째 자리까지 쓰시오. (전체 데이터 기준)",
+   "answer": 0.915,
+   "tol": 0.0011,
+   "explain": "평균으로 결측치를 채우면 평균은 그대로지만 표준편차는 원본(0.9334)보다 작아진다. 가공 데이터 sd ≈ 0.9146.",
+   "id": "q9"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "위 가공 후 [가공데이터 저장]을 누르면 만들어지는 파일 이름을 쓰시오.",
+   "answer": "cnc_failure_processed.csv",
+   "accept": [
+    "cnc_failure_processed"
+   ],
+   "explain": "저장 파일명은 <code>원본이름_processed.csv</code>.",
+   "id": "q10"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "머신러닝 메뉴에서 출력 컬럼으로 <code>failure</code>를 선택했을 때에 대한 설명으로 <b>옳은 것</b>은?",
+   "choices": [
+    "데이터 타입을 Categorical로 바꾸면 교차검증은 timeseries로 고정된다.",
+    "<code>failure</code>는 int64라 Numeric으로 자동 지정되므로, 데이터 타입을 Categorical로 바꿔야 분류 모델로 학습된다.",
+    "<code>failure</code>는 0/1이므로 Categorical로 자동 지정되어 그대로 분류 모델로 학습된다.",
+    "출력 컬럼의 데이터 타입은 학습 결과에 영향을 주지 않는다."
+   ],
+   "answer": 2,
+   "explain": "숫자형 출력 컬럼은 Numeric(회귀)으로 자동 지정된다. Categorical로 바꾸면 교차검증 기본값이 stratifiedkfold가 되고 분류 모델(LR·KNN·DT·RF·LightGBM)로 학습된다.",
+   "id": "q11"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "아래 조건으로 머신러닝 학습을 수행했을 때 <b>Accuracy</b>가 가장 높은 모델은?",
+   "bullets": [
+    "데이터: <code>cnc_failure_processed.csv</code>",
+    "출력 컬럼: <code>failure</code> · 데이터 타입 <b>Categorical</b>",
+    "입력 컬럼: <code>machine_type_IM</code>, <code>line_no</code>, <code>shift</code>, <code>spindle_rpm</code>, <code>torque_nm_IM</code>, <code>tool_wear_min</code>, <code>air_temp_c</code>, <code>process_temp_c</code>, <code>vibration_mm_s_IM</code>, <code>coolant_level_IM</code>, <code>operating_hours</code>, <code>maintenance_days</code>",
+    "학습 데이터 비율 <b>80%</b> · 교차검증 <b>stratifiedkfold</b> · fold <b>5</b>",
+    "불균형 처리 <b>없음</b> · 이상치 <b>포함</b> · 그 외 기본값"
+   ],
+   "choices": [
+    "Random Forest Classifier",
+    "Decision Tree Classifier",
+    "Logistic Regression",
+    "Light Gradient Boosting Machine"
+   ],
+   "answer": 1,
+   "explain": "결과 표(정렬 기준 Accuracy) 1위: Random Forest Classifier (0.8856).",
+   "id": "q12"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "위 문항과 같은 학습 결과에서 <b>AUC</b>가 가장 높은 모델의 AUC 값을 결과 표에 나온 그대로(소수 넷째 자리) 쓰시오.",
+   "answer": 0.798,
+   "tol": 0.00011,
+   "explain": "정렬 기준을 AUC로 바꾸면 1위는 Logistic Regression (0.7980). Accuracy 1위 모델과 다를 수 있다.",
+   "id": "q13"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "아래 조건으로 딥러닝 학습을 수행했다. 결과의 <code>===== failure =====</code> 아래 <b>accuracy</b> 값을 소수점 넷째 자리에서 반올림하여 셋째 자리까지 쓰시오.",
+   "bullets": [
+    "데이터: <code>cnc_failure_processed.csv</code>",
+    "출력 컬럼: <code>failure</code> · 타입 <b>Category</b> · Activation <b>softmax</b> · FC Layers <b>1</b> · FC Size <b>128</b> · Dropout <b>0.2</b>",
+    "입력 컬럼: <code>machine_type_IM</code>, <code>line_no</code>, <code>shift</code>, <code>spindle_rpm</code>, <code>torque_nm_IM</code>, <code>tool_wear_min</code>, <code>air_temp_c</code>, <code>process_temp_c</code>, <code>vibration_mm_s_IM</code>, <code>coolant_level_IM</code>, <code>operating_hours</code>, <code>maintenance_days</code>",
+    "Encoder: <code>machine_type_IM</code>=sparse, <code>shift</code>=sparse (나머지 수치형은 passthrough)",
+    "Epochs <b>20</b> · Batch Size <b>256</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b>"
+   ],
+   "answer": 0.884,
+   "tol": 0.0011,
+   "explain": "accuracy ≈ 0.8838. 출력 타입을 Category로 바꿔야 분류(softmax)로 학습된다.",
+   "id": "q14"
+  }
+ ]
+}
