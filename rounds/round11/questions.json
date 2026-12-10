@@ -1,0 +1,303 @@
+{
+ "round": 11,
+ "questions": [
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "이 데이터로 <code>monthly_rent_10k</code>를 예측하는 문제는 어떤 유형의 머신러닝 문제인가?",
+   "answer": 2,
+   "area": "문제 이해",
+   "explain": "월세는 연속된 금액(숫자)이므로 회귀다. 군집·연관규칙은 정답(타깃) 없이 패턴을 찾는 비지도 학습이다.",
+   "choices": [
+    "분류",
+    "회귀",
+    "군집",
+    "연관규칙"
+   ],
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "결측값이 하나라도 있는 변수는 모두 몇 개인가? (범주형 포함)",
+   "answer": 3,
+   "area": "기초정보분석",
+   "explain": "missing > 0: parking_cnt(160개), env_score(122개), near_subway(100개) — 범주형 near_subway도 센다.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › 기초정보분석 → 전체 컬럼 선택, 데이터 범위 = 전체 행 수 → [분석하기]",
+    "각 카드의 <b>missing</b>이 0보다 큰 변수를 센다"
+   ],
+   "id": "q2"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "분포차트(X=<code>build_year</code>, Hue=<code>region</code>)에서 <b>2023년 준공</b> 매물이 가장 많은 지역과 그 매물 수를 쓰시오. (예: 부산, 12)",
+   "answer": "서울, 102",
+   "area": "데이터 시각화",
+   "explain": "2023 이상 2024 미만 막대의 지역별 count: 서울 102, 경기 59, 인천 28, 대구 25, 부산 12, 대전 10 → 서울, 102. 구간 폭이 1이라 막대 하나가 준공연도 하나다.",
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>build_year</code>, Hue 컬럼 <code>region</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인",
+    "2023 막대에서 지역별 count 비교"
+   ],
+   "accept": [
+    "서울 102",
+    "서울,102개",
+    "서울, 102개"
+   ],
+   "id": "q3"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>monthly_rent_10k</code>의 <b>중앙값(median)</b>을 쓰시오. (소수점이 있으면 소수점 셋째 자리에서 반올림하여 둘째 자리까지)",
+   "answer": 230.0,
+   "area": "기초정보분석",
+   "explain": "median = 230 (mean 235.17과 다르다).",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 <code>monthly_rent_10k</code> 선택 → [분석하기]",
+    "결과 카드에서 <b>median</b> 확인"
+   ],
+   "id": "q4"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>monthly_rent_10k</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "answer": 2,
+   "area": "데이터 시각화",
+   "explain": "monthly_rent_10k과의 상관계수: area_m2 +0.747, supply_area_m2 +0.709, parking_cnt +0.245, build_year +0.215, env_score +0.086, floor +0.067. region은 범주형이라 히트맵에 없다.",
+   "choices": [
+    "<code>region</code>",
+    "<code>area_m2</code>",
+    "<code>build_year</code>",
+    "<code>parking_cnt</code>"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "시각화 유형 <b>히트맵</b>, 데이터 범위 = 전체 행 수, 컬럼 전체 선택 → [분석하기]",
+    "타깃 행(또는 열)의 숫자를 비교 — 부호(+/−)까지 확인"
+   ],
+   "id": "q5"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "박스차트에서 Y=<code>monthly_rent_10k</code>, X=<code>region</code>, Hue=<code>building_type</code>로 놓았을 때 <b>경기 지역의 아파트</b> 월세 중앙값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 282.0,
+   "area": "데이터 시각화",
+   "explain": "경기 × 아파트 상자(520건)의 median = 282. 경기 전체 median(223)과 다르다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>monthly_rent_10k</code>, X 컬럼 <code>region</code>, Hue 컬럼 <code>building_type</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>median</b> 값 확인",
+    "X=경기 위치의 '아파트' 색 상자 확인"
+   ],
+   "id": "q6"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "분포차트(X=<code>area_m2</code>, Hue=<code>near_subway</code>)에서 <b>near_subway=Y</b> 매물만 보았을 때 가장 높은 막대의 건수(count)를 쓰시오.",
+   "answer": 290,
+   "area": "데이터 시각화",
+   "explain": "구간 폭 5 — 25 이상 30 미만 막대 높이 = 290.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>area_m2</code>, Hue 컬럼 <code>near_subway</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인"
+   ],
+   "id": "q7"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "산점도로 <code>area_m2</code>와 <code>env_score</code>의 관계를 보았을 때 가장 알맞은 설명은?",
+   "answer": 3,
+   "area": "데이터 시각화",
+   "explain": "점들이 방향 없이 흩어져 있고 상관계수도 -0.003로 0에 가깝다 → 선형 상관관계가 거의 없다.",
+   "choices": [
+    "뚜렷한 양(+)의 선형 관계",
+    "뚜렷한 음(−)의 선형 관계",
+    "선형 상관관계가 거의 없음",
+    "U자형 비선형 관계"
+   ],
+   "steps": [
+    "데이터 분석 › 시각화 분석 → 시각화 유형 <b>산점도</b>, 데이터 범위 = 전체 행 수",
+    "컬럼 <code>area_m2</code>, <code>env_score</code> 선택 → [분석하기] → 점의 흩어진 방향 확인"
+   ],
+   "id": "q8"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "히트맵에서 <b>입력 변수끼리</b> 상관계수가 0.9 이상인 쌍을 찾아, 다중공선성을 줄이기 위해 그중 <b>타깃과의 상관이 더 낮은</b> 변수를 삭제하려 한다. 삭제할 변수는?",
+   "answer": 3,
+   "area": "데이터 가공",
+   "explain": "입력 변수 쌍 중 area_m2–supply_area_m2의 상관계수가 0.926로 유일하게 0.9 이상이다(다음으로 큰 쌍은 0.255). 타깃과의 상관: area_m2 +0.747, supply_area_m2 +0.709 → 정보가 겹치는 둘 중 supply_area_m2를 삭제한다. 다중공선성은 '입력 변수끼리' 강하게 얽힌 것이지 타깃과의 상관이 높은 것이 아니다.",
+   "choices": [
+    "<code>area_m2</code>",
+    "<code>build_year</code>",
+    "<code>supply_area_m2</code>",
+    "<code>floor</code>"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "시각화 유형 <b>히트맵</b>, 데이터 범위 = 전체 행 수, 컬럼 전체 선택 → [분석하기]",
+    "타깃 행(또는 열)의 숫자를 비교 — 부호(+/−)까지 확인",
+    "입력 변수끼리의 칸에서 0.9 이상인 쌍 찾기",
+    "데이터 가공 → <code>supply_area_m2</code> 컬럼 삭제"
+   ],
+   "id": "q9"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "박스차트(Y=<code>env_score</code>, X=<code>region</code>, Hue=<code>building_type</code>)에서 아래쪽 이상치 중 <b>가장 작은 값</b>을 가진 매물의 지역과 건물 유형은?",
+   "answer": 3,
+   "area": "데이터 시각화",
+   "explain": "맨 아래 점은 대구 × 단독주택 상자의 env_score = 0.4. 그다음 낮은 이상치: 대전·오피스텔 4, 대구·빌라 4.2, 부산·빌라 4.4.",
+   "choices": [
+    "대전 · 오피스텔",
+    "대구 · 빌라",
+    "대구 · 단독주택",
+    "부산 · 빌라"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>env_score</code>, X 컬럼 <code>region</code>, Hue 컬럼 <code>building_type</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>min</b> 값 확인",
+    "가장 아래에 찍힌 점의 툴팁에서 그룹 확인"
+   ],
+   "id": "q10"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "데이터 가공에서 아래처럼 처리했다. 새로 생긴 <code>near_subway_IM</code>에서 <b>N의 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 43.54,
+   "area": "데이터 가공",
+   "explain": "결측 100개가 모두 N으로 채워진다: (2730 + 100) / 6500 × 100 ≈ 43.5385%. 원본 near_subway의 N 비율(42.00%)과 다르다.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>supply_area_m2</code> 컬럼 삭제",
+    "<code>near_subway</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>N</b> → [보기] → [적용]"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "<code>supply_area_m2</code> 컬럼 삭제",
+    "<code>near_subway</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>N</b> → [보기] → [적용]",
+    "기초정보분석 → <code>near_subway_IM</code> 최빈값 표에서 N의 비율"
+   ],
+   "id": "q11"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "이어서 <code>env_score</code>의 결측을 <b>median</b>으로 대체했다. <code>env_score_IM</code>의 <b>Q1</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 41.2,
+   "area": "데이터 가공",
+   "explain": "중앙값(51.5)이 결측 개수만큼 늘어나 분위수가 가운데로 당겨진다: 원본 q1 41.0000 → 대체 후 q1 41.2000.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>env_score</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]"
+   ],
+   "steps": [
+    "<code>env_score</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
+    "기초정보분석 → <code>env_score_IM</code>의 q1"
+   ],
+   "id": "q12"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "이어서 아래 작업을 하고 [가공데이터 저장]했다. 저장된 <code>housing_rent_processed.csv</code>의 <b>전체 컬럼 수</b>는? (앞 문항의 가공 결과를 모두 포함)",
+   "answer": 13,
+   "area": "데이터 가공",
+   "explain": "원본 10개 → supply_area_m2 삭제 −1 → near_subway_IM·env_score_IM +2 → floor 삭제 −1 → building_type 원-핫 +4 → building_type 삭제 −1 = 13개. (원본 컬럼은 _IM이 생겨도 남아 있으므로 빼지 않는다)",
+   "tol": 0,
+   "bullets": [
+    "<code>floor</code> 컬럼 삭제",
+    "<code>building_type</code> → 데이터 변환 <b>onehot_encoder</b> → [보기] → [적용]",
+    "<code>building_type</code> 컬럼 삭제"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>housing_rent.csv</code>",
+    "<code>supply_area_m2</code> 컬럼 삭제",
+    "<code>near_subway</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>N</b> → [보기] → [적용]",
+    "<code>env_score</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
+    "<code>floor</code> 컬럼 삭제",
+    "<code>building_type</code> → 데이터 변환 <b>onehot_encoder</b> → [보기] → [적용]",
+    "<code>building_type</code> 컬럼 삭제",
+    "<b>[가공데이터 저장]</b> → <code>housing_rent_processed.csv</code> 생성",
+    "기초정보분석 → <code>housing_rent_processed.csv</code>의 <b>num_of_var</b>"
+   ],
+   "id": "q13"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>RMSE</b>가 가장 좋은 모델은?",
+   "answer": 3,
+   "area": "머신러닝",
+   "explain": "RMSE는 오차 지표라 <b>작을수록</b> 좋다. RMSE: Linear Regression 38.1909, Decision Tree Regressor 55.6380, Random Forest Regressor 40.6132. 기본 정렬은 MAE(1위 Linear Regression)이고, 학습 데이터 비율 0.75·교차 검증 kfold를 지시대로 바꿔야 같은 결과가 나온다. 결측이 남은 parking_cnt를 넣으면 학습이 되지 않는다.",
+   "choices": [
+    "Random Forest Regressor",
+    "Decision Tree Regressor",
+    "Linear Regression"
+   ],
+   "bullets": [
+    "작업 데이터: <code>housing_rent_processed.csv</code>",
+    "Output 컬럼: <code>monthly_rent_10k</code> · 데이터 유형 <b>Numeric</b>",
+    "Input 컬럼: <code>region</code>, <code>area_m2</code>, <code>build_year</code>, <code>env_score_IM</code>, <code>near_subway_IM</code>, <code>building_type_단독주택</code>, <code>building_type_빌라</code>, <code>building_type_아파트</code>, <code>building_type_오피스텔</code> (<code>parking_cnt</code>는 결측을 처리하지 않았으므로 제외, 나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.75</b> · 교차 검증 유형 <b>kfold</b> · 교차 검증 fold 수 <b>5</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b> · ML 모델 5개 모두 선택 · 그 외 기본값"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>housing_rent_processed.csv</code>",
+    "Output 컬럼 <code>monthly_rent_10k</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
+    "데이터 유형·교차 검증 설정 확인 → [학습 시작]",
+    "결과 표 정렬 기준을 <b>RMSE</b>로 바꿔 1위 확인",
+    "학습 데이터 비율 <b>0.75</b>, 교차 검증 유형 kfold, fold 수 <b>5</b>"
+   ],
+   "id": "q14"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "가공 데이터로 아래 조건의 딥러닝 학습을 했다. 결과 리포트의 <b>loss</b> 값을 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 1536.527,
+   "area": "딥러닝",
+   "explain": "회귀에서 loss는 MSE(평균제곱오차)다: loss ≈ 1536.5270 (MAE 31.1554, r2 0.7396). Output 컬럼의 활성함수는 linear, 범주형 Input(region, near_subway_IM)의 인코더는 sparse로 바꾼다.",
+   "tol": 5.01e-05,
+   "bullets": [
+    "작업 데이터: <code>housing_rent_processed.csv</code>",
+    "Output 컬럼: <code>monthly_rent_10k</code> · 데이터 유형 <b>Numerical</b> · 활성함수 <b>linear</b> · FC 레이어 수 <b>3</b> · FC 레이어 크기 <b>128</b> · 드롭아웃 <b>0.2</b>",
+    "Input 컬럼: <code>region</code>, <code>area_m2</code>, <code>build_year</code>, <code>env_score_IM</code>, <code>near_subway_IM</code>, <code>building_type_단독주택</code>, <code>building_type_빌라</code>, <code>building_type_아파트</code>, <code>building_type_오피스텔</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "인코더 선택: <code>region</code>=sparse, <code>near_subway_IM</code>=sparse (그 외 Input 컬럼은 기본값)",
+    "Epochs <b>10</b> · Batch Size <b>32</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b> · 교차 검증 fold 수 <b>1</b>"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>housing_rent_processed.csv</code>",
+    "Output 컬럼 <code>monthly_rent_10k</code>, 결측 원본 컬럼 제외",
+    "Output 데이터 유형 <b>Numerical</b>, Output 활성함수 <b>linear</b>, FC 레이어 수 3, 크기 128, 드롭아웃 0.2",
+    "범주형 Input 2개의 인코더 <b>sparse</b>",
+    "Epochs 10, Batch Size 32",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q15"
+  }
+ ]
+}

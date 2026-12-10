@@ -70,9 +70,20 @@ export function render(el, ctx) {
     }
   }
   const lrRow = m => m.kind === 'ml' && m.rows.find(r => r.index === 'lr');
+  const same = (m, a, b, n) => (featType(m, n) === 'numerical' ? Math.abs(Number(a) - Number(b)) < 1e-9 : String(a) === String(b));
   async function simulate(m) {
     const row = lrRow(m);
     const done = spinner('시뮬레이션 중입니다...'); await wait(500); done();
+    if (m.kind === 'dl') {
+      for (const n of m.cfg.inputs) if (featType(m, n) === 'numerical' && (st.sim[n] === '' || !Number.isFinite(Number(st.sim[n])))) return errorModal('입력값을 확인해 주세요.', '알림');
+      const hit = (m.result.sims || []).find(s => m.cfg.inputs.every(n => n in s.inputs && same(m, st.sim[n], s.inputs[n], n)));
+      if (!hit) return errorModal('시뮬레이션 중 오류가 발생했습니다. (모의고사 환경에서 딥러닝 모델은 문제에 제시된 입력값 조합만 시뮬레이션할 수 있습니다. 입력값을 다시 확인하세요)');
+      const cls = m.type === 'classification';
+      rc.body.replaceChildren(tcard('시뮬레이션 결과', ['Model', `${m.cfg.out}_predictions`, ...(cls ? ['probability'] : [])],
+        [[m.name, cls ? String(hit.pred) : Number(hit.pred).toFixed(4), ...(cls ? [Number(hit.proba).toFixed(4)] : [])]]));
+      toast('시뮬레이션이 완료되었습니다', 'ok');
+      return;
+    }
     if (!row) return errorModal('시뮬레이션 중 오류가 발생했습니다. (모의고사 환경에서는 Logistic/Linear Regression을 포함한 머신러닝 모델만 지원합니다)');
     const vals = {};
     for (const n of m.cfg.inputs) {

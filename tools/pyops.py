@@ -7,6 +7,8 @@
 - 최빈값 상위 5: 빈도 내림차순, 동률은 값 오름차순
 - 박스 fence: Q1-1.5IQR 이상인 최소 데이터, Q3+1.5IQR 이하인 최대 데이터
 """
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -81,6 +83,35 @@ def iqr_bounds(s: pd.Series):
     return float(q1 - 1.5 * (q3 - q1)), float(q3 + 1.5 * (q3 - q1))
 
 
+def nice_width(rng, target=40):
+    if not (rng > 0):
+        return 1.0
+    raw = rng / target
+    k = math.floor(math.log10(raw))
+    base = raw / 10 ** k
+    step = next(x for x in (1, 2, 2.5, 5, 10) if x >= base)
+    return step * 10 ** k
+
+
+def histogram(s, groups=None):
+    """viz/basicinfo 분포차트와 같은 구간(전체 범위 기준) → (start, width, n, counts[, 그룹별 counts])."""
+    v = s.dropna().to_numpy(dtype=float)
+    lo, hi = v.min(), v.max()
+    w = nice_width(hi - lo)
+    start = math.floor(lo / w) * w
+    n = max(1, math.floor((hi - start) / w) + 1)
+
+    def cnt(x):
+        c = np.zeros(n, int)
+        for t in x:
+            c[min(n - 1, math.floor((t - start) / w + 1e-9))] += 1
+        return c
+    out = {"start": start, "width": w, "n": n, "counts": cnt(v)}
+    if groups is not None:
+        out["by"] = {str(k): cnt(s[groups == k].dropna().to_numpy(dtype=float)) for k in sorted(groups.dropna().unique(), key=str)}
+    return out
+
+
 def most_frequent(s: pd.Series):
     return top5(s)[0][0]
 
@@ -135,6 +166,8 @@ def apply_op(df: pd.DataFrame, op: dict) -> pd.DataFrame:
             lo, hi = iqr_bounds(s)
             df = df[s.isna() | ((s >= lo) & (s <= hi))]
         df = df.reset_index(drop=True)
+    elif t == "drop":
+        df = df.drop(columns=[col])
     else:
         raise ValueError(t)
     return df
@@ -154,6 +187,8 @@ def produced(op: dict):
     t, c = op["type"], op["col"]
     if t == "filter":
         return None
+    if t == "drop":
+        return []
     if t == "impute":
         return [c + SUFFIX["impute"]]
     if t == "scale":

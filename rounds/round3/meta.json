@@ -1,0 +1,70 @@
+{
+  "title": "직장인 번아웃 위험 예측 (분류)",
+  "task": "classification",
+  "target": "burnout_risk",
+  "file": "work_life_wellbeing.csv",
+  "scenario": "인사팀이 복지 정책을 설계하기 위해 직원들의 생활 습관 데이터로 번아웃 위험(1=위험, 0=정상)을 예측하려 한다.",
+  "columns": [
+    {
+      "name": "age",
+      "desc": "나이"
+    },
+    {
+      "name": "income",
+      "desc": "연 소득(달러)"
+    },
+    {
+      "name": "work_hours_per_week",
+      "desc": "주당 근무시간"
+    },
+    {
+      "name": "exercise_hours_per_week",
+      "desc": "주당 운동시간"
+    },
+    {
+      "name": "sleep_hours_per_night",
+      "desc": "하루 평균 수면시간"
+    },
+    {
+      "name": "stress_level",
+      "desc": "스트레스 점수(0~10)"
+    },
+    {
+      "name": "daily_screen_time",
+      "desc": "하루 평균 화면 사용시간"
+    },
+    {
+      "name": "city_type",
+      "desc": "거주 지역 유형(urban/suburban/rural)"
+    },
+    {
+      "name": "diet_type",
+      "desc": "식습관 유형"
+    },
+    {
+      "name": "education_level",
+      "desc": "최종 학력"
+    },
+    {
+      "name": "health_score",
+      "desc": "건강 점수(0~10)"
+    },
+    {
+      "name": "productivity_score",
+      "desc": "업무 생산성 점수(0~10)"
+    },
+    {
+      "name": "wellbeing_index",
+      "desc": "웰빙 지수(0~10)"
+    },
+    {
+      "name": "burnout_risk",
+      "desc": "번아웃 위험 여부(1=위험, 0=정상) — 타깃"
+    }
+  ],
+  "round": 3,
+  "label": "교재 A · 1회",
+  "group": "교재 실전형 A",
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회 유형 재구성 · 데이터와 문장은 자체 제작",
+  "rows": 3000
+}

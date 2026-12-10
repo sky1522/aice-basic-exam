@@ -1,5 +1,5 @@
 import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, dropdown, emptyState, chartCard, errorModal, spinner, wait, sliceDs, COLORS } from '../ui.js';
-import { corrMatrix, isNull } from '../../core/stats.js';
+import { corrMatrix, isNull, histogram } from '../../core/stats.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
 const TYPES = [['scatter', '산점도'], ['heatmap', '히트맵'], ['box', '박스차트'], ['dist', '분포차트'], ['wordcloud', '워드클라우드']];
@@ -94,9 +94,11 @@ export function render(el, ctx) {
     } else {
       const col = D.columns.find(c => c.name === st.d);
       cc = chartCard('분포차트', { height: 480 });
+      const hb = isNum(col) ? histogram(D.data[st.d]) : null;
+      const xbins = hb && { start: hb.start, end: hb.start + hb.width * hb.counts.length, size: hb.width };
       cc.draw(G.map(([k, idx], gi) => {
         const v = pick(D.data[st.d], idx).filter(x => !isNull(x));
-        return isNum(col) ? { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v, marker: { color: COLORS[gi % COLORS.length] }, opacity: st.hue ? 0.75 : 1 }
+        return isNum(col) ? { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v, autobinx: false, xbins, hovertemplate: '구간: %{x}<br>count: %{y}<extra>' + (k ?? '') + '</extra>', marker: { color: COLORS[gi % COLORS.length] }, opacity: st.hue ? 0.75 : 1 }
           : { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v.map(String), marker: { color: COLORS[gi % COLORS.length] } };
       }), { barmode: st.hue ? 'overlay' : undefined, bargap: 0, xaxis: { title: { text: st.d } }, yaxis: { title: { text: 'count' } }, legend: { title: { text: st.hue || '' } } });
     }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { toDataset } from '../../assets/js/core/csv.js';
-import { colStats, corrMatrix, boxStats } from '../../assets/js/core/stats.js';
+import { colStats, corrMatrix, boxStats, histogram } from '../../assets/js/core/stats.js';
 import { applyOp, opsSignature } from '../../assets/js/core/ops.js';
 import { mlKey, dlKey } from '../../assets/js/core/keys.js';
 
@@ -25,7 +25,8 @@ function close(a, b, path) {
   } else assert.equal(a, b, path);
 }
 
-for (const n of [1, 2]) {
+const ROUNDS = JSON.parse(readFileSync(new URL('rounds/index.json', root), 'utf8')).map(r => r.r);
+for (const n of ROUNDS) {
   test(`round${n} 컬럼 통계가 pandas와 일치 (전체·앞 1000행)`, () => {
     const ds = load(n), f = fx(`round${n}_stats.json`);
     for (const c of ds.columns) {
@@ -38,6 +39,19 @@ for (const n of [1, 2]) {
     const num = ds.columns.filter(c => c.dtype !== 'object').map(c => c.name);
     close(corrMatrix(ds.data, num), f.corr, 'corr');
     for (const c of num) close(boxStats(ds.data[c]), f.box[c], `box.${c}`);
+  });
+  test(`round${n} 분포차트 구간이 pandas와 일치`, () => {
+    const ds = load(n), f = fx(`round${n}_stats.json`);
+    for (const c of Object.keys(f.hist)) close(histogram(ds.data[c]), f.hist[c], `hist.${c}`);
+  });
+  test(`round${n} 가공 순서 전체 적용 결과가 pandas와 일치`, () => {
+    const f = fx(`round${n}_proc.json`);
+    let ds = load(n);
+    for (const op of f.ops) ds = applyOp(ds, op);
+    assert.equal(ds.rows, f.rows);
+    assert.deepEqual(ds.columns.map(c => c.name), f.columns);
+    for (const c of ds.columns) close(colStats(ds.data[c.name], c.dtype), f.stats[c.name], `proc.${c.name}`);
+    for (const c of Object.keys(f.box)) close(boxStats(ds.data[c]), f.box[c], `proc.box.${c}`);
   });
   test(`round${n} dtype 추론이 pandas와 일치`, () => {
     const ds = load(n), f = fx(`round${n}_stats.json`);
@@ -75,7 +89,9 @@ test('ops 서명', () => {
 });
 
 test('학습 키가 Python과 바이트 단위 동일', () => {
-  for (const k of fx('keys.json')) {
+  const all = ROUNDS.flatMap(n => { try { return fx(`keys_r${n}.json`); } catch { return []; } });
+  assert.ok(all.length > 0);
+  for (const k of all) {
     assert.equal(k.kind === 'ml' ? mlKey(k.cfg) : dlKey(k.cfg), k.key);
   }
 });

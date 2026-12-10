@@ -10,7 +10,9 @@ export function normalizeNumber(s) {
   return Number(t);
 }
 
-const normText = s => String(s).normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
+// 주관식: 대소문자·공백·쉼표 구분 무시, 숫자 뒤 단위(개·행·열·명·건) 무시 — '6747, 15' = '6747 15' = '6747행, 15열'
+const normText = s => String(s).normalize('NFKC').trim().toLowerCase().split(/[\s,]+/).filter(Boolean)
+  .map(t => t.replace(/^([-+]?[\d.]+)(개|행|열|명|건)$/, '$1')).join(',');
 
 export function gradeAnswer(q, ans) {
   if (ans === null || ans === undefined || String(ans).trim() === '') return false;
@@ -29,7 +31,7 @@ export function score(questions, answers) {
     max += q.points; if (ok) total += q.points;
     return { id: q.id, ok };
   });
-  return { total, max, per, pass: total >= 80 };
+  return { total, max, per, pass: total >= max * 0.8 };
 }
 
 export function timeLeft(startedAt, now, duration = DURATION_MS) {

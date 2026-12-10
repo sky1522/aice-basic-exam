@@ -138,6 +138,8 @@ def run_ml(df, cfg):
         return None
     X, y = xy
     task = "classification" if cfg["dtype"] == "Categorical" else "regression"
+    if task == "regression" and not pd.api.types.is_numeric_dtype(y):
+        return None  # 문자형 타깃을 Numeric으로 학습 → AIDU 오류(결과 없음)
     strat = y if task == "classification" else None
     Xtr, _, ytr, _ = train_test_split(X, y, train_size=float(cfg["ratio"]), random_state=SEED, stratify=strat)
     if cfg["outlier"] == "제외":
@@ -185,12 +187,14 @@ def run_ml(df, cfg):
 
 
 # ---------------- DL ----------------
-def run_dl(df, cfg):
+def run_dl(df, cfg, sims=()):
     xy = split_xy(df, cfg)
     if xy is None:
         return None
     X, y = xy
     task = "classification" if cfg["outType"] == "Category" else "regression"
+    if task == "regression" and not pd.api.types.is_numeric_dtype(y):
+        return None
     seed = SEED + sum(1 for v in cfg["encoders"].values() if v in ("dense",)) + int(round(float(cfg["outCfg"]["dropout"]) * 100))
     strat = y if task == "classification" else None
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=SEED, stratify=strat)
@@ -244,6 +248,19 @@ def run_dl(df, cfg):
         imp.append([c, round(float(np.mean(sc)), 5)])
     imp.sort(key=lambda kv: -kv[1])
     res = {"type": task, "curves": curves, "importance": imp, "epochs_run": len(curves["loss"]["train"])}
+    res["sims"] = []
+    for sv in sims:
+        row = pd.DataFrame([{c: sv[c] for c in cfg["inputs"]}])
+        for c in cfg["inputs"]:
+            row[c] = row[c].astype(X[c].dtype)
+        Z = pre.transform(row)
+        if task == "classification":
+            pr = m.predict_proba(Z)[0]
+            k = int(np.argmax(pr))
+            lab = classes[k]
+            res["sims"].append({"inputs": {c: sv[c] for c in cfg["inputs"]}, "pred": lab.item() if hasattr(lab, "item") else lab, "proba": round(float(pr[k]), 4)})
+        else:
+            res["sims"].append({"inputs": {c: sv[c] for c in cfg["inputs"]}, "pred": round(float(m.predict(Z)[0]), 4)})
     if task == "classification":
         pr = m.predict_proba(T)
         loss = curves["loss"]["test"][-1]
@@ -325,39 +342,56 @@ def build(n):
     df, train = load_round(n)
     proc = pyops.apply_ops(df, train["process_ops"])
     ml_out, dl_out, keys = {}, {}, []
-    task = "classification" if train["ml"]["dtype"] == "Categorical" else "regression"
-    for cfg in ml_variants(train["ml"], task):
-        cfg = dict(cfg, sig=pyops.relevant_sig(train["process_ops"], cfg["inputs"] + [cfg["out"]]))
-        k = ml_key(cfg)
-        if k in ml_out:
-            continue
-        r = run_ml(proc, cfg)
-        if r:
-            ml_out[k] = r
-            keys.append({"kind": "ml", "cfg": cfg, "key": k})
-    for cfg in dl_variants(train["dl"], task):
-        cfg = dict(cfg, sig=pyops.relevant_sig(train["process_ops"], cfg["inputs"] + [cfg["out"]]))
-        k = dl_key(cfg)
-        if k in dl_out:
-            continue
-        r = run_dl(proc, cfg)
-        if r:
-            dl_out[k] = r
-            keys.append({"kind": "dl", "cfg": cfg, "key": k})
+    extra_ml = train.get("ml_extra", [])
+    extra_dl = train.get("dl_extra", [])
+    if train.get("ml"):
+        task = "classification" if train["ml"]["dtype"] == "Categorical" else "regression"
+        cfgs = ml_variants(train["ml"], task) + [dict(train["ml"], **e) for e in extra_ml]
+        for cfg in cfgs:
+            cfg = dict(cfg, sig=pyops.relevant_sig(train["process_ops"], cfg["inputs"] + [cfg["out"]]))
+            k = ml_key(cfg)
+            if k in ml_out:
+                continue
+            r = run_ml(proc, cfg)
+            if r:
+                ml_out[k] = r
+                keys.append({"kind": "ml", "cfg": cfg, "key": k})
+    if train.get("dl"):
+        task = "classification" if train["dl"]["outType"] == "Category" else "regression"
+        cfgs = dl_variants(train["dl"], task)
+        for e in extra_dl:
+            c = copy.deepcopy(train["dl"])
+            for kk, vv in e.items():
+                if kk == "outCfg":
+                    c["outCfg"].update(vv)
+                else:
+                    c[kk] = vv
+            cfgs.append(c)
+        for cfg in cfgs:
+            cfg = dict(cfg, sig=pyops.relevant_sig(train["process_ops"], cfg["inputs"] + [cfg["out"]]))
+            k = dl_key(cfg)
+            if k in dl_out:
+                continue
+            r = run_dl(proc, cfg, train.get("sims", []))
+            if r:
+                dl_out[k] = r
+                keys.append({"kind": "dl", "cfg": cfg, "key": k})
     d = ROOT / "rounds" / f"round{n}"
     (d / "ml.json").write_text(_dumps(ml_out), encoding="utf-8")
     (d / "dl.json").write_text(_dumps(dl_out), encoding="utf-8")
+    (ROOT / "tests" / "fixtures" / f"keys_r{n}.json").write_text(json.dumps(keys, ensure_ascii=False), encoding="utf-8")
     return keys
 
 
-def main():
-    keys = []
-    for n in (1, 2):
-        keys += build(n)
-        print("round", n, "done")
-    (ROOT / "tests" / "fixtures" / "keys.json").write_text(json.dumps(keys, ensure_ascii=False), encoding="utf-8")
-    print(len(keys), "keys")
+def main(only=None):
+    rounds = json.loads((ROOT / "rounds" / "index.json").read_text(encoding="utf-8"))
+    for r in rounds:
+        n = r["r"]
+        if only and n not in only:
+            continue
+        keys = build(n)
+        print("round", n, "done", len(keys), "keys")
 
 
 if __name__ == "__main__":
-    main()
+    main({int(a) for a in sys.argv[1:]} or None)

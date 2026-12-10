@@ -1,0 +1,50 @@
+{
+  "title": "생활 습관으로 잠재 건강 위험군 분류 (분류)",
+  "task": "classification",
+  "target": "label_latent_risk",
+  "file": "health_latent_risk.csv",
+  "scenario": "지자체와 병원이 함께 운영하는 건강관리 앱이, 이용자의 걸음 수·화면 사용·수면 패턴 같은 생활 습관 기록으로 '잠재 건강 위험군'(Yes/No)을 미리 찾아 상담을 권하려 한다.",
+  "columns": [
+    {
+      "name": "avg_daily_steps",
+      "desc": "일 평균 걸음 수"
+    },
+    {
+      "name": "screen_time_hour",
+      "desc": "일 평균 화면 사용시간(시간)"
+    },
+    {
+      "name": "late_night_activity_ratio",
+      "desc": "야간(자정~새벽) 활동 비율(0~1)"
+    },
+    {
+      "name": "sleep_variability",
+      "desc": "수면시간 변동성(일별 표준편차, 시간)"
+    },
+    {
+      "name": "weekend_sleep_shift",
+      "desc": "주말 수면시간 이동량(시간)"
+    },
+    {
+      "name": "work_type",
+      "desc": "근무 형태(Office/Shift/Remote)"
+    },
+    {
+      "name": "meal_regularity",
+      "desc": "식사 규칙성(Regular/Irregular)"
+    },
+    {
+      "name": "stress_level",
+      "desc": "스트레스 수준(Low/Medium/High)"
+    },
+    {
+      "name": "label_latent_risk",
+      "desc": "잠재 건강 위험군 여부(Yes/No) — 타깃"
+    }
+  ],
+  "round": 5,
+  "label": "교재 A · 3회",
+  "group": "교재 실전형 A",
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회 유형 재구성 · 데이터와 문장은 자체 제작",
+  "rows": 3600
+}

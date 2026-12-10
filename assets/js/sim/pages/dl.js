@@ -127,7 +127,7 @@ export function render(el, ctx) {
     const base = lastCfg.dataset.replace(/\.csv$/i, '');
     const n = ctx.store.models().filter(m => m.name.startsWith(`${base}_dl_`)).length + 1;
     saveModelDialog(ctx, `${base}_dl_${n}`, name => {
-      ctx.store.saveModel({ kind: 'dl', name, type: result.type, cfg: lastCfg, result: { metrics: result.metrics, text: result.text, importance: result.importance } });
+      ctx.store.saveModel({ kind: 'dl', name, type: result.type, cfg: lastCfg, result: { metrics: result.metrics, text: result.text, importance: result.importance, sims: result.sims || [] } });
       saved = true; toast('모델이 저장되었습니다', 'ok');
     });
   }

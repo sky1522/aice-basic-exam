@@ -1,0 +1,54 @@
+{
+  "title": "부동산 월세 예측 (회귀)",
+  "task": "regression",
+  "target": "monthly_rent_10k",
+  "file": "housing_rent.csv",
+  "scenario": "부동산 중개 플랫폼이 매물의 위치·건물 특성으로 적정 월세(만원)를 추천하려 한다. 지역, 건물 유형, 면적, 층, 준공연도, 주차, 주변 환경, 역세권 여부로 월세를 예측하는 모델을 만든다.",
+  "columns": [
+    {
+      "name": "region",
+      "desc": "지역(서울/경기/인천/부산/대구/대전)"
+    },
+    {
+      "name": "building_type",
+      "desc": "건물 유형(빌라/오피스텔/아파트/단독주택)"
+    },
+    {
+      "name": "area_m2",
+      "desc": "전용면적(㎡)"
+    },
+    {
+      "name": "supply_area_m2",
+      "desc": "공급면적(㎡, 공용 부분 포함)"
+    },
+    {
+      "name": "floor",
+      "desc": "층수"
+    },
+    {
+      "name": "build_year",
+      "desc": "준공연도"
+    },
+    {
+      "name": "parking_cnt",
+      "desc": "세대당 주차 대수(0~4)"
+    },
+    {
+      "name": "env_score",
+      "desc": "주변 환경 점수(0~100)"
+    },
+    {
+      "name": "near_subway",
+      "desc": "역세권 여부(Y/N)"
+    },
+    {
+      "name": "monthly_rent_10k",
+      "desc": "월세(만원) — 타깃"
+    }
+  ],
+  "round": 11,
+  "label": "교재 B · 4회",
+  "group": "교재 실전형 B",
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 4회 유형 재구성 · 데이터와 문장은 자체 제작",
+  "rows": 6500
+}
