@@ -234,19 +234,20 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "위에서 저장한 딥러닝 모델(타깃 <code>energy_kwh</code>)의 Feature Importance에서 <b>영향력이 가장 큰</b> 변수는?",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>energy_kwh</code>)을 했을 때 <b>영향력이 가장 큰</b> 변수는?",
    "answer": 3,
    "area": "AI 모델 활용",
-   "explain": "Feature Importance 순위: 1.irrigation_liter, 2.outside_temp, 3.light_intensity, 4.operation_mode_IM, 5.crop_type, 6.inside_temp, 7.ventilation_rate_IM, 8.co2_ppm_IM, 9.inside_humidity, 10.time_block, 11.growth_stage.",
+   "explain": "영향도 결과 순위: 1.outside_temp, 2.irrigation_liter, 3.light_intensity, 4.operation_mode_IM, 5.crop_type, 6.inside_temp, 7.ventilation_rate_IM, 8.inside_humidity, 9.co2_ppm_IM, 10.growth_stage, 11.time_block.",
    "choices": [
     "<code>ventilation_rate_IM</code>",
-    "<code>growth_stage</code>",
-    "<code>irrigation_liter</code>",
+    "<code>time_block</code>",
+    "<code>outside_temp</code>",
     "<code>operation_mode_IM</code>"
    ],
    "steps": [
     "AI 모델 활용 → 저장한 딥러닝 모델 선택",
-    "활용 선택 <b>모델 학습 결과 → [분석하기]</b>"
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 energy_kwh → [분석하기]"
    ],
    "id": "q13"
   },

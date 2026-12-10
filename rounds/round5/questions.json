@@ -226,19 +226,20 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "위에서 저장한 딥러닝 모델의 Feature Importance에서 <b>영향력이 가장 큰</b> 변수는?",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>label_latent_risk_Yes</code>)을 했을 때 <b>영향력이 가장 큰</b> 변수는?",
    "answer": 3,
    "area": "AI 모델 활용",
-   "explain": "Feature Importance 순위: 1.sleep_variability_IM, 2.avg_daily_steps, 3.stress_level_IM, 4.screen_time_hour, 5.meal_regularity, 6.late_night_activity_ratio, 7.work_type, 8.weekend_sleep_shift_IM. '상위 5개에 없는 것'이 아니라 <b>1위</b>를 묻는다.",
+   "explain": "영향도 결과 순위: 1.sleep_variability_IM, 2.avg_daily_steps, 3.screen_time_hour, 4.stress_level_IM, 5.meal_regularity, 6.late_night_activity_ratio, 7.weekend_sleep_shift_IM, 8.work_type. '상위 5개에 없는 것'이 아니라 <b>1위</b>를 묻는다.",
    "choices": [
-    "<code>stress_level_IM</code>",
+    "<code>screen_time_hour</code>",
     "<code>meal_regularity</code>",
     "<code>sleep_variability_IM</code>",
-    "<code>weekend_sleep_shift_IM</code>"
+    "<code>work_type</code>"
    ],
    "steps": [
     "AI 모델 활용 → 저장한 딥러닝 모델 선택",
-    "활용 선택 <b>모델 학습 결과 → [분석하기]</b>"
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 label_latent_risk_Yes → [분석하기]"
    ],
    "id": "q13"
   },

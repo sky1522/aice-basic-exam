@@ -267,7 +267,7 @@
   {
    "points": 5,
    "type": "number",
-   "text": "13번에서 학습한 머신러닝 모델을 저장하고, AI 모델 활용의 시뮬레이션에서 <b>Linear Regression</b> 결과로 아래 고객의 총 소비 금액을 예측했다. 예측값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "text": "13번과 같은 조건에서 ML 모델을 <b>Linear Regression 하나만</b> 선택해 학습하고 [모델 저장]한 뒤, AI 모델 활용의 시뮬레이션으로 아래 고객의 총 소비 금액을 예측했다. 예측값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
    "answer": 25.18,
    "area": "AI 모델 활용",
    "explain": "Linear Regression 예측값 ≈ 25.1795(만원). 원-핫 컬럼은 기업만 1, 결측 대체 컬럼은 _IM 칸에 입력한다.",
@@ -276,7 +276,7 @@
     "<code>age</code>=58, <code>monthly_income_10k_IM</code>=560.2, <code>membership_months</code>=9, <code>total_purchase_cnt</code>=3, <code>drama_amount_won</code>=76000, <code>comedy_amount_won</code>=54000, <code>device_type_IM</code>=Tablet, <code>customer_type_개인</code>=0, <code>customer_type_기업</code>=1, <code>customer_type_공공기관</code>=0, <code>customer_type_교육기관</code>=0"
    ],
    "steps": [
-    "13번 머신러닝 결과에서 <b>[모델 저장]</b>",
+    "13번 조건 그대로 ML 모델 선택에서 <b>Linear Regression만</b> 남기고 [학습 시작] → <b>[모델 저장]</b>",
     "AI 모델 활용 → 저장한 머신러닝 모델 선택 → 활용 선택 <b>시뮬레이션</b>",
     "제시된 값을 모두 입력 → [시뮬레이션] → 예측값 확인"
    ],

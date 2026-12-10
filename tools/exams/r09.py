@@ -167,9 +167,9 @@ def questions(c):
     lr = next(r for r in ml["rows"] if r["index"] == "lr")
     pv = lr_predict(lr, SIM)
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
-    q.append(q_num(5, "13번에서 학습한 머신러닝 모델을 저장하고, AI 모델 활용의 시뮬레이션에서 <b>Linear Regression</b> 결과로 아래 고객의 총 소비 금액을 예측했다. 예측값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+    q.append(q_num(5, "13번과 같은 조건에서 ML 모델을 <b>Linear Regression 하나만</b> 선택해 학습하고 [모델 저장]한 뒤, AI 모델 활용의 시뮬레이션으로 아래 고객의 총 소비 금액을 예측했다. 예측값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
                    pv, 2, "AI 모델 활용", bullets=[vals],
                    explain=f"Linear Regression 예측값 ≈ {pv:.4f}(만원). 원-핫 컬럼은 기업만 1, 결측 대체 컬럼은 _IM 칸에 입력한다.",
-                   steps=["13번 머신러닝 결과에서 <b>[모델 저장]</b>", "AI 모델 활용 → 저장한 머신러닝 모델 선택 → 활용 선택 <b>시뮬레이션</b>",
+                   steps=["13번 조건 그대로 ML 모델 선택에서 <b>Linear Regression만</b> 남기고 [학습 시작] → <b>[모델 저장]</b>", "AI 모델 활용 → 저장한 머신러닝 모델 선택 → 활용 선택 <b>시뮬레이션</b>",
                           "제시된 값을 모두 입력 → [시뮬레이션] → 예측값 확인"]))
     return q

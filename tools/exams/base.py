@@ -263,5 +263,5 @@ def st_dl(fname, out, extra):
     return [f"AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 {C(fname)}", f"Output 컬럼 {C(out)}, 결측 원본 컬럼 제외", *extra, "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"]
 
 
-def st_use(mode):
-    return ["AI 모델 활용 → 저장한 딥러닝 모델 선택", f"활용 선택 <b>{mode}</b>"]
+def st_use(mode, *more):
+    return ["AI 모델 활용 → 저장한 딥러닝 모델 선택", f"활용 선택 <b>{mode}</b>", *more]

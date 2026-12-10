@@ -176,13 +176,14 @@ def questions(c):
                    explain=f"accuracy ≈ {acc:.4f}. Output 데이터 유형을 Numerical에서 <b>Category</b>로 바꾸고, Output 컬럼의 활성함수 softmax, 범주형 Input 4개의 인코더를 sparse로 바꾼다.",
                    steps=st_dl(fp, OUT, ["Output 컬럼: 데이터 유형 <b>Category</b>, 활성함수 <b>softmax</b>, FC 레이어 수 1, 크기 128, 드롭아웃 0",
                                          "범주형 Input 4개의 인코더 <b>sparse</b>", "Epochs 20, Batch Size 256"])))
-    imp = [k for k, _ in dl["importance"]]
+    IK = f"{OUT}_1"  # AIDU [변수 영향도 확인]의 출력 변수
+    imp = [k for k, _ in dl["importance"][IK]]
     top5, rest = imp[:5], imp[5:]
     opts = top5[:3] + [rest[-1]]
-    q.append(q_choice(5, "위에서 저장한 딥러닝 모델의 Feature Importance에서 <b>상위 5개에 들지 않는</b> 변수는?",
+    q.append(q_choice(5, f"위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 {C(IK)})을 했을 때 <b>상위 5개에 들지 않는</b> 변수는?",
                       [C(o) for o in opts], C(rest[-1]), "AI 모델 활용",
-                      explain="Feature Importance 순위: " + ", ".join(f"{i + 1}. {k}" for i, k in enumerate(imp)) + ".",
-                      steps=st_use("모델 학습 결과 → [분석하기]")))
+                      explain="영향도 결과 순위: " + ", ".join(f"{i + 1}. {k}" for i, k in enumerate(imp)) + ".",
+                      steps=st_use("변수 영향도 확인", f"출력 변수 {IK} → [분석하기]")))
     pred = dl["sims"][0]["pred"]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
     q.append(q_choice(5, "저장한 딥러닝 모델로 아래 거래를 시뮬레이션했을 때 예측 결과는?",

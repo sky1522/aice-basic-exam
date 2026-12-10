@@ -249,19 +249,20 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "위에서 저장한 딥러닝 모델의 Feature Importance에서 <b>상위 5개에 들지 않는</b> 변수는?",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>burnout_risk_1</code>)을 했을 때 <b>상위 5개에 들지 않는</b> 변수는?",
    "answer": 3,
    "area": "AI 모델 활용",
-   "explain": "Feature Importance 상위 5: stress_level_IM, wellbeing_index, sleep_hours_per_night, age, education_level.",
+   "explain": "영향도 결과 상위 5: stress_level_IM, wellbeing_index, sleep_hours_per_night, work_hours_per_week, daily_screen_time.",
    "choices": [
     "<code>stress_level_IM</code>",
     "<code>sleep_hours_per_night</code>",
-    "<code>city_type</code>",
+    "<code>exercise_hours_per_week</code>",
     "<code>wellbeing_index</code>"
    ],
    "steps": [
     "AI 모델 활용 → 저장한 딥러닝 모델 선택",
-    "활용 선택 <b>모델 학습 결과 → [분석하기]</b>"
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 burnout_risk_1 → [분석하기]"
    ],
    "id": "q14"
   },

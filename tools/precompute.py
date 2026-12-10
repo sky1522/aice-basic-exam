@@ -17,7 +17,8 @@ from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import (accuracy_score, cohen_kappa_score, f1_score, matthews_corrcoef,
                              mean_absolute_error, mean_absolute_percentage_error, mean_squared_error,
-                             precision_score, r2_score, recall_score, roc_auc_score, confusion_matrix)
+                             precision_score, r2_score, recall_score, roc_auc_score, confusion_matrix,
+                             roc_curve, precision_recall_curve, average_precision_score)
 from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.neural_network import MLPClassifier, MLPRegressor
@@ -145,7 +146,7 @@ def run_ml(df, cfg):
     if task == "regression" and not pd.api.types.is_numeric_dtype(y):
         return None  # 문자형 타깃을 Numeric으로 학습 → AIDU 오류(결과 없음)
     strat = y if task == "classification" else None
-    Xtr, _, ytr, _ = train_test_split(X, y, train_size=float(cfg["ratio"]), random_state=SEED, stratify=strat)
+    Xtr, Xte, ytr, yte = train_test_split(X, y, train_size=float(cfg["ratio"]), random_state=SEED, stratify=strat)
     if cfg["outlier"] == "제외":
         Xtr, ytr = remove_outliers(Xtr, ytr, cfg.get("outlierPct", 0.01))
     if cfg["cv"] == "stratifiedkfold" and task == "classification":
@@ -175,7 +176,12 @@ def run_ml(df, cfg):
                 proba = p.predict_proba(Xv) if task == "classification" else None
             scores.append(cls_metrics(yv, pred, proba) if task == "classification" else reg_metrics(yv, pred))
         met = {k: round(float(np.mean([s[k] for s in scores])), 4) for k in scores[0]}
-        row = {"index": idx, "model": name, "metrics": met, "tt": TT[idx]}
+        row = {"index": idx, "model": name, "metrics": met, "tt": TT[idx],
+               # 모델 1개만 학습할 때 AIDU가 보여주는 Fold별 표(Mean/Std 포함)
+               "folds": [{k: round(float(v), 4) for k, v in s.items()} for s in scores],
+               "std": {k: round(float(np.std([s[k] for s in scores])), 4) for k in scores[0]}}
+        if task == "classification":
+            row["holdout"] = holdout_eval(model, Xtr, ytr, Xte, yte, cfg)
         if idx == "lr":
             pre, cat, num = preproc(Xtr)
             p = Pipeline([("pre", pre), ("m", copy.deepcopy(model))]).fit(Xtr, ytr)
@@ -188,6 +194,49 @@ def run_ml(df, cfg):
                 row["classes"] = [int(c) if isinstance(c, (np.integer,)) else c for c in p.named_steps["m"].classes_]
         rows.append(row)
     return {"type": task, "rows": rows}
+
+
+def _thin(a, b, n=60):
+    """곡선 점을 n개 남짓으로 줄인다(처음·끝 유지)."""
+    a, b = np.asarray(a), np.asarray(b)
+    if len(a) > n:
+        ix = np.unique(np.linspace(0, len(a) - 1, n).round().astype(int))
+        a, b = a[ix], b[ix]
+    return [round(float(v), 4) for v in a], [round(float(v), 4) for v in b]
+
+
+def holdout_eval(model, Xtr, ytr, Xte, yte, cfg):
+    """학습 데이터 전체로 학습 → 검증(hold-out) 데이터로 혼동행렬·Classification Report·ROC·PR 곡선."""
+    pre, _, _ = preproc(Xtr, scale=False)
+    A = pre.fit_transform(Xtr); ya = ytr
+    if cfg["imbalance"] != "없음":
+        from imblearn.over_sampling import RandomOverSampler, SMOTE
+        from imblearn.under_sampling import RandomUnderSampler
+        smp = {"RandomUnderSampler": RandomUnderSampler, "RandomOverSampler": RandomOverSampler,
+               "SMOTE": SMOTE}[cfg["imbalance"]](random_state=SEED)
+        A, ya = smp.fit_resample(A, ya)
+    m = copy.deepcopy(model).fit(A, ya)
+    T = pre.transform(Xte)
+    pred, proba = m.predict(T), m.predict_proba(T)
+    classes = list(m.classes_)
+    lab = [str(c.item() if hasattr(c, "item") else c) for c in classes]
+    cm = confusion_matrix(yte, pred, labels=classes).tolist()
+    rep = {}
+    for i, c in enumerate(classes):
+        tp = cm[i][i]; fn = sum(cm[i]) - tp; fp = sum(r[i] for r in cm) - tp
+        pr_ = tp / (tp + fp) if tp + fp else 0.0; rc_ = tp / (tp + fn) if tp + fn else 0.0
+        rep[lab[i]] = {"precision": round(pr_, 4), "recall": round(rc_, 4),
+                       "f1-score": round(2 * pr_ * rc_ / (pr_ + rc_), 4) if pr_ + rc_ else 0.0}
+    roc, prc = {}, {}
+    for i, c in enumerate(classes):
+        if len(classes) == 2 and i == 0:
+            continue  # 이진 분류는 양성(두 번째) 클래스 기준 곡선 1개
+        yb = (np.asarray(yte) == c).astype(int)
+        f, t, _ = roc_curve(yb, proba[:, i]); fx, tx = _thin(f, t)
+        roc[lab[i]] = {"fpr": fx, "tpr": tx, "auc": round(float(roc_auc_score(yb, proba[:, i])), 4)}
+        pr, rc, _ = precision_recall_curve(yb, proba[:, i]); rx, px = _thin(rc, pr)
+        prc[lab[i]] = {"recall": rx, "precision": px, "ap": round(float(average_precision_score(yb, proba[:, i])), 4)}
+    return {"labels": lab, "cm": cm, "report": rep, "roc": roc, "pr": prc}
 
 
 # ---------------- DL ----------------
@@ -238,19 +287,30 @@ def run_dl(df, cfg, sims=()):
                 break
     pred = m.predict(T)
     target = cfg["out"]
-    base_score = accuracy_score(yte, pred) if task == "classification" else r2_score(yte, pred)
-    # permutation importance (원본 입력 컬럼 단위)
+    # 변수 영향도(AIDU '변수 영향도 확인'): 출력 변수별로 입력 컬럼 하나를 섞었을 때 예측이 얼마나 흔들리는지.
+    # 분류는 클래스 k마다(<out>_k) 실제값이 k인 행에서 k 확률의 평균 변화량, 회귀는 예측값 변화량 / 타깃 표준편차.
     rng = np.random.default_rng(SEED)
-    imp = []
+    T0 = pre.transform(Xte)
+    base_p = m.predict_proba(T0) if task == "classification" else m.predict(T0)
+    perm = {}
     for c in cfg["inputs"]:
-        sc = []
+        ds = []
         for _ in range(3):
             Xp = Xte.copy()
             Xp[c] = rng.permutation(Xp[c].to_numpy())
-            pp = m.predict(pre.transform(Xp))
-            sc.append(base_score - (accuracy_score(yte, pp) if task == "classification" else r2_score(yte, pp)))
-        imp.append([c, round(float(np.mean(sc)), 5)])
-    imp.sort(key=lambda kv: -kv[1])
+            Tp = pre.transform(Xp)
+            ds.append(np.abs((m.predict_proba(Tp) if task == "classification" else m.predict(Tp)) - base_p))
+        perm[c] = np.mean(ds, axis=0)
+    imp = {}
+    if task == "classification":
+        yv = np.asarray(yte)
+        for k, cl in enumerate(classes):
+            rows = yv == cl
+            name = f"{target}_{cl.item() if hasattr(cl, 'item') else cl}"
+            imp[name] = sorted([[c, round(float(perm[c][rows, k].mean()) if rows.any() else 0.0, 4)] for c in cfg["inputs"]], key=lambda kv: -kv[1])
+    else:
+        sd = float(np.std(np.asarray(y, dtype=float))) or 1.0
+        imp[target] = sorted([[c, round(float(perm[c].mean()) / sd, 4)] for c in cfg["inputs"]], key=lambda kv: -kv[1])
     res = {"type": task, "curves": curves, "importance": imp, "epochs_run": len(curves["loss"]["train"])}
     res["sims"] = []
     for sv in sims:
@@ -262,7 +322,8 @@ def run_dl(df, cfg, sims=()):
             pr = m.predict_proba(Z)[0]
             k = int(np.argmax(pr))
             lab = classes[k]
-            res["sims"].append({"inputs": {c: sv[c] for c in cfg["inputs"]}, "pred": lab.item() if hasattr(lab, "item") else lab, "proba": round(float(pr[k]), 4)})
+            res["sims"].append({"inputs": {c: sv[c] for c in cfg["inputs"]}, "pred": lab.item() if hasattr(lab, "item") else lab, "proba": round(float(pr[k]), 4),
+                                "probs": {str(cl.item() if hasattr(cl, "item") else cl): round(float(v), 6) for cl, v in zip(classes, pr)}})
         else:
             res["sims"].append({"inputs": {c: sv[c] for c in cfg["inputs"]}, "pred": round(float(m.predict(Z)[0]), 4)})
     if task == "classification":

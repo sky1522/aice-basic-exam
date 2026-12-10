@@ -237,19 +237,20 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "위에서 저장한 딥러닝 모델의 Feature Importance에서 <b>상위 5개에 들지 않는</b> 변수는?",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>label_fraud_1</code>)을 했을 때 <b>상위 5개에 들지 않는</b> 변수는?",
    "answer": 4,
    "area": "AI 모델 활용",
-   "explain": "Feature Importance 순위: 1. transaction_amount, 2. daily_transaction_count, 3. distance_from_home_km_IM, 4. transaction_interval_min_IM, 5. avg_transaction_amount_7d, 6. country, 7. payment_method, 8. transaction_hour, 9. device_type_IM, 10. merchant_category.",
+   "explain": "영향도 결과 순위: 1. transaction_amount, 2. daily_transaction_count, 3. transaction_interval_min_IM, 4. distance_from_home_km_IM, 5. avg_transaction_amount_7d, 6. country, 7. transaction_hour, 8. merchant_category, 9. payment_method, 10. device_type_IM.",
    "choices": [
     "<code>daily_transaction_count</code>",
-    "<code>distance_from_home_km_IM</code>",
+    "<code>transaction_interval_min_IM</code>",
     "<code>transaction_amount</code>",
-    "<code>merchant_category</code>"
+    "<code>device_type_IM</code>"
    ],
    "steps": [
     "AI 모델 활용 → 저장한 딥러닝 모델 선택",
-    "활용 선택 <b>모델 학습 결과 → [분석하기]</b>"
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 label_fraud_1 → [분석하기]"
    ],
    "id": "q13"
   },

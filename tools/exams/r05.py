@@ -154,13 +154,14 @@ def questions(c):
                            f"(accuracy {dl['metrics']['accuracy']:.4f})",
                    steps=st_dl(fp, OUT, ["Output 데이터 유형 <b>Category</b>, 활성함수 softmax, FC 레이어 수 1, 크기 128, 드롭아웃 0",
                                          "범주형 Input 3개의 인코더 <b>sparse</b>", "Epochs 20, Batch Size 256"])))
-    imp = [k for k, _ in dl["importance"]]
+    IK = f"{OUT}_Yes"  # AIDU [변수 영향도 확인]의 출력 변수
+    imp = [k for k, _ in dl["importance"][IK]]
     opts = [imp[0], imp[2], imp[4], imp[-1]]
-    q.append(q_choice(5, "위에서 저장한 딥러닝 모델의 Feature Importance에서 <b>영향력이 가장 큰</b> 변수는?",
+    q.append(q_choice(5, f"위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 {C(IK)})을 했을 때 <b>영향력이 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(imp[0]), "AI 모델 활용",
-                      explain="Feature Importance 순위: " + ", ".join(f"{i + 1}.{k}" for i, k in enumerate(imp))
+                      explain="영향도 결과 순위: " + ", ".join(f"{i + 1}.{k}" for i, k in enumerate(imp))
                               + ". '상위 5개에 없는 것'이 아니라 <b>1위</b>를 묻는다.",
-                      steps=st_use("모델 학습 결과 → [분석하기]")))
+                      steps=st_use("변수 영향도 확인", f"출력 변수 {IK} → [분석하기]")))
     sim = dl["sims"][0]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
     q.append(q_choice(5, "저장한 딥러닝 모델로 아래 이용자를 시뮬레이션했을 때 잠재 건강 위험군 판정 결과는?",

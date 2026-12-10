@@ -324,3 +324,7 @@
   .a-toast { min-width: 0; width: calc(100vw - 24px); font-size: 14px; }
   #a-toasts { right: 12px; }
 }
+/* 분류 평가 차트 탭 (Classification Report / Confusion Matrix / ...) */
+.ev-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ev-tab { height: 30px; padding: 0 14px; border: 1px solid #e3e5e8; background: #f3f4f6; border-radius: 6px; font-size: 13px; color: #444; cursor: pointer; font-family: inherit; }
+.ev-tab.on { background: var(--a-blue); border-color: var(--a-blue); color: #fff; font-weight: 600; }

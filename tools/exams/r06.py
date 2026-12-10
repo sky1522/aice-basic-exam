@@ -155,12 +155,13 @@ def questions(c):
                    explain=f"mean_absolute_error ≈ {mae:.4f} (loss=MSE {dl['metrics']['loss']:.4f}, R2 {dl['metrics']['r2']:.4f}).",
                    steps=st_dl(fp, OUT, ["Output 데이터 유형 <b>Numerical</b>, 활성함수 relu, FC 레이어 수 1, 크기 128, 드롭아웃 0.2",
                                          "범주형 Input 4개의 인코더 <b>sparse</b>", "Epochs 20, Batch Size 128"])))
-    imp = [k for k, _ in dl["importance"]]
+    IK = OUT  # AIDU [변수 영향도 확인]의 출력 변수
+    imp = [k for k, _ in dl["importance"][IK]]
     opts = [imp[0], imp[3], imp[6], imp[-1]]
-    q.append(q_choice(5, f"위에서 저장한 딥러닝 모델(타깃 {C(OUT)})의 Feature Importance에서 <b>영향력이 가장 큰</b> 변수는?",
+    q.append(q_choice(5, f"위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 {C(IK)})을 했을 때 <b>영향력이 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(imp[0]), "AI 모델 활용",
-                      explain="Feature Importance 순위: " + ", ".join(f"{i + 1}.{k}" for i, k in enumerate(imp)) + ".",
-                      steps=st_use("모델 학습 결과 → [분석하기]")))
+                      explain="영향도 결과 순위: " + ", ".join(f"{i + 1}.{k}" for i, k in enumerate(imp)) + ".",
+                      steps=st_use("변수 영향도 확인", f"출력 변수 {IK} → [분석하기]")))
     pred = dl["sims"][0]["pred"]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
     q.append(q_num(5, f"저장한 딥러닝 모델로 아래 조건의 시간대 블록 에너지 사용량({C(OUT)})을 예측하시오. 결과를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
