@@ -59,15 +59,15 @@
   {
    "points": 10,
    "type": "number",
-   "text": "데이터 가공 메뉴에서 아래와 같이 결측치를 처리하려 한다. <code>feed_rate</code>의 결측치에 채워지는 값을 쓰시오.",
+   "text": "데이터 가공 메뉴에서 아래와 같이 결측치를 처리하려 한다. <code>feed_rate</code>의 결측치에 채워지는 값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
    "bullets": [
-    "<code>feed_rate</code> → 결측치 처리 imputer, strategy <b>median</b>",
-    "<code>operator_years</code> → 결측치 처리 imputer, strategy <b>median</b>",
-    "<code>diameter_mm</code> → 결측치 처리 imputer, strategy <b>median</b>",
-    "<code>material</code> → 결측치 처리 imputer, strategy <b>most_frequent</b>",
+    "<code>feed_rate</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
+    "<code>operator_years</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
+    "<code>diameter_mm</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
+    "<code>material</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
     "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>part_machining.csv</code>)"
    ],
-   "answer": 0.226,
+   "answer": 0.23,
    "tol": 0.0011,
    "explain": "median 전략은 결측치를 제외한 중앙값(0.2255)으로 채워 <code>feed_rate_IM</code> 컬럼을 만든다.",
    "id": "q6"
@@ -83,7 +83,7 @@
   {
    "points": 10,
    "type": "choice",
-   "text": "가공 후 저장한 <code>part_machining_processed.csv</code>로 학습할 때, 입력 컬럼 선택에 대한 설명으로 <b>옳은 것</b>은?",
+   "text": "가공 후 저장한 <code>part_machining_processed.csv</code>로 학습할 때, Input 컬럼 선택에 대한 설명으로 <b>옳은 것</b>은?",
    "choices": [
     "결측치가 있는 원본 컬럼을 입력으로 넣으면 학습 오류가 나므로, 가공으로 만든 _IM 컬럼을 입력으로 써야 한다.",
     "원본 컬럼을 넣어도 AIDU가 자동으로 결측치를 채우고 학습한다.",
@@ -108,7 +108,7 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "머신러닝 메뉴에서 출력 컬럼으로 <code>machining_min</code>를 선택하면 자동으로 지정되는 <b>데이터 타입 · 문제 유형 · 교차검증</b>의 조합은?",
+   "text": "머신러닝 메뉴에서 Output 컬럼으로 <code>machining_min</code>를 선택하면 자동으로 지정되는 <b>데이터 유형 · 문제 유형 · 교차 검증 유형</b>의 조합은?",
    "choices": [
     "Categorical · 분류 · stratifiedkfold",
     "Numeric · 분류 · stratifiedkfold",
@@ -116,7 +116,7 @@
     "Numeric · 회귀 · kfold"
    ],
    "answer": 4,
-   "explain": "숫자형 출력은 Numeric(회귀), 교차검증 기본값 kfold. 가공 시간은 연속값이므로 그대로 회귀로 학습한다.",
+   "explain": "숫자형 출력은 Numeric(회귀), 교차 검증 유형 기본값 kfold. 가공 시간은 연속값이므로 그대로 회귀로 학습한다.",
    "id": "q10"
   },
   {
@@ -124,11 +124,11 @@
    "type": "choice",
    "text": "아래 조건으로 머신러닝 학습을 수행했을 때 <b>R2</b>가 가장 높은 모델은?",
    "bullets": [
-    "데이터: <code>part_machining_processed.csv</code>",
-    "출력 컬럼: <code>machining_min</code> · 데이터 타입 <b>Numeric</b>",
-    "입력 컬럼: <code>material_IM</code>, <code>machine_type</code>, <code>line_no</code>, <code>shift</code>, <code>part_length_mm</code>, <code>diameter_mm_IM</code>, <code>hole_count</code>, <code>tolerance_um</code>, <code>spindle_rpm</code>, <code>feed_rate_IM</code>, <code>operator_years_IM</code>, <code>tool_wear_min</code>",
-    "학습 데이터 비율 <b>75%</b> · 교차검증 <b>kfold</b> · fold <b>5</b>",
-    "불균형 처리 <b>없음</b> · 이상치 <b>포함</b> · 그 외 기본값"
+    "작업 데이터: <code>part_machining_processed.csv</code>",
+    "Output 컬럼: <code>machining_min</code> · 데이터 유형 <b>Numeric</b>",
+    "Input 컬럼: <code>material_IM</code>, <code>machine_type</code>, <code>line_no</code>, <code>shift</code>, <code>part_length_mm</code>, <code>diameter_mm_IM</code>, <code>hole_count</code>, <code>tolerance_um</code>, <code>spindle_rpm</code>, <code>feed_rate_IM</code>, <code>operator_years_IM</code>, <code>tool_wear_min</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.75</b> · 교차 검증 유형 <b>kfold</b> · 교차 검증 fold 수 <b>5</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b> · ML 모델 5개 모두 선택 · 그 외 기본값"
    ],
    "choices": [
     "Light Gradient Boosting Machine",
@@ -154,11 +154,11 @@
    "type": "number",
    "text": "아래 조건으로 딥러닝 학습을 수행했다. 결과의 <code>===== machining_min =====</code> 아래 <b>r2</b> 값을 소수점 넷째 자리에서 반올림하여 셋째 자리까지 쓰시오.",
    "bullets": [
-    "데이터: <code>part_machining_processed.csv</code>",
-    "출력 컬럼: <code>machining_min</code> · 타입 <b>Numerical</b> · Activation <b>linear</b> · FC Layers <b>2</b> · FC Size <b>64</b> · Dropout <b>0.1</b>",
-    "입력 컬럼: <code>material_IM</code>, <code>machine_type</code>, <code>line_no</code>, <code>shift</code>, <code>part_length_mm</code>, <code>diameter_mm_IM</code>, <code>hole_count</code>, <code>tolerance_um</code>, <code>spindle_rpm</code>, <code>feed_rate_IM</code>, <code>operator_years_IM</code>, <code>tool_wear_min</code>",
-    "Encoder: <code>material_IM</code>=sparse, <code>machine_type</code>=sparse, <code>shift</code>=sparse (나머지 수치형은 passthrough)",
-    "Epochs <b>30</b> · Batch Size <b>128</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b>"
+    "작업 데이터: <code>part_machining_processed.csv</code>",
+    "Output 컬럼: <code>machining_min</code> · 데이터 유형 <b>Numerical</b> · 활성함수 <b>linear</b> · FC 레이어 수 <b>2</b> · FC 레이어 크기 <b>64</b> · 드롭아웃 <b>0.1</b>",
+    "Input 컬럼: <code>material_IM</code>, <code>machine_type</code>, <code>line_no</code>, <code>shift</code>, <code>part_length_mm</code>, <code>diameter_mm_IM</code>, <code>hole_count</code>, <code>tolerance_um</code>, <code>spindle_rpm</code>, <code>feed_rate_IM</code>, <code>operator_years_IM</code>, <code>tool_wear_min</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "인코더 선택: <code>material_IM</code>=sparse, <code>machine_type</code>=sparse, <code>shift</code>=sparse (그 외 Input 컬럼은 기본값)",
+    "Epochs <b>30</b> · Batch Size <b>128</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b> · 교차 검증 fold 수 <b>1</b>"
    ],
    "answer": 0.761,
    "tol": 0.0011,

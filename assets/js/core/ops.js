@@ -78,6 +78,10 @@ export function applyOp(ds, op) {
     const [lo, hi] = iqrBounds(s);
     return filterRows(ds, s.map(v => isNull(v) || (v >= lo && v <= hi)));
   }
+  if (type === 'drop') {
+    const data = { ...ds.data }; delete data[col];
+    return { ...ds, columns: ds.columns.filter(c => c.name !== col), data };
+  }
   throw new Error('unknown op ' + type);
 }
 
@@ -91,6 +95,7 @@ export function opsSignature(ops) { return ops.length ? ops.map(opToken).join('|
 export function produced(op) {
   const { type: t, col: c } = op;
   if (t === 'filter') return null;
+  if (t === 'drop') return []; // 컬럼 삭제: 학습 키에 영향 없음
   if (t === 'impute') return [c + SUFFIX.impute];
   if (t === 'scale') return [c + (op.method === 'minmax' ? SUFFIX.minmax : SUFFIX.standard)];
   if (t === 'quantile') return [c + SUFFIX.quantile];

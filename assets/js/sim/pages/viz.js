@@ -1,81 +1,110 @@
-import { h, panel, field, select, datasetPicker, sliceDs, plot, errorModal } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, dropdown, emptyState, chartCard, errorModal, spinner, wait, sliceDs, COLORS } from '../ui.js';
 import { corrMatrix, isNull } from '../../core/stats.js';
+import { names, curName, dataDropdown, noDataText } from './common.js';
 
-const TYPES = [['scatter', '산점도'], ['heatmap', '히트맵'], ['box', '박스차트'], ['dist', '분포차트'], ['wordcloud', '워드클라우드 (시험 범위 외)', true]];
+const TYPES = [['scatter', '산점도'], ['heatmap', '히트맵'], ['box', '박스차트'], ['dist', '분포차트'], ['wordcloud', '워드클라우드']];
+const isNum = c => c.dtype !== 'object';
+const hueOk = c => c.dtype === 'int64' || c.dtype === 'object';
+const trim3 = v => (v === null ? '' : String(Number(v.toFixed(3))));
 
 export function render(el, ctx) {
-  let type = 'scatter';
-  const opts = h('div', { class: 'row gap wrap' });
-  const chart = h('div', { class: 'chart lg' });
-  const sel = {};
-  const picker = datasetPicker(ctx, ({ name, range }) => draw(sliceDs(ctx.store.dataset(name), range)));
+  const list = names(ctx);
+  const st = ctx.state.viz && list.includes(ctx.state.viz.name) ? ctx.state.viz : (ctx.state.viz = { name: curName(ctx, list), type: 'scatter', range: 1000, sc: null, hm: null, y: null, x: null, d: null, hue: null });
+  const rc = resultCard('시각화 분석 결과');
+  const c1 = h('div'), c2 = h('div');
+  const ds = () => ctx.store.dataset(st.name);
 
-  function cols(kind) {
-    const ds = ctx.store.dataset(picker.current());
-    return ds.columns.filter(c => kind === 'num' ? c.dtype !== 'object' : kind === 'cat' ? true : true).map(c => c.name);
-  }
-  function buildOpts() {
-    opts.replaceChildren();
-    if (!picker.current) return;
-    const all = cols('all'), num = cols('num');
-    const none = [['', '(선택 안 함)']];
-    const s = (key, label, list, def, allowNone) => {
-      if (sel[key] === undefined || (sel[key] && !list.includes(sel[key]))) sel[key] = def;
-      opts.append(field(label, select(allowNone ? [...none, ...list] : list, sel[key], v => { sel[key] = v; })));
-    };
-    if (type === 'scatter') { s('x', 'X축', num, num[0]); s('y', 'Y축', num, num[1] || num[0]); s('hue', 'Hue', all, '', true); }
-    if (type === 'box') { s('by', 'Y축 (수치형)', num, num[0]); s('bx', 'X축 (그룹)', all, '', true); s('bh', 'Hue', all, '', true); }
-    if (type === 'dist') { s('d', '컬럼', all, all[0]); s('dh', 'Hue', all, '', true); }
-    if (type === 'heatmap') {
-      sel.hm = sel.hm && sel.hm.every(c => num.includes(c)) ? sel.hm : num.slice();
-      const box = h('div', { class: 'checks' }, num.map(c => h('label', {}, h('input', {
-        type: 'checkbox', checked: sel.hm.includes(c),
-        onchange: e => { sel.hm = e.target.checked ? [...sel.hm, c] : sel.hm.filter(x => x !== c); },
-      }), c)));
-      opts.append(field('컬럼 선택 (수치형)', box));
+  function drawSet() {
+    const D = st.name ? ds() : null;
+    const cols = D ? D.columns : [];
+    const items = f => cols.filter(f).map(c => ({ name: c.name, dtype: c.dtype }));
+    const nums = items(isNum), all = items(() => true);
+    if (D) {
+      if (!st.sc || st.sc.some(n => !cols.some(c => c.name === n))) st.sc = nums.slice(0, 5).map(i => i.name);
+      if (!st.hm || st.hm.some(n => !nums.some(c => c.name === n))) st.hm = nums.map(i => i.name);
+      if (!st.y || !nums.some(i => i.name === st.y)) st.y = nums[0] && nums[0].name;
+      if (!st.d || !all.some(i => i.name === st.d)) st.d = all[0] && all[0].name;
+      if (st.hue && !cols.some(c => c.name === st.hue)) st.hue = null;
+      if (st.x && !cols.some(c => c.name === st.x)) st.x = null;
     }
+    const k1 = [label('작업 데이터 선택'), dataDropdown(ctx, st.name, v => { st.name = v; st.sc = st.hm = st.y = st.d = st.x = st.hue = null; drawSet(); rc.chip(`대상 데이터: ${v}`); }),
+      label('시각화 유형'), dropdown(TYPES, st.type, v => { st.type = v; drawSet(); })];
+    if (st.type === 'scatter') {
+      const allOn = st.sc.length === nums.length;
+      k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.sc = allOn ? [] : nums.map(i => i.name); drawSet(); }) : null),
+        colList({ items: nums, mode: 'multi', selected: st.sc, onChange: v => { st.sc = v; drawSet(); }, height: 300 }));
+    } else if (st.type === 'heatmap') {
+      const allOn = st.hm.length === nums.length;
+      k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.hm = allOn ? [] : nums.map(i => i.name); drawSet(); }) : null),
+        colList({ items: nums, mode: 'multi', selected: st.hm, onChange: v => { st.hm = v; drawSet(); }, height: 300 }));
+    } else if (st.type === 'box') {
+      k1.push(label('Y 컬럼 선택'), colList({ items: nums, mode: 'single', selected: st.y, onChange: v => { st.y = v; drawSet(); }, height: 170, footRight: '최소 1 / 최대 1' }),
+        label('X 컬럼 선택'), colList({ items: items(hueOk), mode: 'single', toggle: true, selected: st.x, onChange: v => { st.x = v; drawSet(); }, height: 170, footRight: '최대 1' }));
+    } else if (st.type === 'dist') {
+      k1.push(label('X 컬럼 선택'), colList({ items: all, mode: 'single', selected: st.d, onChange: v => { st.d = v; drawSet(); }, height: 300, footRight: '최소 1 / 최대 1' }));
+    } else {
+      k1.push(label('컬럼 선택'), colList({ items: items(c => c.dtype === 'object'), mode: 'single', selected: null, onChange: () => {}, height: 300, footRight: '최소 1 / 최대 1' }));
+    }
+    c1.replaceChildren(...k1);
+    const k2 = [label('데이터 범위'), D ? slider({ min: 0, max: D.rows, value: Math.min(st.range, D.rows), onChange: v => { st.range = v; } }) : null];
+    if (st.type !== 'heatmap' && st.type !== 'wordcloud') {
+      k2.push(h('div', { class: 'hr' }), label('Hue 컬럼 선택'), colList({ items: items(hueOk), mode: 'single', toggle: true, selected: st.hue, onChange: v => { st.hue = v; drawSet(); }, height: 230, footRight: '최대 1' }));
+    }
+    k2.push(h('div', { class: 'go' }, btn('분석하기', run, { disabled: !D })));
+    c2.replaceChildren(...k2);
   }
-  function groups(ds, col) {
-    if (!col) return [[null, Array.from({ length: ds.rows }, (_, i) => i)]];
+  function groups(D, col) {
+    if (!col) return [[null, Array.from({ length: D.rows }, (_, i) => i)]];
     const m = new Map();
-    ds.data[col].forEach((v, i) => { const k = isNull(v) ? 'NaN' : String(v); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
+    D.data[col].forEach((v, i) => { const k = isNull(v) ? 'NaN' : String(v); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
     return [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   }
   const pick = (arr, idx) => idx.map(i => arr[i]);
-  function draw(ds) {
-    if (type === 'scatter') {
-      const tr = groups(ds, sel.hue).map(([k, idx]) => ({ type: 'scattergl', mode: 'markers', name: k ?? '', x: pick(ds.data[sel.x], idx), y: pick(ds.data[sel.y], idx), marker: { size: 5, opacity: 0.7 } }));
-      plot(chart, tr, { height: 480, xaxis: { title: sel.x }, yaxis: { title: sel.y }, showlegend: !!sel.hue, legend: { title: { text: sel.hue } } });
-    } else if (type === 'heatmap') {
-      if (sel.hm.length < 2) return errorModal('컬럼을 2개 이상 선택하세요.');
-      const m = corrMatrix(ds.data, sel.hm);
-      const z = sel.hm.map(a => sel.hm.map(b => m[a][b]));
-      plot(chart, [{ type: 'heatmap', x: sel.hm, y: sel.hm, z, zmin: -1, zmax: 1, colorscale: 'RdBu', reversescale: true,
-        text: z.map(r => r.map(v => (v === null ? '' : v.toFixed(3)))), texttemplate: '%{text}', hovertemplate: '%{y} / %{x}: %{z:.3f}<extra></extra>' }],
-      { height: Math.max(480, sel.hm.length * 42), margin: { l: 140, r: 20, t: 30, b: 140 }, yaxis: { autorange: 'reversed' } });
-    } else if (type === 'box') {
-      const tr = groups(ds, sel.bh).map(([k, idx]) => ({
-        type: 'box', name: k ?? sel.by, y: pick(ds.data[sel.by], idx), x: sel.bx ? pick(ds.data[sel.bx], idx).map(v => (isNull(v) ? 'NaN' : String(v))) : undefined,
-        quartilemethod: 'linear', boxpoints: 'outliers',
-      }));
-      plot(chart, tr, { height: 480, boxmode: sel.bh ? 'group' : undefined, yaxis: { title: sel.by }, xaxis: { title: sel.bx || '' }, showlegend: !!sel.bh });
-    } else if (type === 'dist') {
-      const isNum = ds.columns.find(c => c.name === sel.d).dtype !== 'object';
-      const tr = groups(ds, sel.dh).map(([k, idx]) => {
-        const v = pick(ds.data[sel.d], idx).filter(x => !isNull(x));
-        if (isNum) return { type: 'histogram', name: k ?? sel.d, x: v, opacity: sel.dh ? 0.6 : 1 };
-        const m = new Map(); v.forEach(x => m.set(x, (m.get(x) || 0) + 1));
-        const keys = [...m.keys()].sort();
-        return { type: 'bar', name: k ?? sel.d, x: keys.map(String), y: keys.map(x => m.get(x)) };
-      });
-      plot(chart, tr, { height: 480, barmode: sel.dh ? 'overlay' : undefined, xaxis: { title: sel.d }, yaxis: { title: 'count' }, showlegend: !!sel.dh });
+  async function run() {
+    const D0 = ds(); if (!D0) return;
+    if (st.type === 'wordcloud') return errorModal('워드클라우드를 그릴 수 있는 텍스트 컬럼이 없습니다.', '알림');
+    if (st.type === 'scatter' && st.sc.length < 1) return errorModal('컬럼을 1개 이상 선택하세요.', '알림');
+    if (st.type === 'heatmap' && st.hm.length < 2) return errorModal('컬럼을 2개 이상 선택하세요.', '알림');
+    const done = spinner('시각화 중입니다...'); await wait(450); done();
+    const D = sliceDs(D0, Math.max(1, Math.min(st.range, D0.rows)));
+    const G = groups(D, st.type === 'heatmap' ? null : st.hue);
+    let cc;
+    if (st.type === 'scatter') {
+      const n = st.sc.length, size = Math.max(420, Math.min(900, n * 150));
+      cc = chartCard('산점도', { height: size });
+      cc.draw(G.map(([k, idx], gi) => ({
+        type: 'splom', name: k ?? '', showlegend: !!st.hue,
+        dimensions: st.sc.map(c => ({ label: c, values: pick(D.data[c], idx) })),
+        marker: { color: st.hue ? COLORS[gi % COLORS.length] : '#1f77b4', size: 3, opacity: 0.7 }, diagonal: { visible: true },
+      })), { margin: { l: 60, r: 20, t: 20, b: 50 }, dragmode: 'select', legend: { title: { text: st.hue || '' } } });
+    } else if (st.type === 'heatmap') {
+      const cols = st.hm, m = corrMatrix(D.data, cols);
+      const z = cols.map(a => cols.map(b => m[a][b]));
+      cc = chartCard('히트맵', { height: Math.max(460, cols.length * 44 + 140) });
+      cc.draw([{ type: 'heatmap', x: cols, y: cols, z, zmin: -1, zmax: 1, colorscale: 'RdBu', reversescale: true,
+        text: z.map(r => r.map(trim3)), texttemplate: '%{text}', textfont: { size: 10 }, hovertemplate: 'x: %{x}<br>y: %{y}<br>color: %{z}<extra></extra>' }],
+      { margin: { l: 130, r: 20, t: 20, b: 120 }, xaxis: { tickangle: -45, gridcolor: 'rgba(0,0,0,0)' }, yaxis: { gridcolor: 'rgba(0,0,0,0)' } });
+    } else if (st.type === 'box') {
+      cc = chartCard('박스차트', { height: 480 });
+      cc.draw(G.map(([k, idx], gi) => ({
+        type: 'box', name: k ?? '', showlegend: !!st.hue, y: pick(D.data[st.y], idx),
+        x: st.x ? pick(D.data[st.x], idx).map(v => (isNull(v) ? 'NaN' : String(v))) : undefined,
+        quartilemethod: 'linear', marker: { color: COLORS[gi % COLORS.length] }, offsetgroup: k ?? undefined,
+      })), { boxmode: st.hue ? 'group' : undefined, yaxis: { title: { text: st.y } }, xaxis: { title: { text: st.x || '' } }, legend: { title: { text: st.hue || '' } } });
+    } else {
+      const col = D.columns.find(c => c.name === st.d);
+      cc = chartCard('분포차트', { height: 480 });
+      cc.draw(G.map(([k, idx], gi) => {
+        const v = pick(D.data[st.d], idx).filter(x => !isNull(x));
+        return isNum(col) ? { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v, marker: { color: COLORS[gi % COLORS.length] }, opacity: st.hue ? 0.75 : 1 }
+          : { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v.map(String), marker: { color: COLORS[gi % COLORS.length] } };
+      }), { barmode: st.hue ? 'overlay' : undefined, bargap: 0, xaxis: { title: { text: st.d } }, yaxis: { title: { text: 'count' } }, legend: { title: { text: st.hue || '' } } });
     }
+    rc.body.replaceChildren(cc.el);
   }
-
-  const typeSel = select(TYPES, type, v => { type = v; buildOpts(); chart.replaceChildren(); });
-  el.append(h('h2', { class: 'page-t' }, '데이터 분석 · 시각화분석'),
-    panel('시각화 설정', picker, picker.fire ? h('div', {}, field('차트 종류', typeSel), opts, h('button', { class: 'btn primary mt', onclick: () => picker.fire() }, '차트 그리기')) : null),
-    panel('결과', chart));
-  buildOpts();
-  picker.addEventListener('change', () => buildOpts());
+  rc.chip(st.name ? `대상 데이터: ${st.name}` : '');
+  rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 시각화하세요' : noDataText()));
+  drawSet();
+  el.append(h('div', { class: 'pg' }, pageHeader('candle', '시각화 분석', '다양한 차트와 그래프로 데이터를 시각적으로 분석합니다'),
+    h('div', { class: 'pg-body' }, settingsCard('시각화 설정', [c1, c2], { width: 410 }), rc.el)));
 }

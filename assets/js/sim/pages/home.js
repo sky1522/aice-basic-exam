@@ -1,18 +1,19 @@
-import { h, panel } from '../ui.js';
+import { h, icon, pageHeader } from '../ui.js';
+
+const d2 = n => String(n).padStart(2, '0');
+export const fmtDate = t => { const d = new Date(t); const hh = d.getHours(); return `${d.getFullYear()}. ${d2(d.getMonth() + 1)}. ${d2(d.getDate())}. ${hh < 12 ? '오전' : '오후'} ${d2(hh % 12 || 12)}:${d2(d.getMinutes())}`; };
 
 export function render(el, ctx) {
-  const m = ctx.meta;
-  el.append(
-    h('h2', { class: 'page-t' }, '홈'),
-    panel('프로젝트', h('p', {}, h('b', {}, m.title)), h('p', { class: 'muted' }, '작업공간 파일: ', ctx.store.files().join(', '))),
-    panel('진행 순서',
-      h('ol', { class: 'steps' },
-        h('li', {}, '데이터 가져오기 — 작업공간의 CSV 파일을 불러옵니다.'),
-        h('li', {}, '데이터 분석 — 기초정보분석·시각화분석으로 데이터를 파악합니다. (기본 범위 1000행에 주의)'),
-        h('li', {}, '데이터 가공 — 결측치 처리·스케일링 등을 적용한 뒤 반드시 [가공데이터 저장]을 누릅니다.'),
-        h('li', {}, 'AI 모델 학습 — 머신러닝/딥러닝으로 학습하고 결과를 확인합니다.'),
-        h('li', {}, 'AI 모델 활용 — 저장한 모델의 결과를 보고 예측합니다.'),
-      ),
-      h('button', { class: 'btn primary', onclick: () => ctx.go('import') }, '데이터 가져오기로 이동')),
-  );
+  const files = ctx.store.imported();
+  const btn = (label, on) => h('button', { type: 'button', class: 'home-b' + (on ? '' : ' dis'), disabled: !on, onclick: on ? () => ctx.go('import') : null }, label, icon('plus'));
+  const desc = files.length ? `${files[0].replace(/\.csv$/, '')} 데이터${files.length > 1 ? ` 외 ${files.length - 1}개` : ''}` : '데이터 없음';
+  el.append(h('div', { class: 'pg' },
+    pageHeader('plus', '새로운 작업 만들기', '원하는 AI 작업유형에 따라 아래 버튼을 클릭하세요',
+      h('div', { class: 'home-bs' }, btn('테이블 데이터 학습', true), btn('텍스트 데이터 학습', false), btn('이미지 데이터 학습', false))),
+    h('section', { class: 'card home-ws' },
+      h('div', { class: 'card-t' }, h('span', {}, '기존 작업 열기'), h('i', { class: 'vbar' }), h('span', { class: 'sort-t' }, '최종 수정일 기준', icon('chev'))),
+      h('div', { class: 'ws-grid' }, h('div', { class: 'ws-card on', onclick: () => ctx.go('import') },
+        h('div', { class: 'ws-h' }, h('span', { class: 'ck on' }, icon('check')), h('b', {}, ctx.ws), h('span', { class: 'badge' }, '사용 중')),
+        h('div', { class: 'ws-d' }, desc),
+        h('div', { class: 'ws-t' }, `생성: ${fmtDate(ctx.startedAt)}`, h('br'), `변경: ${fmtDate(Date.now())}`))))));
 }

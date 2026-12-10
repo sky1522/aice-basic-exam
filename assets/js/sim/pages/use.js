@@ -1,44 +1,123 @@
-import { h, panel, field, select, table, errorModal, fmt } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, btn, dropdown, emptyState, tcard, toast, errorModal, modal, confirmModal, spinner, wait, pager, cell } from '../ui.js';
 import { predictLinear, CLS_METRICS, REG_METRICS } from './mlcfg.js';
-import { mean, nonNull } from '../../core/stats.js';
+import { mean, nonNull, isNull } from '../../core/stats.js';
+import { names, curName, dataDropdown } from './common.js';
+import { comparisonChart } from './ml.js';
+import { dlLog } from './dl.js';
 
 export function render(el, ctx) {
-  const models = ctx.store.models();
-  el.append(h('h2', { class: 'page-t' }, 'AI 모델 활용'));
-  if (!models.length) { el.append(panel(null, h('div', { class: 'empty' }, '저장된 모델이 없습니다. [AI 모델 학습]에서 학습 후 [모델 저장]을 누르세요.'))); return; }
-  let cur = models[models.length - 1].name;
-  const body = h('div');
+  const list = names(ctx);
+  const st = { name: curName(ctx, list), model: null, mode: 'result', pred: null, index: true, sim: {} };
+  const rc = resultCard('모델 활용 결과');
+  const infoCard = h('section', { class: 'card info-card' });
+  const c1 = h('div'), c2 = h('div');
+  const models = () => ctx.store.models();
+  const cur = () => models().find(m => m.name === st.model);
+  if (models().length) st.model = models()[models().length - 1].name;
+  const empty = () => rc.body.replaceChildren(emptyState('분석 버튼을 클릭하여 모델 활용 결과를 확인하세요'));
+
+  const featType = (m, n) => { const ds = ctx.store.dataset(m.cfg.dataset); const c = ds && ds.columns.find(x => x.name === n); return c && c.dtype === 'object' ? 'categorical' : 'numerical'; };
+  function drawInfo() {
+    const m = cur();
+    infoCard.replaceChildren(h('div', { class: 'card-t' }, h('span', {}, '모델 정보')),
+      m ? h('div', { class: 'info-b' },
+        tcard('Input Features', ['Name', { t: 'Type', align: 'r' }], [...m.cfg.inputs].sort().map(n => [n, featType(m, n)])),
+        tcard('Output Features', ['Name', { t: 'Type', align: 'r' }], [[m.cfg.out, m.type === 'classification' ? 'category' : 'numerical']])) : emptyState('저장된 모델이 없습니다'));
+  }
   function draw() {
-    const m = models.find(x => x.name === cur);
-    const kids = [h('p', {}, `종류: ${m.kind === 'ml' ? '머신러닝' : '딥러닝'} · 데이터: ${m.cfg.dataset} · 출력: ${m.cfg.out} · ${m.type === 'classification' ? '분류' : '회귀'}`)];
+    const m = cur();
+    const mb = (k, t) => h('button', { type: 'button', class: 'use-b' + (st.mode === k ? ' on' : ''), onclick: () => { st.mode = k; draw(); empty(); } }, t);
+    c1.replaceChildren(label('작업 데이터 선택'), dataDropdown(ctx, st.name, v => { st.name = v; }),
+      label('모델 선택'), dropdown(models().map(x => x.name), st.model, v => { st.model = v; st.sim = {}; draw(); drawInfo(); empty(); }, { placeholder: '저장된 모델이 없습니다', disabled: !models().length }),
+      h('div', { class: 'two-b' }, btn('삭제', delModel, { kind: 'danger', size: 'sm', disabled: !m }), btn('다운로드', () => modal('알림', h('p', {}, '모의고사 환경에서는 모델 다운로드를 지원하지 않습니다.'), [['확인', null, 'primary']]), { size: 'sm', disabled: !m })),
+      h('div', { class: 'hr' }), label('활용 선택'), h('div', { class: 'use-bs' }, mb('result', '모델 학습 결과'), mb('sim', '시뮬레이션'), mb('pred', '예측하기')));
+    if (st.mode === 'result') c2.replaceChildren(label('모델 학습 결과'), h('div', { class: 'go' }, btn('분석하기', showResult, { disabled: !m })));
+    else if (st.mode === 'sim') c2.replaceChildren(...simForm(m));
+    else {
+      c2.replaceChildren(label('예측 데이터 목록'), colList({ items: list.map(n => ({ name: n })), mode: 'single', selected: st.pred, onChange: v => { st.pred = v; draw(); }, footRight: '최대 1', height: 160 }),
+        h('div', { class: 'hr' }), label('인덱스 표시'),
+        h('label', { class: 'rad' + (st.index ? ' on' : '') }, h('input', { type: 'checkbox', checked: st.index, onchange: e => { st.index = e.target.checked; draw(); } }), h('span', { class: 'rd' }), '인덱스 컬럼 표시'),
+        h('div', { class: 'go' }, btn('예측하기', predict, { disabled: !(m && st.pred) })));
+    }
+  }
+  function simForm(m) {
+    if (!m) return [label('시뮬레이션'), emptyState('저장된 모델이 없습니다')];
+    const ds = ctx.store.dataset(m.cfg.dataset);
+    const fields = [...m.cfg.inputs].sort().map(n => {
+      const c = ds.columns.find(x => x.name === n);
+      if (c.dtype === 'object') {
+        const cats = [...new Set(nonNull(ds.data[n]))].sort();
+        if (st.sim[n] === undefined) st.sim[n] = cats[0];
+        return [h('div', { class: 'sim-l' }, n), dropdown(cats, st.sim[n], v => { st.sim[n] = v; })];
+      }
+      if (st.sim[n] === undefined) st.sim[n] = 0;
+      return [h('div', { class: 'sim-l' }, n), h('input', { class: 'txt', type: 'number', value: st.sim[n], oninput: e => { st.sim[n] = e.target.value; } })];
+    });
+    return [label('시뮬레이션', h('label', { class: 'rad mini' }, h('input', { type: 'checkbox' }), h('span', { class: 'rd' }), '수동')),
+      h('div', { class: 'sim-box' }, fields), h('div', { class: 'go' }, btn('시뮬레이션', () => simulate(m)))];
+  }
+  async function showResult() {
+    const m = cur(); if (!m) return;
+    const done = spinner('분석 중입니다...'); await wait(500); done();
     if (m.kind === 'ml') {
       const metrics = m.type === 'classification' ? CLS_METRICS : REG_METRICS;
-      kids.push(panel('모델 결과', table(['Index', 'Model', ...metrics], [[m.row.index, m.row.model, ...metrics.map(k => m.row.metrics[k].toFixed(4))]])));
+      rc.body.replaceChildren(comparisonChart(m.type === 'classification' ? 'Classification Model Comparison' : 'Regression Model Comparison', m.rows, metrics, 460));
     } else {
-      kids.push(panel('모델 결과', h('pre', { class: 'dl-text' }, m.result.text)));
-      kids.push(panel('입력 변수 중요도 (permutation)', table(['컬럼', '중요도'], m.result.importance.map(([c, v]) => [c, v.toFixed(5)]))));
+      const ds = ctx.store.dataset(m.cfg.dataset);
+      rc.body.replaceChildren(h('div', { class: 'dl-log' }, h('span', { class: 'lg-pill' }, 'evaluation'), h('pre', { class: 'lg-pre' }, m.result.text)),
+        tcard('Feature Importance', ['Feature', { t: 'Importance', align: 'r' }], m.result.importance.map(([c, v]) => [c, v.toFixed(5)])));
+      void ds;
     }
-    kids.push(panel('시뮬레이션', simulate(m)));
-    body.replaceChildren(...kids);
   }
-  function simulate(m) {
-    if (m.kind !== 'ml' || m.row.index !== 'lr') return h('div', { class: 'muted' }, '이 연습 환경에서는 Logistic/Linear Regression 모델만 시뮬레이션을 지원합니다.');
-    const ds = ctx.store.dataset(m.cfg.dataset);
+  const lrRow = m => m.kind === 'ml' && m.rows.find(r => r.index === 'lr');
+  async function simulate(m) {
+    const row = lrRow(m);
+    const done = spinner('시뮬레이션 중입니다...'); await wait(500); done();
+    if (!row) return errorModal('시뮬레이션 중 오류가 발생했습니다. (모의고사 환경에서는 Logistic/Linear Regression을 포함한 머신러닝 모델만 지원합니다)');
     const vals = {};
-    const inputs = m.cfg.inputs.map(c => {
-      const col = ds.columns.find(x => x.name === c);
-      if (col.dtype === 'object') { vals[c] = m.row.cat[c][0]; return field(c, select(m.row.cat[c], vals[c], v => { vals[c] = v; })); }
-      vals[c] = Number(fmt(mean(nonNull(ds.data[c])), 3));
-      return field(c, h('input', { class: 'inp num', type: 'number', value: vals[c], oninput: e => { vals[c] = e.target.value; } }));
-    });
-    const res = h('div', { class: 'mt' });
-    return h('div', {}, h('div', { class: 'row gap wrap' }, inputs), h('button', { class: 'btn primary mt', onclick: () => {
-      if (Object.values(vals).some(v => v === '' || Number.isNaN(Number(v)) && typeof v !== 'string')) return errorModal('입력값을 확인하세요.');
-      const p = predictLinear(m.row, vals, m.type);
-      res.replaceChildren(table(['입력값', '예측 결과'], [[Object.entries(vals).map(([k, v]) => `${k}=${v}`).join(', '),
-        m.type === 'classification' ? `${m.cfg.out} = ${p.label} (확률 ${p.proba.toFixed(4)})` : `${m.cfg.out} = ${p.value.toFixed(4)}`]]));
-    } }, '예측하기'), res);
+    for (const n of m.cfg.inputs) {
+      const v = st.sim[n];
+      if (featType(m, n) === 'numerical' && (v === '' || !Number.isFinite(Number(v)))) return errorModal('입력값을 확인해 주세요.', '알림');
+      vals[n] = v;
+    }
+    const p = predictLinear(row, vals, m.type);
+    rc.body.replaceChildren(tcard('시뮬레이션 결과', ['Model', m.cfg.out, ...(m.type === 'classification' ? ['probability'] : [])],
+      [[row.model, m.type === 'classification' ? String(p.label) : p.value.toFixed(4), ...(m.type === 'classification' ? [p.proba.toFixed(4)] : [])]]));
+    toast('시뮬레이션이 완료되었습니다', 'ok');
   }
-  el.append(panel('저장된 모델', field('모델 선택', select(models.map(x => x.name), cur, v => { cur = v; draw(); }))), body);
-  draw();
+  async function predict() {
+    const m = cur(); const row = lrRow(m);
+    const ds = ctx.store.dataset(st.pred);
+    const done = spinner('예측 중입니다...'); await wait(700); done();
+    if (!row || m.cfg.inputs.some(n => !ds.columns.some(c => c.name === n))) return errorModal('예측 중 오류가 발생했습니다. 모델의 입력 컬럼과 예측 데이터의 컬럼을 확인해 주세요.');
+    const preds = [];
+    for (let i = 0; i < ds.rows; i++) {
+      const vals = {}; let bad = false;
+      for (const n of m.cfg.inputs) { const v = ds.data[n][i]; if (isNull(v)) bad = true; vals[n] = v; }
+      if (bad) { preds.push(null); continue; }
+      const p = predictLinear(row, vals, m.type);
+      preds.push(m.type === 'classification' ? p.label : Number(p.value.toFixed(4)));
+    }
+    const cols = [...m.cfg.inputs];
+    let page = 1;
+    const drawP = () => {
+      const r = [];
+      for (let i = (page - 1) * 10; i < Math.min(ds.rows, page * 10); i++) r.push(h('tr', {}, st.index ? h('td', {}, i) : null, cols.map(c => h('td', {}, cell(ds.data[c][i]))), h('td', { class: 'pred' }, cell(preds[i]))));
+      rc.body.replaceChildren(h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big' }, h('thead', {}, h('tr', {}, st.index ? h('th', {}, '') : null, cols.map(c => h('th', {}, c)), h('th', {}, `${m.cfg.out}_predict`))), h('tbody', {}, r))),
+        pager(ds.rows, 10, page, p => { page = p; drawP(); }));
+    };
+    drawP();
+    toast('예측이 완료되었습니다', 'ok');
+  }
+  async function delModel() {
+    const m = cur(); if (!m) return;
+    if (!(await confirmModal('모델 삭제', [`${m.name} 모델을 삭제하시겠습니까?`], '삭제'))) return;
+    ctx.store.deleteModel(m.name);
+    st.model = models().length ? models()[models().length - 1].name : null;
+    toast('모델이 삭제되었습니다', 'ok');
+    draw(); drawInfo(); empty();
+  }
+  empty(); draw(); drawInfo();
+  el.append(h('div', { class: 'pg' }, pageHeader('rocket', 'AI 모델 활용', '학습된 모델을 활용하여 분석, 예측, 시뮬레이션 등을 수행합니다'),
+    h('div', { class: 'pg-body' }, settingsCard('활용 설정', [c1, c2], { width: 410 }), infoCard, rc.el)));
 }

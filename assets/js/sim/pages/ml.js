@@ -1,86 +1,88 @@
-import { h, panel, field, select, table, toast, modal, errorModal, spinner, wait, plot } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, slider, btn, dropdown, emptyState, chartCard, toast, errorModal, spinner, wait, help, COLORS } from '../ui.js';
 import { mlKey } from '../../core/keys.js';
 import { mlDefaults, buildMlCfg, sortRows, hasMissing, CLS_METRICS, REG_METRICS } from './mlcfg.js';
+import { names, curName, dataDropdown, noDataText, ioLists, inputsOf, unsavedGuard, saveModelDialog } from './common.js';
+
+export const ML_MODELS = {
+  Categorical: [['lr', 'Logistic Regression'], ['knn', 'K Nearest Neighbor'], ['dt', 'Decision Tree'], ['rf', 'Random Forest'], ['lightgbm', 'Light Gradient Boosting Machine']],
+  Numeric: [['lr', 'Linear Regression'], ['knn', 'K Neighbors Regressor'], ['dt', 'Decision Tree Regressor'], ['rf', 'Random Forest Regressor'], ['lightgbm', 'Light Gradient Boosting Machine']],
+};
+export function comparisonChart(title, rows, metrics, height = 420) {
+  const cc = chartCard(title, { height });
+  cc.draw(rows.map((r, i) => ({ type: 'bar', name: r.model, x: metrics, y: metrics.map(m => r.metrics[m]), marker: { color: COLORS[i % COLORS.length] } })),
+    { barmode: 'group', xaxis: { title: { text: 'Metrics' } }, yaxis: { title: { text: 'Score' } }, legend: { title: { text: 'Model' } }, margin: { l: 55, r: 20, t: 20, b: 50 } });
+  return cc.el;
+}
 
 export function render(el, ctx) {
-  const names = ctx.store.imported();
-  el.append(h('h2', { class: 'page-t' }, 'AI 모델 학습 · 머신러닝'));
-  if (!names.length) { el.append(panel(null, h('div', { class: 'empty' }, '가져온 데이터가 없습니다. 먼저 [데이터 가져오기]에서 데이터를 불러오세요.'))); return; }
-  const f = { name: ctx.state.dataset && names.includes(ctx.state.dataset) ? ctx.state.dataset : names[names.length - 1], out: '', inputs: [], ratioPct: 70, folds: 10, outlier: '포함', imbalance: '없음' };
-  let result = null, selRow = null, lastCfg = null;
-  const form = h('div'), out = h('div');
-  const ds = () => ctx.store.dataset(f.name);
+  const list = names(ctx);
+  const st = { name: curName(ctx, list), out: null, excl: [], hi: null, dtype: null, outlier: '포함', ratio: 0.7, cv: 'stratifiedkfold', folds: 10, imbalance: '없음', models: [], sort: 'Accuracy', cvOn: 'true' };
+  let result = null, shown = null, view = 'table', saved = true, lastCfg = null;
+  const rc = resultCard('머신러닝 학습 결과');
+  const c1 = h('div'), c2 = h('div'), c3 = h('div');
+  const ds = () => ctx.store.dataset(st.name);
+  ctx.state.leaveGuard = () => (saved ? true : unsavedGuard());
 
-  function setOut(col) {
-    f.out = col; f.inputs = f.inputs.filter(c => c !== col);
-    const d = mlDefaults(ds().columns.find(c => c.name === col).dtype);
-    Object.assign(f, d);
-  }
-  function drawForm() {
-    const D = ds();
-    const cols = D.columns.map(c => c.name);
-    const kids = [h('div', { class: 'row gap wrap' },
-      field('데이터셋', select(names, f.name, v => { f.name = v; f.out = ''; f.inputs = []; drawForm(); })),
-      field('출력 컬럼 (Target)', select([['', '(선택)'], ...cols], f.out, v => { if (v) setOut(v); else f.out = ''; drawForm(); })),
-      f.out ? field('데이터 타입', select(['Numeric', 'Categorical'], f.dtype, v => { f.dtype = v; Object.assign(f, { cv: v === 'Numeric' ? 'kfold' : 'stratifiedkfold', sort: v === 'Numeric' ? 'R2' : 'Accuracy' }); drawForm(); }),
-        f.dtype === 'Numeric' ? '→ 회귀(Regression) 모델로 학습' : '→ 분류(Classification) 모델로 학습') : null)];
-    if (f.out) {
-      const inCols = D.columns.filter(c => c.name !== f.out);
-      kids.push(field('입력 컬럼', h('div', {},
-        h('div', { class: 'row gap' }, h('button', { class: 'btn sm', onclick: () => { f.inputs = inCols.map(c => c.name); drawForm(); } }, '전체 선택'),
-          h('button', { class: 'btn sm', onclick: () => { f.inputs = []; drawForm(); } }, '전체 해제')),
-        h('div', { class: 'checks' }, inCols.map(c => h('label', {}, h('input', { type: 'checkbox', checked: f.inputs.includes(c.name), onchange: e => { f.inputs = e.target.checked ? [...f.inputs, c.name] : f.inputs.filter(x => x !== c.name); } }), c.name, h('small', { class: 'muted' }, c.dtype === 'object' ? ' (cat)' : '')))))));
-      const ratioOut = h('b', {}, `${f.ratioPct}%`);
-      kids.push(h('div', { class: 'row gap wrap' },
-        field('이상치', select(['포함', '제외'], f.outlier, v => { f.outlier = v; })),
-        field('학습 데이터 비율', h('div', { class: 'row gap' }, h('input', { type: 'range', min: 10, max: 95, step: 5, value: f.ratioPct, oninput: e => { f.ratioPct = Number(e.target.value); ratioOut.textContent = `${f.ratioPct}%`; } }), ratioOut)),
-        field('교차검증', select(f.dtype === 'Categorical' ? ['stratifiedkfold', 'kfold', 'timeseries'] : ['kfold', 'timeseries'], f.cv, v => { f.cv = v; })),
-        field('fold 수', select([2, 3, 4, 5, 6, 7, 8, 9, 10], f.folds, v => { f.folds = Number(v); })),
-        field('불균형 처리', select(['없음', 'RandomUnderSampler', 'RandomOverSampler', 'SMOTE'], f.imbalance, v => { f.imbalance = v; }, { disabled: f.dtype !== 'Categorical' })),
-        field('정렬 기준', select(f.dtype === 'Categorical' ? CLS_METRICS : REG_METRICS, f.sort, v => { f.sort = v; if (result) drawResult(); })),
-        field('cross_validation', select(['true'], 'true'))));
-      kids.push(h('p', { class: 'muted' }, '학습 모델: ', f.dtype === 'Categorical' ? 'Logistic Regression, K Neighbors, Decision Tree, Random Forest, LightGBM' : 'Linear Regression, K Neighbors, Decision Tree, Random Forest, LightGBM'));
-      kids.push(h('button', { class: 'btn primary', onclick: train }, '학습 시작'));
+  const setOut = col => { const d = mlDefaults(ds().columns.find(c => c.name === col).dtype); st.dtype = d.dtype; st.cv = d.cv; st.sort = d.sort; st.models = []; if (d.dtype === 'Numeric') st.imbalance = '없음'; };
+  function draw() {
+    const D = st.name ? ds() : null;
+    const dt = st.dtype || 'Categorical';
+    c1.replaceChildren(label('작업 데이터 선택'), dataDropdown(ctx, st.name, v => { st.name = v; st.out = null; st.excl = []; st.hi = null; st.dtype = null; draw(); }),
+      ...(D ? ioLists(D, st, draw, setOut) : []));
+    c2.replaceChildren(
+      label('데이터 유형 선택'), dropdown(['Numeric', 'Categorical'], st.dtype, v => { st.dtype = v; st.cv = v === 'Numeric' ? 'kfold' : 'stratifiedkfold'; st.sort = v === 'Numeric' ? 'R2' : 'Accuracy'; st.models = []; if (v === 'Numeric') st.imbalance = '없음'; draw(); }, { placeholder: '데이터 유형을 선택하세요', disabled: !st.out }),
+      h('div', { class: 'hr' }), label('이상치 제외 여부', help('IQR 기준 이상치를 학습에서 제외할지 선택합니다.')), dropdown(['포함', '제외'], st.outlier, v => { st.outlier = v; }),
+      h('div', { class: 'hr' }), label('학습 데이터 비율'), slider({ min: 0.1, max: 0.95, step: 0.05, decimals: 2, value: st.ratio, minLabel: '10%', maxLabel: '95%', onChange: v => { st.ratio = v; } }),
+      h('div', { class: 'hr' }), label('교차 검증 유형'), dropdown(dt === 'Categorical' ? ['stratifiedkfold', 'kfold'] : ['kfold'], st.cv, v => { st.cv = v; }),
+      h('div', { class: 'hr' }), label('교차 검증 fold 수'), slider({ min: 2, max: 10, value: st.folds, onChange: v => { st.folds = v; } }),
+      h('div', { class: 'hr' }), label('타겟 데이터 불균형 처리'), dropdown(['없음', 'RandomUnderSampler', 'RandomOverSampler', 'SMOTE'], st.imbalance, v => { st.imbalance = v; }, { disabled: dt !== 'Categorical' }));
+    const models = ML_MODELS[dt];
+    const k3 = [label('모델 유형'), h('div', { class: 'ro-box' }, dt === 'Categorical' ? 'Classification' : 'Regression'),
+      h('div', { class: 'hr' }), label('ML 모델 선택'),
+      colList({ items: models.map(([id, l]) => ({ name: id, label: l })), mode: 'pick', selected: st.models, onChange: v => { st.models = models.map(m => m[0]).filter(id => v.includes(id)); draw(); }, footRight: '최대 5' })];
+    if (st.models.length) {
+      k3.push(h('div', { class: 'hr' }), label('모델 Parameter 설정'), h('div', { class: 'sub-l sm' }, 'sort'),
+        dropdown(dt === 'Categorical' ? CLS_METRICS : REG_METRICS, st.sort, v => { st.sort = v; if (shown) drawResult(); }),
+        h('div', { class: 'sub-l sm' }, 'cross_validation'), dropdown(['true', 'false'], st.cvOn, v => { st.cvOn = v; }));
     }
-    form.replaceChildren(panel('학습 설정', ...kids));
+    k3.push(h('div', { class: 'go' }, btn('학습 시작', train, { disabled: !(D && st.out && st.dtype && st.models.length) })));
+    c3.replaceChildren(...k3);
   }
   async function train() {
-    if (!f.inputs.length) return errorModal('입력 컬럼을 1개 이상 선택하세요.');
-    const done = spinner('모델을 학습하고 있습니다...');
-    await wait(1800 + Math.random() * 1200);
-    done();
     const D = ds();
+    const inputs = inputsOf(D, st);
+    const done = spinner('머신러닝 모델을 학습하고 있습니다...');
+    await wait(1800 + Math.random() * 1000);
+    done();
+    const f = { out: st.out, inputs, dtype: st.dtype, ratioPct: Math.round(st.ratio * 100), cv: st.cv, folds: st.folds, outlier: st.outlier, imbalance: st.imbalance };
     const cfg = buildMlCfg(D, f);
-    const r = !hasMissing(D, [...f.inputs, f.out]) && ctx.ml[mlKey(cfg)];
-    if (!r) { result = null; out.replaceChildren(); return errorModal(); }
-    result = r; lastCfg = { ...cfg, dataset: f.name }; selRow = null;
+    const r = inputs.length && st.cvOn === 'true' && !hasMissing(D, [...inputs, st.out]) && ctx.ml[mlKey(cfg)];
+    if (!r) { result = null; shown = null; rc.actions(); rc.body.replaceChildren(emptyState('학습 시작 버튼을 클릭하여 머신러닝 학습을 시작하세요')); return errorModal(); }
+    result = r; saved = false; view = 'table';
+    shown = { rows: r.rows.filter(x => st.models.includes(x.index)), type: r.type };
+    lastCfg = { ...cfg, dataset: st.name };
+    toast('ML 모델 학습이 완료되었습니다', 'ok');
     drawResult();
   }
   function drawResult() {
-    const metrics = result.type === 'classification' ? CLS_METRICS : REG_METRICS;
-    const rows = sortRows(result.rows, f.sort);
-    const body = rows.map(r => h('tr', { class: 'pick' + (selRow === r.index ? ' sel' : ''), onclick: () => { selRow = r.index; drawResult(); } },
-      h('td', {}, r.index), h('td', {}, r.model), ...metrics.map(m => h('td', {}, r.metrics[m].toFixed(4))), h('td', {}, r.tt.toFixed(2))));
-    const chart = h('div', { class: 'chart' });
-    out.replaceChildren(panel('학습 결과',
-      table(['Index', 'Model', ...metrics, 'TT (Sec)'], body),
-      h('div', { class: 'row gap mt' },
-        h('button', { class: 'btn', onclick: () => plot(chart, [{ type: 'bar', x: rows.map(r => r.model), y: rows.map(r => r.metrics[f.sort]), marker: { color: '#3d6ee8' } }], { height: 360, title: { text: `Model Comparison (${f.sort})` } }) }, '차트 보기'),
-        h('button', { class: 'btn primary', onclick: saveModel }, '모델 저장')),
-      h('small', { class: 'hint' }, '표에서 모델 행을 클릭해 선택한 뒤 [모델 저장]을 누르세요. (선택하지 않으면 1위 모델 저장)'),
-      chart));
+    const metrics = shown.type === 'classification' ? CLS_METRICS : REG_METRICS;
+    const rows = sortRows(shown.rows, st.sort);
+    rc.actions(btn(view === 'table' ? '차트 보기' : '결과 보기', () => { view = view === 'table' ? 'chart' : 'table'; drawResult(); }, { size: 'sm' }), btn('모델 저장', saveModel, { size: 'sm' }));
+    if (view === 'chart') { rc.body.replaceChildren(comparisonChart('Model Comparison', rows, metrics)); return; }
+    rc.body.replaceChildren(h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big res' },
+      h('thead', {}, h('tr', {}, ['Index', 'Model', ...metrics, 'TT (Sec)'].map(x => h('th', {}, x)))),
+      h('tbody', {}, rows.map(r => h('tr', {}, h('td', {}, r.index), h('td', {}, r.model), metrics.map(m => h('td', {}, r.metrics[m].toFixed(4))), h('td', {}, r.tt.toFixed(2))))))));
   }
   function saveModel() {
-    const rows = sortRows(result.rows, f.sort);
-    const row = rows.find(r => r.index === selRow) || rows[0];
-    const inp = h('input', { class: 'inp', value: `${lastCfg.out}_${row.index}` });
-    modal('모델 저장', h('div', {}, h('p', {}, `저장할 모델: ${row.model}`), field('모델 이름', inp)), [
-      ['취소'], ['저장', () => {
-        const name = inp.value.trim(); if (!name) return false;
-        ctx.store.saveModel({ kind: 'ml', name, type: result.type, cfg: lastCfg, row, sort: f.sort });
-        toast(`모델 '${name}'이(가) 저장되었습니다.`, 'ok');
-      }, 'primary']]);
+    const base = lastCfg.dataset.replace(/\.csv$/i, '');
+    const n = ctx.store.models().filter(m => m.name.startsWith(`${base}_ml_`)).length + 1;
+    saveModelDialog(ctx, `${base}_ml_${n}`, name => {
+      ctx.store.saveModel({ kind: 'ml', name, type: shown.type, cfg: lastCfg, rows: sortRows(shown.rows, st.sort), sort: st.sort });
+      saved = true; toast('모델이 저장되었습니다', 'ok');
+    });
   }
-  drawForm();
-  el.append(form, out);
+  rc.body.append(emptyState(list.length ? '학습 시작 버튼을 클릭하여 머신러닝 학습을 시작하세요' : noDataText()));
+  draw();
+  el.append(h('div', { class: 'pg' }, pageHeader('cpu', '머신러닝 학습', '머신러닝 모델을 구성하고 선택한 데이터로 학습을 수행합니다'),
+    h('div', { class: 'pg-body' }, settingsCard('학습 설정', [c1, c2, c3], { width: 600 }), rc.el)));
 }

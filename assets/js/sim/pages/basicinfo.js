@@ -1,64 +1,87 @@
-import { h, panel, table, fmt, datasetPicker, sliceDs, plot, spinner, wait } from '../ui.js';
-import { colStats, histogram, isNull } from '../../core/stats.js';
+import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, pct, sliceDs, colItems } from '../ui.js';
+import { colStats, isNull } from '../../core/stats.js';
+import { names, curName, dataDropdown, noDataText } from './common.js';
 
-function overview(ds) {
+const R = { align: 'r' };
+export function overview(ds, cols) {
   let missing = 0;
-  for (const c of ds.columns) for (const v of ds.data[c.name]) if (isNull(v)) missing++;
+  for (const c of cols) for (const v of ds.data[c.name]) if (isNull(v)) missing++;
   const seen = new Set(); let dup = 0;
   for (let i = 0; i < ds.rows; i++) {
-    const k = JSON.stringify(ds.columns.map(c => ds.data[c.name][i]));
+    const k = JSON.stringify(cols.map(c => ds.data[c.name][i]));
     if (seen.has(k)) dup++; else seen.add(k);
   }
-  const num = ds.columns.filter(c => c.dtype !== 'object').length;
-  const cells = ds.rows * ds.columns.length;
-  return [
-    ['num_of_obs', ds.rows], ['num_of_var', ds.columns.length],
-    ['missing_cell', missing], ['missing_cell_ratio(%)', cells ? (missing / cells) * 100 : 0],
-    ['duplicated_rows', dup], ['duplicated_rows_ratio(%)', ds.rows ? (dup / ds.rows) * 100 : 0],
-    ['Numeric', num], ['Categorical', ds.columns.length - num],
-  ];
+  const cells = ds.rows * cols.length;
+  const num = cols.filter(c => c.dtype !== 'object').length;
+  return {
+    info: [['num_of_obs', nf(ds.rows)], ['num_of_var', nf(cols.length)], ['missing_cell', nf(missing)], ['missing_cell_ratio', pct(cells ? (missing / cells) * 100 : 0)],
+      ['duplicated_rows', nf(dup)], ['duplicated_rows_ratio', pct(ds.rows ? (dup / ds.rows) * 100 : 0)]],
+    types: [['numeric', num], ['object', cols.length - num], ['category', 0], ['datetime', 0], ['timedeltas', 0], ['boolean', 0]],
+  };
 }
 
-function colCard(c, values) {
-  const s = colStats(values, c.dtype);
-  const isNum = c.dtype !== 'object';
-  const basic = [['size', s.size], ['distinct', s.distinct], ['distinct(%)', s.distinct_pct], ['missing', s.missing], ['missing(%)', s.missing_pct]];
-  if (isNum) basic.push(['zeros', s.zeros], ['zeros(%)', s.zeros_pct], ['mean', s.mean], ['median', s.median], ['sum', s.sum],
-    ['sd', s.sd], ['skewness', s.skewness], ['minimum', s.minimum], ['maximum', s.maximum]);
-  const chart = h('div', { class: 'chart sm' });
-  const card = h('div', { class: 'col-card' },
-    h('div', { class: 'col-h' }, h('b', {}, c.name), h('span', { class: 'tag' }, isNum ? `Numeric (${c.dtype})` : 'Categorical (object)')),
-    h('div', { class: 'col-grid' },
-      table(['항목', '값'], basic),
-      isNum ? table(['분위수', '값'], [['min', s.min], ['5th_per', s.p5], ['q1', s.q1], ['median', s.median], ['q3', s.q3], ['95th_per', s.p95], ['max', s.max]]) : null,
-      table(['value', 'count', 'frequency(%)'], s.top5.map(([v, n, p]) => [fmt(v), n, p])),
-      chart));
-  requestAnimationFrame(() => {
-    if (isNum) {
-      const hg = histogram(values);
-      plot(chart, [{ type: 'bar', x: hg.counts.map((_, i) => hg.start + (i + 0.5) * hg.width), y: hg.counts, width: hg.width, marker: { color: '#3d6ee8' } }],
-        { height: 220, bargap: 0.05, title: { text: 'histogram', font: { size: 11 } } });
-    } else {
-      const t = s.top5.slice().reverse();
-      plot(chart, [{ type: 'bar', orientation: 'h', y: t.map(x => String(x[0])), x: t.map(x => x[1]), marker: { color: '#3d6ee8' } }],
-        { height: 220, title: { text: 'histogram', font: { size: 11 } }, margin: { l: 90, r: 20, t: 30, b: 40 } });
-    }
-  });
-  return card;
+// 컬럼 1개에 대한 카드 묶음(기술통계·분위수·최빈값·히스토그램/바차트) — 데이터 가공 화면과 공용
+export function statCards(name, dtype, values) {
+  const s = colStats(values, dtype);
+  const isNum = dtype !== 'object';
+  const cards = [];
+  if (isNum) {
+    const L = [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', s.distinct_pct.toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', s.missing_pct.toFixed(2)], ['zeros', nf(s.zeros)], ['zeros(%)', s.zeros_pct.toFixed(2)]];
+    const Rr = [['mean', nf(s.mean)], ['median', nf(s.median)], ['sum', nfSum(s.sum)], ['sd', nf(s.sd)], ['skewness', nf(s.skewness)], ['minimum', nf(s.minimum)], ['maximum', nf(s.maximum)]];
+    cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }, '항목', { t: '값', align: 'r' }], L.map((l, i) => [l[0], l[1], Rr[i][0], Rr[i][1]]), { cls: 'w-stat' }));
+    cards.push(tcard('분위수', ['항목', { t: '값', align: 'r' }], [['min', s.min], ['5th_per', s.p5], ['q1', s.q1], ['median', s.median], ['q3', s.q3], ['95th_per', s.p95], ['max', s.max]].map(([k, v]) => [k, nf(v)]), { cls: 'w-q' }));
+  } else {
+    cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }], [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', s.distinct_pct.toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', s.missing_pct.toFixed(2)]], { cls: 'w-q' }));
+  }
+  const top = tcard('', ['값', { t: '빈도', align: 'r' }, { t: '비율', align: 'r' }], s.top5.map(([v, n, p]) => [String(v), nf(n), pct(p)]), { cls: 'w-top' });
+  top.prepend(h('div', { class: 'tc-t' }, '최빈값 (상위 5개)', icon('search', 'tc-ic')));
+  cards.push(top);
+  const cc = chartCard(isNum ? '히스토그램' : '바차트', { height: 236, cls: 'w-chart' });
+  if (isNum) cc.draw([{ type: 'histogram', x: values.filter(v => !isNull(v)), marker: { color: '#636efa' } }], { margin: { l: 45, r: 10, t: 10, b: 35 }, xaxis: { title: { text: name } }, yaxis: { title: { text: 'count' } }, bargap: 0 });
+  else {
+    const t = s.top5.slice().reverse();
+    cc.draw([{ type: 'bar', orientation: 'h', y: t.map(x => String(x[0])), x: t.map(x => x[1]), marker: { color: '#636efa' } }], { margin: { l: 70, r: 10, t: 10, b: 40 }, yaxis: { title: { text: 'category' } }, xaxis: { title: { text: 'count' } } });
+  }
+  cards.push(cc.el);
+  return h('div', { class: 'stat-row' }, cards);
 }
 
 export function render(el, ctx) {
-  const out = h('div');
-  const picker = datasetPicker(ctx, async ({ name, range }) => {
-    const done = spinner('분석 중입니다...'); await wait(400);
-    try {
-      const ds = sliceDs(ctx.store.dataset(name), range);
-      out.replaceChildren(
-        panel(`Overview — ${name} (분석 행 수 ${ds.rows})`, table(['항목', '값'], overview(ds))),
-        panel('Variables', ...ds.columns.map(c => colCard(c, ds.data[c.name]))),
-      );
-    } finally { done(); }
-  });
-  el.append(h('h2', { class: 'page-t' }, '데이터 분석 · 기초정보분석'),
-    panel('분석 설정', picker, picker.fire ? h('button', { class: 'btn primary mt', onclick: () => picker.fire() }, '분석') : null), out);
+  const list = names(ctx);
+  const st = { name: curName(ctx, list), cols: null, range: 1000 };
+  const rc = resultCard('기초 정보 분석 결과');
+  const ds = () => ctx.store.dataset(st.name);
+  const set = h('div');
+  function drawSet() {
+    const D = st.name ? ds() : null;
+    if (D && !st.cols) st.cols = D.columns.map(c => c.name);
+    const items = D ? colItems(D) : [];
+    const allOn = D && st.cols.length === items.length;
+    set.replaceChildren(
+      label('작업 데이터 선택'), dataDropdown(ctx, st.name, v => { st.name = v; st.cols = null; drawSet(); rc.chip(`대상 데이터: ${v}`); }),
+      h('div', { class: 'hr' }),
+      label('컬럼 선택', D ? allToggle(allOn, () => { st.cols = allOn ? [] : items.map(i => i.name); drawSet(); }) : null),
+      colList({ items, mode: 'multi', selected: st.cols || [], onChange: v => { st.cols = v; drawSet(); }, height: 280 }),
+      h('div', { class: 'hr' }),
+      label('데이터 범위'), D ? slider({ min: 0, max: D.rows, value: Math.min(st.range, D.rows), onChange: v => { st.range = v; } }) : null,
+      h('div', { class: 'hr' }),
+      h('div', { class: 'go' }, btn('분석하기', run, { disabled: !D })));
+  }
+  async function run() {
+    const D = ds(); if (!D) return;
+    const cols = D.columns.filter(c => st.cols.includes(c.name));
+    if (!cols.length) return;
+    const done = spinner('분석 중입니다...'); await wait(500); done();
+    const S = sliceDs(D, Math.max(1, Math.min(st.range, D.rows)));
+    const o = overview(S, cols);
+    rc.body.replaceChildren(
+      sectionChip('전체'),
+      h('div', { class: 'stat-row' }, tcard('데이터 정보', ['항목', { t: '값', align: 'r' }], o.info, { cls: 'w-q' }), tcard('유형', ['항목', { t: '값', align: 'r' }], o.types.map(([k, v]) => [k, nf(v)]), { cls: 'w-q' })),
+      ...cols.flatMap(c => [sectionChip(c.name), statCards(c.name, c.dtype, S.data[c.name])]));
+  }
+  rc.chip(st.name ? `대상 데이터: ${st.name}` : '');
+  rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 분석하세요' : noDataText()));
+  drawSet();
+  el.append(h('div', { class: 'pg' }, pageHeader('line', '기초 정보 분석', '데이터에 대한 기본적인 통계 정보와 시각화를 제공합니다'),
+    h('div', { class: 'pg-body' }, settingsCard('분석 설정', [set], { width: 270 }), rc.el)));
 }

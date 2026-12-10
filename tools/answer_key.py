@@ -41,26 +41,26 @@ def best(rows, metric, lower=False):
 
 def ml_bullets(t, fname):
     m = t["ml"]
-    return [f"데이터: {C(fname)}",
-            f"출력 컬럼: {C(m['out'])} · 데이터 타입 <b>{m['dtype']}</b>",
-            "입력 컬럼: " + ", ".join(C(c) for c in m["inputs"]),
-            f"학습 데이터 비율 <b>{int(round(m['ratio'] * 100))}%</b> · 교차검증 <b>{m['cv']}</b> · fold <b>{m['folds']}</b>",
-            f"불균형 처리 <b>{m['imbalance']}</b> · 이상치 <b>{m['outlier']}</b> · 그 외 기본값"]
+    return [f"작업 데이터: {C(fname)}",
+            f"Output 컬럼: {C(m['out'])} · 데이터 유형 <b>{m['dtype']}</b>",
+            "Input 컬럼: " + ", ".join(C(c) for c in m["inputs"]) + " (나머지 컬럼은 제외 컬럼으로 이동)",
+            f"학습 데이터 비율 <b>{m['ratio']}</b> · 교차 검증 유형 <b>{m['cv']}</b> · 교차 검증 fold 수 <b>{m['folds']}</b>",
+            f"타겟 데이터 불균형 처리 <b>{m['imbalance']}</b> · 이상치 제외 여부 <b>{m['outlier']}</b> · ML 모델 5개 모두 선택 · 그 외 기본값"]
 
 
 def dl_bullets(t, fname):
     d = t["dl"]
     o = d["outCfg"]
     enc = ", ".join(f"{C(k)}={v}" for k, v in d["encoders"].items() if v != "passthrough")
-    return [f"데이터: {C(fname)}",
-            f"출력 컬럼: {C(d['out'])} · 타입 <b>{d['outType']}</b> · Activation <b>{o['activation']}</b> · FC Layers <b>{o['fcLayers']}</b> · FC Size <b>{o['fcSize']}</b> · Dropout <b>{o['dropout']}</b>",
-            "입력 컬럼: " + ", ".join(C(c) for c in d["inputs"]),
-            f"Encoder: {enc} (나머지 수치형은 passthrough)",
-            f"Epochs <b>{d['epochs']}</b> · Batch Size <b>{d['batch']}</b> · Early Stop <b>{d['earlyStop']}</b> · Optimizer <b>{d['optimizer']}</b> · Learning Rate <b>{d['lr']}</b>"]
+    return [f"작업 데이터: {C(fname)}",
+            f"Output 컬럼: {C(d['out'])} · 데이터 유형 <b>{d['outType']}</b> · 활성함수 <b>{o['activation']}</b> · FC 레이어 수 <b>{o['fcLayers']}</b> · FC 레이어 크기 <b>{o['fcSize']}</b> · 드롭아웃 <b>{o['dropout']}</b>",
+            "Input 컬럼: " + ", ".join(C(c) for c in d["inputs"]) + " (나머지 컬럼은 제외 컬럼으로 이동)",
+            f"인코더 선택: {enc} (그 외 Input 컬럼은 기본값)",
+            f"Epochs <b>{d['epochs']}</b> · Batch Size <b>{d['batch']}</b> · Early Stop <b>{d['earlyStop']}</b> · Optimizer <b>{d['optimizer']}</b> · Learning Rate <b>{d['lr']}</b> · 교차 검증 fold 수 <b>1</b>"]
 
 
 def process_bullets(ops, fname):
-    lines = [f"{C(o['col'])} → 결측치 처리 imputer, strategy <b>{o['strategy']}</b>" for o in ops]
+    lines = [f"{C(o['col'])} → 결측값 대체(basic_imputer) · strategy <b>{o['strategy']}</b> → [보기] → [적용]" for o in ops]
     return lines + [f"가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 {C(fname)})"]
 
 
@@ -75,7 +75,7 @@ def r1():
     distract = [c for c in ["air_temp_c", "operating_hours", "spindle_rpm", "coolant_level", "process_temp_c", "line_no"] if c != top][:3]
     ufence = pyops.box_stats(df["vibration_mm_s"])["upperfence"]
     mode_mt = pyops.most_frequent(df["machine_type"])
-    vib_sd = round(float(proc["vibration_mm_s_IM"].std(ddof=1)), 3)
+    vib_sd = round(float(proc["vibration_mm_s_IM"].std(ddof=1)), 2)
     acc_best = best(ml["rows"], "Accuracy")
     auc_best = best(ml["rows"], "AUC")
     dl_acc = round(dl["metrics"]["accuracy"], 3)
@@ -103,7 +103,7 @@ def r1():
     ch, a = choice([C(o) for o in opts], C(top))
     q.append(dict(points=5, type="choice", text=f"시각화분석의 히트맵(전체 데이터, 수치형 컬럼 전체)에서 {C(out)}와의 상관계수 <b>절댓값</b>이 가장 큰 컬럼은?",
                   choices=ch, answer=a, explain=f"{C(top)}와 failure의 상관계수 ≈ {df[[top, out]].corr().iloc[0, 1]:.3f}. 히트맵 각 칸은 피어슨 상관계수(소수 셋째 자리)."))
-    q.append(dict(points=5, type="number", text=f"전체 데이터로 {C('vibration_mm_s')}의 박스차트를 그렸을 때 <b>upper fence</b> 값을 쓰시오.",
+    q.append(dict(points=5, type="number", text=f"전체 데이터로 {C('vibration_mm_s')}의 박스차트를 그렸을 때 <b>upper fence</b> 값을 차트에 마우스를 올렸을 때 표시되는 그대로(소수 셋째 자리) 쓰시오.",
                   answer=ufence, tol=0.0011, explain="박스차트에 마우스를 올리면 upper fence가 표시된다. Q3+1.5×IQR 이하인 실제 데이터 중 최댓값이다."))
     ch, a = choice([f"원본 {C('torque_nm')} 컬럼의 결측치가 직접 채워진다.",
                     f"{C('torque_nm_IM')} 컬럼이 새로 추가되고, 원본 {C('torque_nm')} 컬럼은 결측치가 있는 상태로 그대로 남는다.",
@@ -115,17 +115,17 @@ def r1():
                   explain="imputer는 원본을 바꾸지 않고 <code>컬럼명_IM</code> 컬럼을 추가한다. 행 삭제는 missing_filter. 가공 결과는 [가공데이터 저장]을 해야 학습 메뉴에서 쓸 수 있다."))
     q.append(dict(points=5, type="text", text=f"위 가공에서 {C('machine_type')}의 결측치를 most_frequent로 처리할 때 채워지는 값을 쓰시오.",
                   answer=str(mode_mt), explain=f"기초정보분석의 최빈값 상위 5(top 5)에서 1위 값 = {mode_mt}."))
-    q.append(dict(points=10, type="number", text=f"위 가공을 마친 데이터에서 {C('vibration_mm_s_IM')}의 표준편차(sd)를 소수점 넷째 자리에서 반올림하여 셋째 자리까지 쓰시오. (전체 데이터 기준)",
+    q.append(dict(points=10, type="number", text=f"위 가공을 마친 데이터에서 {C('vibration_mm_s_IM')}의 표준편차(sd)를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오. (전체 데이터 기준)",
                   answer=vib_sd, tol=0.0011, explain=f"평균으로 결측치를 채우면 평균은 그대로지만 표준편차는 원본({df['vibration_mm_s'].std():.4f})보다 작아진다. 가공 데이터 sd ≈ {proc['vibration_mm_s_IM'].std():.4f}."))
     q.append(dict(points=5, type="text", text=f"위 가공 후 [가공데이터 저장]을 누르면 만들어지는 파일 이름을 쓰시오.",
                   answer=f.replace(".csv", "_processed.csv"), accept=[f.replace(".csv", "_processed")], explain="저장 파일명은 <code>원본이름_processed.csv</code>."))
     ch, a = choice([f"{C(out)}는 0/1이므로 Categorical로 자동 지정되어 그대로 분류 모델로 학습된다.",
-                    f"{C(out)}는 int64라 Numeric으로 자동 지정되므로, 데이터 타입을 Categorical로 바꿔야 분류 모델로 학습된다.",
-                    "출력 컬럼의 데이터 타입은 학습 결과에 영향을 주지 않는다.",
-                    "데이터 타입을 Categorical로 바꾸면 교차검증은 timeseries로 고정된다."],
-                   f"{C(out)}는 int64라 Numeric으로 자동 지정되므로, 데이터 타입을 Categorical로 바꿔야 분류 모델로 학습된다.")
-    q.append(dict(points=10, type="choice", text=f"머신러닝 메뉴에서 출력 컬럼으로 {C(out)}를 선택했을 때에 대한 설명으로 <b>옳은 것</b>은?", choices=ch, answer=a,
-                  explain="숫자형 출력 컬럼은 Numeric(회귀)으로 자동 지정된다. Categorical로 바꾸면 교차검증 기본값이 stratifiedkfold가 되고 분류 모델(LR·KNN·DT·RF·LightGBM)로 학습된다."))
+                    f"{C(out)}는 int64라 Numeric으로 자동 지정되므로, 데이터 유형을 Categorical로 바꿔야 분류 모델로 학습된다.",
+                    "Output 컬럼의 데이터 유형은 학습 결과에 영향을 주지 않는다.",
+                    "데이터 유형을 Categorical로 바꾸면 교차 검증 유형은 timeseries로 고정된다."],
+                   f"{C(out)}는 int64라 Numeric으로 자동 지정되므로, 데이터 유형을 Categorical로 바꿔야 분류 모델로 학습된다.")
+    q.append(dict(points=10, type="choice", text=f"머신러닝 메뉴에서 Output 컬럼으로 {C(out)}를 선택했을 때에 대한 설명으로 <b>옳은 것</b>은?", choices=ch, answer=a,
+                  explain="숫자형 Output 컬럼은 Numeric(회귀)으로 자동 지정된다. Categorical로 바꾸면 교차 검증 유형 기본값이 stratifiedkfold가 되고 분류 모델(LR·KNN·DT·RF·LightGBM)로 학습된다."))
     ch, a = choice(model_opts, acc_best["model"])
     bl = ml_bullets(t, f.replace(".csv", "_processed.csv"))
     q.append(dict(points=10, type="choice", text="아래 조건으로 머신러닝 학습을 수행했을 때 <b>Accuracy</b>가 가장 높은 모델은?", bullets=bl, choices=ch, answer=a,
@@ -174,8 +174,8 @@ def r2():
                   explain=f"{C(top)} ≈ {corr.iloc[0]:.3f}."))
     q.append(dict(points=5, type="number", text=f"전체 데이터로 {C(out)}의 박스차트를 그렸을 때 <b>q3</b>(3사분위수) 값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
                   answer=q3, tol=0.011, explain="박스차트에 마우스를 올리면 q3가 표시된다. 기초정보분석의 q3와 같은 값이다."))
-    q.append(dict(points=10, type="number", text=f"데이터 가공 메뉴에서 아래와 같이 결측치를 처리하려 한다. {C('feed_rate')}의 결측치에 채워지는 값을 쓰시오.",
-                  bullets=process_bullets(t["process_ops"], f), answer=round(fr_med, 3), tol=0.0011,
+    q.append(dict(points=10, type="number", text=f"데이터 가공 메뉴에서 아래와 같이 결측치를 처리하려 한다. {C('feed_rate')}의 결측치에 채워지는 값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+                  bullets=process_bullets(t["process_ops"], f), answer=round(fr_med, 2), tol=0.0011,
                   explain=f"median 전략은 결측치를 제외한 중앙값({fr_med:.4f})으로 채워 {C('feed_rate_IM')} 컬럼을 만든다."))
     q.append(dict(points=5, type="text", text=f"위 가공에서 {C('material')}의 결측치를 most_frequent로 처리할 때 채워지는 값을 쓰시오.",
                   answer=str(mode_mat), explain=f"최빈값 1위 = {mode_mat}."))
@@ -184,13 +184,13 @@ def r2():
                     "_IM 컬럼은 학습 입력으로 사용할 수 없다.",
                     "결측치는 딥러닝에서만 문제가 되고 머신러닝에서는 상관없다."],
                    "결측치가 있는 원본 컬럼을 입력으로 넣으면 학습 오류가 나므로, 가공으로 만든 _IM 컬럼을 입력으로 써야 한다.")
-    q.append(dict(points=10, type="choice", text=f"가공 후 저장한 {C(fp)}로 학습할 때, 입력 컬럼 선택에 대한 설명으로 <b>옳은 것</b>은?", choices=ch, answer=a,
+    q.append(dict(points=10, type="choice", text=f"가공 후 저장한 {C(fp)}로 학습할 때, Input 컬럼 선택에 대한 설명으로 <b>옳은 것</b>은?", choices=ch, answer=a,
                   explain="가공 데이터에는 원본(결측 포함)과 _IM(결측 없음)이 함께 있다. 원본 컬럼을 같이 선택하면 오류가 난다."))
     q.append(dict(points=5, type="text", text="위 가공 후 [가공데이터 저장]을 누르면 만들어지는 파일 이름을 쓰시오.",
                   answer=fp, accept=[fp.replace(".csv", "")], explain="저장 파일명은 <code>원본이름_processed.csv</code>."))
     ch, a = choice(["Categorical · 분류 · stratifiedkfold", "Numeric · 회귀 · kfold", "Numeric · 분류 · stratifiedkfold", "Categorical · 회귀 · kfold"], "Numeric · 회귀 · kfold")
-    q.append(dict(points=5, type="choice", text=f"머신러닝 메뉴에서 출력 컬럼으로 {C(out)}를 선택하면 자동으로 지정되는 <b>데이터 타입 · 문제 유형 · 교차검증</b>의 조합은?", choices=ch, answer=a,
-                  explain="숫자형 출력은 Numeric(회귀), 교차검증 기본값 kfold. 가공 시간은 연속값이므로 그대로 회귀로 학습한다."))
+    q.append(dict(points=5, type="choice", text=f"머신러닝 메뉴에서 Output 컬럼으로 {C(out)}를 선택하면 자동으로 지정되는 <b>데이터 유형 · 문제 유형 · 교차 검증 유형</b>의 조합은?", choices=ch, answer=a,
+                  explain="숫자형 출력은 Numeric(회귀), 교차 검증 유형 기본값 kfold. 가공 시간은 연속값이므로 그대로 회귀로 학습한다."))
     ch, a = choice(model_opts, r2_best["model"])
     q.append(dict(points=10, type="choice", text="아래 조건으로 머신러닝 학습을 수행했을 때 <b>R2</b>가 가장 높은 모델은?", bullets=ml_bullets(t, fp), choices=ch, answer=a,
                   explain=f"정렬 기준 R2 1위: {r2_best['model']} ({r2_best['metrics']['R2']:.4f})."))

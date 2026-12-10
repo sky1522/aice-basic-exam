@@ -26,36 +26,46 @@ async function main() {
   let startedAt = get('startedAt');
   if (!startedAt) { startedAt = Date.now(); put('startedAt', startedAt); }
 
-  const timerEl = document.getElementById('timer');
   document.getElementById('round-t').textContent = `${round}회 · ${meta.title}`;
-
   if (get('submitted')) return showResult(meta, questions, answers);
 
-  const store = createStore(round, meta, csv);
-  const ctx = { store, meta, ml, dl, round, state: {} };
-  mountShell(document.getElementById('aidu-root'), ctx);
-  renderSheet(meta, questions, answers, a => { answers = a; put('answers', a); });
+  // 오른쪽 문제 패널 (펼치기/접기)
+  const qd = document.getElementById('qd');
+  const setOpen = o => { qd.classList.toggle('open', o); qd.querySelector('.arr').textContent = o ? '▶' : '◀'; sessionStorage.setItem('aicebasic.qd', o ? '1' : '0'); setTimeout(() => window.dispatchEvent(new Event('resize')), 260); };
+  setOpen(sessionStorage.getItem('aicebasic.qd') !== '0');
+  document.getElementById('qd-tab').onclick = () => setOpen(!qd.classList.contains('open'));
+  document.getElementById('qd-close').onclick = () => setOpen(false);
 
+  const d = new Date(startedAt), p2 = n => String(n).padStart(2, '0');
+  const ws = `New_Workspace_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+  const store = createStore(round, meta, csv);
+  const ctx = { store, meta, ml, dl, round, ws, startedAt, state: {} };
+  mountShell(document.getElementById('aidu-root'), ctx);
+  const slotTimer = h('b', {}, '60:00');
+  const slotBox = h('span', { class: 'a-timer' }, '남은 시간', slotTimer);
+  ctx.slot.append(slotBox, h('button', { type: 'button', class: 'a-qbtn', onclick: () => setOpen(!qd.classList.contains('open')) }, '문제'));
+
+  const cnt = document.getElementById('qd-cnt');
+  const setCnt = () => { cnt.textContent = `${questions.filter(q => answers[q.id] !== undefined && String(answers[q.id]).trim() !== '').length}/${questions.length}`; };
+  renderSheet(meta, questions, answers, a => { answers = a; put('answers', a); setCnt(); });
+  setCnt();
+
+  const timerEl = document.getElementById('timer');
   const submit = () => { put('submitted', true); clearInterval(tick); showResult(meta, questions, answers); };
   document.getElementById('submit').onclick = () => {
     const blank = questions.filter(q => answers[q.id] === undefined || String(answers[q.id]).trim() === '').length;
-    modal('답안 제출', h('p', {}, blank ? `답하지 않은 문항이 ${blank}개 있습니다. ` : '', '제출하면 답안을 수정할 수 없습니다. 제출할까요?'),
+    modal('답안 제출', h('p', {}, blank ? `답하지 않은 문항이 ${blank}개 있습니다. ` : '', '제출하면 답안을 수정할 수 없습니다. 제출하시겠습니까?'),
       [['취소'], ['제출', submit, 'primary']]);
   };
   const tickFn = () => {
     const left = timeLeft(startedAt, Date.now(), DURATION_MS);
-    timerEl.textContent = fmtClock(left);
-    timerEl.classList.toggle('warn', left <= 10 * 60 * 1000);
+    const t = fmtClock(left), warn = left <= 10 * 60 * 1000;
+    timerEl.textContent = t; slotTimer.textContent = t;
+    document.getElementById('qd-timer').classList.toggle('warn', warn); slotBox.classList.toggle('warn', warn);
     if (left <= 0) { submit(); modal('시험 종료', h('p', {}, '시험 시간이 끝나 답안이 자동 제출되었습니다.'), [['확인', null, 'primary']]); }
   };
   const tick = setInterval(tickFn, 1000);
   tickFn();
-
-  // 모바일 탭 전환
-  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
-    document.body.dataset.view = b.dataset.tab;
-    document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
-  }));
 }
 
 function renderSheet(meta, questions, answers, onChange) {
@@ -95,9 +105,8 @@ function renderSheet(meta, questions, answers, onChange) {
 function showResult(meta, questions, answers) {
   const r = score(questions, answers);
   document.body.classList.add('result-mode');
-  document.getElementById('timer').textContent = '종료';
-  document.getElementById('submit').remove();
-  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.documentElement.classList.remove('exam');
+    const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const shown = a => (a === undefined || String(a).trim() === '' ? '(무응답)' : esc(String(a)));
   const ans = q => (q.type === 'choice' ? `${'①②③④⑤'[q.answer - 1]} ${q.choices[q.answer - 1]}` : String(q.answer));
   const mine = q => (q.type === 'choice' && answers[q.id] ? `${'①②③④⑤'[answers[q.id] - 1]} ${q.choices[answers[q.id] - 1]}` : shown(answers[q.id]));
