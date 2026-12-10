@@ -6,6 +6,8 @@ const TYPES = [['scatter', '산점도'], ['heatmap', '히트맵'], ['box', '박�
 const isNum = c => c.dtype !== 'object';
 const hueOk = c => c.dtype === 'int64' || c.dtype === 'object';
 const trim3 = v => (v === null ? '' : String(Number(v.toFixed(3))));
+// 실제 AIDU 산점도는 D3 색(파랑·주황·초록 …)을 쓴다
+const D3 = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
 const RDBU_R = ['rgb(5,48,97)', 'rgb(33,102,172)', 'rgb(67,147,195)', 'rgb(146,197,222)', 'rgb(209,229,240)', 'rgb(247,247,247)',
   'rgb(253,219,199)', 'rgb(244,165,130)', 'rgb(214,96,77)', 'rgb(178,24,43)', 'rgb(103,0,31)'].map((c, i) => [i / 10, c]);
 
@@ -59,7 +61,7 @@ export function render(el, ctx) {
     if (!col) return [[null, Array.from({ length: D.rows }, (_, i) => i)]];
     const m = new Map();
     D.data[col].forEach((v, i) => { const k = isNull(v) ? 'NaN' : String(v); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
-    return [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    return [...m.entries()]; // 실제 AIDU처럼 데이터에 처음 나온 순서(정렬하지 않음)
   }
   const pick = (arr, idx) => idx.map(i => arr[i]);
   async function run() {
@@ -83,7 +85,7 @@ export function render(el, ctx) {
         G.forEach(([g, idx], gi) => traces.push({
           type: 'scatter', mode: 'markers', xaxis: 'x' + (k === 1 ? '' : k), yaxis: 'y' + (k === 1 ? '' : k),
           x: pick(D.data[cx], idx), y: pick(D.data[cy], idx), name: g ?? '', legendgroup: g ?? '', showlegend: !!st.hue && k === 1,
-          marker: { color: COLORS[gi % COLORS.length], size: 5, opacity: 0.7 },
+          marker: { color: D3[gi % D3.length], size: 5 },
           hovertemplate: `${cx}=%{x}<br>${cy}=%{y}<extra>${g ?? ''}</extra>`,
         }));
       }));
@@ -118,9 +120,9 @@ export function render(el, ctx) {
       const xbins = hb && { start: hb.start, end: hb.start + hb.width * hb.counts.length, size: hb.width };
       cc.draw(G.map(([k, idx], gi) => {
         const v = pick(D.data[st.d], idx).filter(x => !isNull(x));
-        return isNum(col) ? { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v, autobinx: false, xbins, hovertemplate: '구간: %{x}<br>count: %{y}<extra>' + (k ?? '') + '</extra>', marker: { color: COLORS[gi % COLORS.length] }, opacity: st.hue ? 0.75 : 1 }
+        return isNum(col) ? { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v, autobinx: false, xbins, hovertemplate: '구간: %{x}<br>count: %{y}<extra>' + (k ?? '') + '</extra>', marker: { color: COLORS[gi % COLORS.length] } }
           : { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v.map(String), marker: { color: COLORS[gi % COLORS.length] } };
-      }), { barmode: st.hue ? 'overlay' : undefined, bargap: 0, xaxis: { title: { text: st.d } }, yaxis: { title: { text: 'count' } }, legend: { title: { text: st.hue || '' } } });
+      }), { barmode: st.hue ? 'stack' : undefined, bargap: 0, xaxis: { title: { text: st.d } }, yaxis: { title: { text: 'count' } }, legend: { title: { text: st.hue || '' }, traceorder: 'normal' } });
     }
     rc.body.replaceChildren(cc.el);
   }
