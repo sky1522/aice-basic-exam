@@ -50,6 +50,12 @@ const I = {
   zin: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8 11h6M11 8v6"/>',
   zout: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8 11h6"/>',
   reset: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/>',
+  fileChart: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-2"/>',
+  fileText: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  fileImg: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="10" cy="12" r="1.5"/><path d="m19 17-3-3-7 7"/>',
+  fileCheck: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+  exportBox: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 12h7M13 9l3 3-3 3"/>',
 };
 export function icon(name, cls = '') {
   const s = document.createElement('span');
@@ -65,6 +71,8 @@ export function nf(v) { // 정수: 천 단위 쉼표, 실수: 소수 둘째 자�
   if (typeof v !== 'number') return String(v);
   return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toFixed(2);
 }
+// 기초정보 통계값(평균·분위수 등): 정수여도 항상 소수 둘째 자리 (실제 AIDU 실측: min 18.00)
+export const f2 = v => (isNullish(v) ? 'NaN' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export const nfSum = v => (isNullish(v) ? 'NaN' : v.toLocaleString('en-US', { maximumFractionDigits: 2 }));
 export const pct = v => (isNullish(v) ? 'NaN' : `${v.toFixed(2)}%`);
 export function cell(v) { // 샘플 보기: 실수는 2자리, 정수는 그대로
@@ -160,12 +168,15 @@ export function label(text, ...right) { return h('div', { class: 'sec-l' }, h('s
 export function subLabel(text) { return h('div', { class: 'sub-l' }, text); }
 export function help(tip) { const s = icon('help', 'help'); if (tip) s.title = tip; return s; }
 
+// 실제 AIDU는 같은 창 폭에서 이 시뮬레이터 원래 크기보다 약 1.17배 크게 그려진다 (2026-12-10 실측)
+export const UI_SCALE = 1.17;
+
 /* ---------- 컬럼 목록 ---------- */
 // mode: 'multi'(체크 원) | 'single'(하나 강조) | 'pick'(배경 강조, 다중)
 export function colList({ items, mode = 'single', selected, onChange, footRight, height, extra, empty = '데이터가 없습니다', toggle = false }) {
   const multi = mode === 'multi' || mode === 'pick';
   const sel = multi ? new Set(selected || []) : selected;
-  const box = h('div', { class: 'cl-box', style: height ? { maxHeight: height + 'px' } : null });
+  const box = h('div', { class: 'cl-box', style: height ? { maxHeight: Math.round(height * UI_SCALE) + 'px' } : null });
   if (!items.length) box.append(h('div', { class: 'cl-empty' }, empty));
   for (const it of items) {
     const on = multi ? sel.has(it.name) : sel === it.name;
@@ -266,13 +277,13 @@ export function plot(el, traces, layout = {}) {
   const P = window.Plotly;
   if (!P) { el.textContent = '차트 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'; return; }
   const ax = { gridcolor: '#ebedf0', zerolinecolor: '#ebedf0', linecolor: '#ebedf0', automargin: true };
-  const L = { margin: { l: 50, r: 20, t: 20, b: 45 }, font: { family: 'Pretendard, "Malgun Gothic", sans-serif', size: 11, color: '#444' }, paper_bgcolor: '#fff', plot_bgcolor: '#fff', xaxis: {}, yaxis: {}, ...layout };
+  const L = { margin: { l: 50, r: 20, t: 20, b: 45 }, font: { family: 'Pretendard, "Malgun Gothic", sans-serif', size: 13, color: '#444' }, paper_bgcolor: '#fff', plot_bgcolor: '#fff', xaxis: {}, yaxis: {}, ...layout };
   for (const k of Object.keys(L)) if (/^[xy]axis\d*$/.test(k)) L[k] = { ...ax, ...L[k] };
   P.newPlot(el, traces, L, { responsive: true, displaylogo: false, displayModeBar: false });
 }
 function axesOf(el) { return Object.keys(el._fullLayout || {}).filter(k => /^[xy]axis\d*$/.test(k)); }
 export function chartCard(title, { height = 300, cls = '' } = {}) {
-  const plotEl = h('div', { class: 'cc-plot', style: { height: height + 'px' } });
+  const plotEl = h('div', { class: 'cc-plot', style: { height: Math.round(height * UI_SCALE) + 'px' } });
   const P = () => window.Plotly;
   const zoom = f => {
     if (!P() || !plotEl._fullLayout) return;

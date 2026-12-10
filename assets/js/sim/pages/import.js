@@ -18,8 +18,8 @@ export function render(el, ctx) {
     const done = () => { if (!sel) return false; st.picked = sel; drawLeft(); return true; };
     const close = modal('파일 선택', h('div', {}, h('div', { class: 'fp-path' }, '시험 자료 ›'), list), [['취소'], ['열기', done, 'primary']], { closeX: true, cls: 'fp' });
   }
-  const radios = (name, opts, key) => h('div', { class: 'rad-g' }, opts.map(([v, l]) => h('label', { class: 'rad' + (st[key] === v ? ' on' : '') },
-    h('input', { type: 'radio', name, checked: st[key] === v, onchange: () => { st[key] = v; drawLeft(); } }), h('span', { class: 'rd' }), l)));
+  const radios = (name, opts, key, dis) => h('div', { class: 'rad-g col' + (dis ? ' dis' : '') }, opts.map(([v, l]) => h('label', { class: 'rad' + (st[key] === v ? ' on' : '') },
+    h('input', { type: 'radio', name, disabled: dis, checked: st[key] === v, onchange: () => { st[key] = v; drawLeft(); } }), h('span', { class: 'rd' }), l)));
 
   function drawLeft() {
     const f = st.picked ? ctx.store.sourceFiles().find(x => x.name === st.picked) : null;
@@ -27,10 +27,11 @@ export function render(el, ctx) {
       h('div', { class: 'card-t' }, h('span', {}, '로컬에서 가져오기')),
       h('div', { class: 'drop', onclick: pickFile, ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); pickFile(); } },
         f ? h('div', { class: 'drop-f' }, icon('file'), h('div', {}, h('b', {}, f.name), h('div', { class: 'muted' }, kb(f.bytes))))
-          : [h('div', { class: 'drop-ic' }, icon('upload')), h('div', { class: 'drop-t' }, '클릭하거나 파일을 드래그하세요'), h('div', { class: 'drop-s' }, '지원 형식: CSV, XLSX, TSV, TXT')],
+          : [h('div', { class: 'drop-ic' }, icon('download')), h('div', { class: 'drop-t' }, '클릭하거나 파일을 드래그하세요'), h('div', { class: 'drop-s' }, '지원 형식: CSV, XLSX, TSV, TXT')],
         btn('파일 선택', e => { e.stopPropagation(); pickFile(); }, { size: 'sm' })),
-      h('div', { class: 'sec-l' }, '인코딩'), radios('enc', [['UTF-8', 'UTF-8'], ['CP949', 'CP949(한글)'], ['EUC-KR', 'EUC-KR(한글)']], 'enc'),
-      h('div', { class: 'sec-l' }, '구분자'), radios('sep', [[',', 'Comma ","'], ['\t', 'Tab "\\t"'], ['|', 'Pipe "|"']], 'sep'),
+      h('div', { class: 'imp-opts' + (f ? '' : ' dis') },
+        h('div', {}, h('div', { class: 'sec-l' }, '인코딩'), radios('enc', [['UTF-8', 'UTF-8'], ['CP949', 'CP949(한글)'], ['EUC-KR', 'EUC-KR(한글)']], 'enc', !f)),
+        h('div', {}, h('div', { class: 'sec-l' }, '구분자'), radios('sep', [[',', 'Comma ","'], ['\t', 'Tab "\\t"'], ['|', 'Pipe "|"']], 'sep', !f))),
       h('div', { class: 'imp-go' }, btn('데이터 가져오기', doImport, { disabled: !f, cls: 'wide' })));
   }
   async function doImport() {
@@ -44,13 +45,14 @@ export function render(el, ctx) {
   function drawRight() {
     const list = ctx.store.imported();
     right.replaceChildren(
-      h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록'), h('i', { class: 'vbar' }), h('span', { class: 'ws-n' }, `대상 작업공간: ${ctx.ws}`)),
+      h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록')),
       list.length ? h('div', { class: 'ds-grid' }, list.map(n => {
         const ds = ctx.store.dataset(n);
         const bytes = n === ctx.meta.file ? ctx.store.rawBytes : Math.round(ctx.store.rawBytes * (ds.columns.length / ctx.store.raw.columns.length));
         return h('div', { class: 'ds-card' + (ctx.state.dataset === n ? ' on' : ''), onclick: () => { ctx.state.dataset = n; drawRight(); } },
-          h('div', { class: 'ds-ic' }, icon('file')),
-          h('div', { class: 'ds-tx' }, h('b', { title: n }, n), h('div', { class: 'muted' }, `${kb(bytes)} · UTF-8 · 쉼표`), h('div', { class: 'muted sm' }, fmtDate(ctx.store.importedAt(n)))));
+          h('div', { class: 'ds-ic' }, icon('fileCheck')),
+          h('div', { class: 'ds-tx' }, h('b', { title: n }, n), h('div', { class: 'ds-m' }, `${kb(bytes)}  ·  UTF-8  ·  쉼표`), h('div', { class: 'ds-dt' }, fmtDate(ctx.store.importedAt(n)))),
+          h('div', { class: 'ds-act' }, icon('exportBox'), icon('x')));
       })) : emptyState('가져온 데이터가 없습니다'));
   }
   drawLeft(); drawRight();

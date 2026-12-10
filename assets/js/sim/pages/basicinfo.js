@@ -1,4 +1,4 @@
-import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, pct, sliceDs, colItems } from '../ui.js';
+import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, f2, pct, sliceDs, colItems } from '../ui.js';
 import { colStats, isNull } from '../../core/stats.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
@@ -21,29 +21,30 @@ export function overview(ds, cols) {
 }
 
 // 컬럼 1개에 대한 카드 묶음(기술통계·분위수·최빈값·히스토그램/바차트) — 데이터 가공 화면과 공용
-export function statCards(name, dtype, values) {
+export function statCards(name, dtype, values, { chart = true } = {}) {
   const s = colStats(values, dtype);
   const isNum = dtype !== 'object';
   const cards = [];
   if (isNum) {
     const L = [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', s.distinct_pct.toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', s.missing_pct.toFixed(2)], ['zeros', nf(s.zeros)], ['zeros(%)', s.zeros_pct.toFixed(2)]];
-    const Rr = [['mean', nf(s.mean)], ['median', nf(s.median)], ['sum', nfSum(s.sum)], ['sd', nf(s.sd)], ['skewness', nf(s.skewness)], ['minimum', nf(s.minimum)], ['maximum', nf(s.maximum)]];
+    const Rr = [['mean', f2(s.mean)], ['median', f2(s.median)], ['sum', nfSum(s.sum)], ['sd', f2(s.sd)], ['skewness', f2(s.skewness)], ['minimum', f2(s.minimum)], ['maximum', f2(s.maximum)]];
     cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }, '항목', { t: '값', align: 'r' }], L.map((l, i) => [l[0], l[1], Rr[i][0], Rr[i][1]]), { cls: 'w-stat' }));
-    cards.push(tcard('분위수', ['항목', { t: '값', align: 'r' }], [['min', s.min], ['5th_per', s.p5], ['q1', s.q1], ['median', s.median], ['q3', s.q3], ['95th_per', s.p95], ['max', s.max]].map(([k, v]) => [k, nf(v)]), { cls: 'w-q' }));
+    cards.push(tcard('분위수', ['항목', { t: '값', align: 'r' }], [['min', s.min], ['5th_per', s.p5], ['q1', s.q1], ['median', s.median], ['q3', s.q3], ['95th_per', s.p95], ['max', s.max]].map(([k, v]) => [k, f2(v)]), { cls: 'w-q' }));
   } else {
     cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }], [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', s.distinct_pct.toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', s.missing_pct.toFixed(2)]], { cls: 'w-q' }));
   }
   const top = tcard('', ['값', { t: '빈도', align: 'r' }, { t: '비율', align: 'r' }], s.top5.map(([v, n, p]) => [String(v), nf(n), pct(p)]), { cls: 'w-top' });
   top.prepend(h('div', { class: 'tc-t' }, '최빈값 (상위 5개)', icon('search', 'tc-ic')));
   cards.push(top);
-  const cc = chartCard(isNum ? '히스토그램' : '바차트', { height: 236, cls: 'w-chart' });
-  if (isNum) cc.draw([{ type: 'histogram', x: values.filter(v => !isNull(v)), marker: { color: '#636efa' } }], { margin: { l: 45, r: 10, t: 10, b: 35 }, xaxis: { title: { text: name } }, yaxis: { title: { text: 'count' } }, bargap: 0 });
+  if (!chart) return h('div', { class: 'stat-blk' }, h('div', { class: 'stat-row' }, cards));
+  const cc = chartCard(isNum ? '히스토그램' : '바차트', { height: 300, cls: 'w-chart' });
+  if (isNum) cc.draw([{ type: 'histogram', x: values.filter(v => !isNull(v)), marker: { color: '#636efa', line: { color: '#fff', width: 1 } } }], { margin: { l: 60, r: 20, t: 16, b: 50 }, xaxis: { title: { text: name } }, yaxis: { title: { text: 'count' } }, bargap: 0 });
   else {
     const t = s.top5.slice().reverse();
     cc.draw([{ type: 'bar', orientation: 'h', y: t.map(x => String(x[0])), x: t.map(x => x[1]), marker: { color: '#636efa' } }], { margin: { l: 70, r: 10, t: 10, b: 40 }, yaxis: { title: { text: 'category' } }, xaxis: { title: { text: 'count' } } });
   }
-  cards.push(cc.el);
-  return h('div', { class: 'stat-row' }, cards);
+  // 실제 AIDU: 표 3개가 한 줄, 히스토그램/바차트는 그 아래 전체 폭
+  return h('div', { class: 'stat-blk' }, h('div', { class: 'stat-row' }, cards), cc.el);
 }
 
 export function render(el, ctx) {
@@ -76,12 +77,12 @@ export function render(el, ctx) {
     const o = overview(S, cols);
     rc.body.replaceChildren(
       sectionChip('전체'),
-      h('div', { class: 'stat-row' }, tcard('데이터 정보', ['항목', { t: '값', align: 'r' }], o.info, { cls: 'w-q' }), tcard('유형', ['항목', { t: '값', align: 'r' }], o.types.map(([k, v]) => [k, nf(v)]), { cls: 'w-q' })),
+      h('div', { class: 'stat-row' }, tcard('데이터 정보', ['항목', { t: '값', align: 'r' }], o.info, { cls: 'w-info' }), tcard('유형', ['타입', { t: '개수', align: 'r' }], o.types.map(([k, v]) => [k, nf(v)]), { cls: 'w-type' })),
       ...cols.flatMap(c => [sectionChip(c.name), statCards(c.name, c.dtype, S.data[c.name])]));
   }
   rc.chip(st.name ? `대상 데이터: ${st.name}` : '');
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 분석하세요' : noDataText()));
   drawSet();
   el.append(h('div', { class: 'pg' }, pageHeader('line', '기초 정보 분석', '데이터에 대한 기본적인 통계 정보와 시각화를 제공합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('분석 설정', [set], { width: 270 }), rc.el)));
+    h('div', { class: 'pg-body' }, settingsCard('분석 설정', [set], { width: 300 }), rc.el)));
 }

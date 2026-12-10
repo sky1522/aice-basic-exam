@@ -30,9 +30,9 @@ export function render(el, ctx) {
     const k1 = [label('작업 데이터 선택'), dataDropdown(ctx, st.name, v => { st.name = v; st.sc = st.hm = st.y = st.d = st.x = st.hue = null; drawSet(); rc.chip(`대상 데이터: ${v}`); }),
       label('시각화 유형'), dropdown(TYPES, st.type, v => { st.type = v; drawSet(); })];
     if (st.type === 'scatter') {
-      const allOn = st.sc.length === nums.length;
-      k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.sc = allOn ? [] : nums.map(i => i.name); drawSet(); }) : null),
-        colList({ items: nums, mode: 'multi', selected: st.sc, onChange: v => { st.sc = v; drawSet(); }, height: 300 }));
+      const allOn = st.sc.length > 0;
+      k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.sc = allOn ? [] : nums.slice(0, 5).map(i => i.name); drawSet(); }) : null),
+        colList({ items: nums, mode: 'multi', selected: st.sc, onChange: v => { if (v.length > 5) return errorModal('최대 5개까지 선택할 수 있습니다.', '알림'); st.sc = v; drawSet(); }, height: 300, footRight: '최대 5' }));
     } else if (st.type === 'heatmap') {
       const allOn = st.hm.length === nums.length;
       k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.hm = allOn ? [] : nums.map(i => i.name); drawSet(); }) : null),
@@ -70,13 +70,22 @@ export function render(el, ctx) {
     const G = groups(D, st.type === 'heatmap' ? null : st.hue);
     let cc;
     if (st.type === 'scatter') {
-      const n = st.sc.length, size = Math.max(420, Math.min(900, n * 150));
-      cc = chartCard('산점도', { height: size });
-      cc.draw(G.map(([k, idx], gi) => ({
-        type: 'splom', name: k ?? '', showlegend: !!st.hue,
-        dimensions: st.sc.map(c => ({ label: c, values: pick(D.data[c], idx) })),
-        marker: { color: st.hue ? COLORS[gi % COLORS.length] : '#1f77b4', size: 3, opacity: 0.7 }, diagonal: { visible: true },
-      })), { margin: { l: 60, r: 20, t: 20, b: 50 }, dragmode: 'select', legend: { title: { text: st.hue || '' } } });
+      // 실제 AIDU: 선택 컬럼끼리의 산점도 행렬(대각선은 자기 자신 → 직선)
+      const cols = st.sc, n = cols.length, gap = n > 1 ? 0.035 : 0;
+      cc = chartCard('산점도', { height: Math.max(420, n * 125 + 60) });
+      const traces = [], layout = { margin: { l: 84, r: 20, t: 16, b: 50 }, dragmode: 'select', showlegend: !!st.hue, legend: { title: { text: st.hue || '' } } };
+      cols.forEach((cy, i) => cols.forEach((cx, j) => {
+        const k = i * n + j + 1, xa = 'xaxis' + (k === 1 ? '' : k), ya = 'yaxis' + (k === 1 ? '' : k);
+        layout[xa] = { domain: [j / n + gap, (j + 1) / n - gap], anchor: 'y' + (k === 1 ? '' : k), automargin: false, title: i === n - 1 ? { text: cx, standoff: 4 } : undefined, nticks: 5 };
+        layout[ya] = { domain: [1 - (i + 1) / n + gap, 1 - i / n - gap], anchor: 'x' + (k === 1 ? '' : k), automargin: false, title: j === 0 ? { text: cy, standoff: 4 } : undefined, nticks: 4 };
+        G.forEach(([g, idx], gi) => traces.push({
+          type: 'scatter', mode: 'markers', xaxis: 'x' + (k === 1 ? '' : k), yaxis: 'y' + (k === 1 ? '' : k),
+          x: pick(D.data[cx], idx), y: pick(D.data[cy], idx), name: g ?? '', legendgroup: g ?? '', showlegend: !!st.hue && k === 1,
+          marker: { color: COLORS[gi % COLORS.length], size: 5, opacity: 0.7 },
+          hovertemplate: `${cx}=%{x}<br>${cy}=%{y}<extra>${g ?? ''}</extra>`,
+        }));
+      }));
+      cc.draw(traces, layout);
     } else if (st.type === 'heatmap') {
       const cols = st.hm, m = corrMatrix(D.data, cols);
       const z = cols.map(a => cols.map(b => m[a][b]));
@@ -108,5 +117,5 @@ export function render(el, ctx) {
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 시각화하세요' : noDataText()));
   drawSet();
   el.append(h('div', { class: 'pg' }, pageHeader('candle', '시각화 분석', '다양한 차트와 그래프로 데이터를 시각적으로 분석합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('시각화 설정', [c1, c2], { width: 410 }), rc.el)));
+    h('div', { class: 'pg-body' }, settingsCard('시각화 설정', [c1, c2], { width: 462 }), rc.el)));
 }
