@@ -29,7 +29,7 @@ html.qd-on .aidu .a-body { margin-right: var(--qdw); }
 .qd { position: fixed; top: 40px; right: 0; bottom: 0; width: var(--qdw); z-index: 900; transform: translateX(100%); transition: transform .2s ease; font-family: var(--sans); font-size: 13px; }
 .qd.open { transform: none; }
 .qd-tab { position: absolute; left: -28px; top: 50%; transform: translateY(-50%); width: 28px; padding: 12px 0 8px; border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; box-shadow: -4px 0 12px rgba(0,0,0,.08); }
-.qd.open .qd-tab { display: none; }
+/* 펼친 상태에서도 같은 자리(패널 왼쪽 가장자리 세로 중앙)에 두어 접기 버튼을 찾기 쉽게 */
 .qd-tab:hover { color: var(--blue); }
 .qd-tab .v { writing-mode: vertical-rl; letter-spacing: .2em; }
 .qd-tab .cnt { font-size: 10.5px; background: var(--blue); color: #fff; border-radius: 8px; padding: 1px 5px; writing-mode: vertical-rl; }
@@ -188,6 +188,7 @@ body.result-mode .result { display: block; }
   .a-timer { padding: 0 6px; font-size: 0; gap: 0; } .a-timer b { font-size: 14px; }
   .a-qbtn { padding: 0 8px; font-size: 13px; }
   .qd { width: 100vw; }
+  .qd.open .qd-tab { display: none; } /* 패널이 화면 전체라 탭이 밖으로 밀림 → 상단 › 버튼으로 접기 */
   html.qd-on .aidu .a-body { margin-right: 0; }
   .qd-head { padding: 10px 10px 10px 14px; gap: 8px; }
   .qd-title span { display: none; }
