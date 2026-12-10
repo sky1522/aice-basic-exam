@@ -1,0 +1,155 @@
+"""AIDU 데이터 분석·가공 규칙의 Python 기준 구현 (JS 시뮬레이터 검증·정답 산출용).
+
+규칙
+- size = 전체 행 수(결측 포함), distinct = 결측 제외 고유값 수, 비율(%)은 size 기준
+- sd: 표본표준편차(ddof=1), skewness: pandas Series.skew()
+- 분위수: numpy linear(= R type 7 = plotly 'linear')
+- 최빈값 상위 5: 빈도 내림차순, 동률은 값 오름차순
+- 박스 fence: Q1-1.5IQR 이상인 최소 데이터, Q3+1.5IQR 이하인 최대 데이터
+"""
+import numpy as np
+import pandas as pd
+
+SUFFIX = {"impute": "_IM", "minmax": "_MS", "standard": "_SS", "quantile": "_QT1", "ordinal": "_OE"}
+
+
+def is_numeric(s: pd.Series) -> bool:
+    return pd.api.types.is_numeric_dtype(s)
+
+
+def _f(x):
+    return None if x is None or (isinstance(x, float) and np.isnan(x)) else float(x)
+
+
+def top5(s: pd.Series):
+    size = len(s)
+    vc = s.dropna().value_counts()
+    items = sorted(vc.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+    return [[(v.item() if hasattr(v, "item") else v), int(c), c / size * 100] for v, c in items]
+
+
+def col_stats(s: pd.Series) -> dict:
+    size = len(s)
+    nn = s.dropna()
+    d = {
+        "size": size,
+        "distinct": int(nn.nunique()),
+        "distinct_pct": nn.nunique() / size * 100 if size else None,
+        "missing": int(s.isna().sum()),
+        "missing_pct": s.isna().sum() / size * 100 if size else None,
+        "top5": top5(s),
+    }
+    if not is_numeric(s):
+        return d
+    v = nn.to_numpy(dtype=float)
+    q = (lambda p: float(np.quantile(v, p))) if len(v) else (lambda p: None)
+    d.update({
+        "zeros": int((v == 0).sum()),
+        "zeros_pct": (v == 0).sum() / size * 100 if size else None,
+        "mean": _f(nn.mean()) if len(v) else None,
+        "median": q(0.5),
+        "sum": float(v.sum()),
+        "sd": _f(nn.std(ddof=1)) if len(v) > 1 else None,
+        "skewness": _f(nn.skew()) if len(v) > 2 else None,
+        "minimum": float(v.min()) if len(v) else None,
+        "maximum": float(v.max()) if len(v) else None,
+        "min": float(v.min()) if len(v) else None,
+        "p5": q(0.05), "q1": q(0.25), "q3": q(0.75), "p95": q(0.95),
+        "max": float(v.max()) if len(v) else None,
+    })
+    return d
+
+
+def corr_matrix(df: pd.DataFrame, cols) -> dict:
+    c = df[list(cols)].corr(method="pearson")
+    return {a: {b: _f(c.loc[a, b]) for b in cols} for a in cols}
+
+
+def box_stats(s: pd.Series) -> dict:
+    v = np.sort(s.dropna().to_numpy(dtype=float))
+    q1, med, q3 = (float(np.quantile(v, p)) for p in (0.25, 0.5, 0.75))
+    iqr = q3 - q1
+    lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    return {"q1": q1, "median": med, "q3": q3,
+            "lowerfence": float(v[v >= lo].min()), "upperfence": float(v[v <= hi].max()),
+            "min": float(v.min()), "max": float(v.max())}
+
+
+def iqr_bounds(s: pd.Series):
+    v = s.dropna().to_numpy(dtype=float)
+    q1, q3 = np.quantile(v, 0.25), np.quantile(v, 0.75)
+    return float(q1 - 1.5 * (q3 - q1)), float(q3 + 1.5 * (q3 - q1))
+
+
+def most_frequent(s: pd.Series):
+    return top5(s)[0][0]
+
+
+def quantile_transform(s: pd.Series, n_quantiles: int) -> pd.Series:
+    """sklearn QuantileTransformer(output_distribution='uniform') 재현."""
+    x = s.to_numpy(dtype=float)
+    v = x[~np.isnan(x)]
+    n = min(n_quantiles, len(v))
+    refs = np.linspace(0, 1, n)
+    qs = np.nanpercentile(v, refs * 100)
+    out = 0.5 * (np.interp(x, qs, refs) - np.interp(-x, -qs[::-1], -refs[::-1]))
+    out = np.clip(out, 0, 1)
+    out[np.isnan(x)] = np.nan
+    return pd.Series(out, index=s.index)
+
+
+def apply_op(df: pd.DataFrame, op: dict) -> pd.DataFrame:
+    df = df.copy()
+    t, col = op["type"], op["col"]
+    s = df[col]
+    if t == "impute":
+        st = op["strategy"]
+        if st == "mean":
+            fill = s.mean()
+        elif st == "median":
+            fill = float(np.quantile(s.dropna().to_numpy(dtype=float), 0.5))
+        elif st == "most_frequent":
+            fill = most_frequent(s)
+        else:
+            fill = op.get("fill", 0 if is_numeric(s) else "missing")
+        df[col + SUFFIX["impute"]] = s.fillna(fill)
+    elif t == "scale":
+        m = op["method"]
+        if m == "minmax":
+            df[col + SUFFIX["minmax"]] = (s - s.min()) / (s.max() - s.min())
+        else:
+            df[col + SUFFIX["standard"]] = (s - s.mean()) / s.std(ddof=0)
+    elif t == "quantile":
+        df[col + SUFFIX["quantile"]] = quantile_transform(s, int(op.get("n_quantiles", 10)))
+    elif t == "encode":
+        cats = sorted(s.dropna().unique().tolist())
+        if op["method"] == "ordinal":
+            df[col + SUFFIX["ordinal"]] = s.map({c: float(i) for i, c in enumerate(cats)})
+        else:
+            for c in cats:
+                df[f"{col}_{c}"] = (s == c).astype(float).where(s.notna())
+    elif t == "filter":
+        if op["method"] == "missing":
+            df = df[s.notna()]
+        else:
+            lo, hi = iqr_bounds(s)
+            df = df[s.isna() | ((s >= lo) & (s <= hi))]
+        df = df.reset_index(drop=True)
+    else:
+        raise ValueError(t)
+    return df
+
+
+def op_token(op: dict) -> str:
+    param = op.get("strategy") or op.get("method") or str(op.get("n_quantiles", ""))
+    return f'{op["type"]}:{op["col"]}:{param}'
+
+
+def ops_signature(ops) -> str:
+    return "|".join(op_token(o) for o in ops) if ops else "raw"
+
+
+def apply_ops(df: pd.DataFrame, ops) -> pd.DataFrame:
+    for o in ops:
+        df = apply_op(df, o)
+    return df
