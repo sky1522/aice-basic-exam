@@ -49,9 +49,9 @@
    "points": 5,
    "type": "number",
    "text": "<code>daily_energy_kwh</code>의 <b>최댓값(max)</b>을 소수점 둘째 자리까지 쓰시오.",
-   "answer": 81.78,
+   "answer": 82.52,
    "area": "기초정보분석",
-   "explain": "수치형 통계의 maximum = 81.78 kWh.",
+   "explain": "수치형 통계의 maximum = 82.52 kWh.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>energy_usage.csv</code>",
@@ -67,7 +67,7 @@
    "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 <code>avg_temp</code>와 <b>음(−)의 상관관계가 가장 강한</b> 변수는?",
    "answer": 3,
    "area": "데이터 시각화",
-   "explain": "avg_temp와의 상관계수: equipment_runtime_hour -0.673, occupancy_rate +0.010, avg_humidity +0.473. season은 범주형이라 히트맵에 아예 나오지 않는다(보기의 함정). 기온이 낮을수록 난방 설비가 오래 돌아 가동시간과 음의 상관이 생긴다.",
+   "explain": "avg_temp와의 상관계수: equipment_runtime_hour -0.673, occupancy_rate +0.009, avg_humidity +0.473. season은 범주형이라 히트맵에 아예 나오지 않는다(보기의 함정). 기온이 낮을수록 난방 설비가 오래 돌아 가동시간과 음의 상관이 생긴다.",
    "choices": [
     "<code>occupancy_rate</code>",
     "<code>season</code>",
@@ -85,9 +85,9 @@
    "points": 5,
    "type": "number",
    "text": "계절(<code>season</code>)에 따른 주요 설비의 일일 가동시간(<code>equipment_runtime_hour</code>)을 박스차트(X=<code>season</code>, Y=<code>equipment_runtime_hour</code>)로 비교했다. 가동시간이 <b>평균적으로 가장 많은 계절</b>에서 일일 가동시간의 <b>중앙값</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 17.31,
+   "answer": 17.27,
    "area": "데이터 시각화",
-   "explain": "계절별 평균: Fall 12.21, Spring 12.79, Summer 11.87, Winter 17.13 → Winter가 가장 크다(상자의 Q1·중앙값·Q3도 모두 Winter가 가장 높아 차트만으로 고를 수 있다). Winter 상자의 median ≈ 17.3100.",
+   "explain": "계절별 평균: Fall 12.21, Spring 12.80, Summer 11.86, Winter 17.13 → Winter가 가장 크다(상자의 Q1·중앙값·Q3도 모두 Winter가 가장 높아 차트만으로 고를 수 있다). Winter 상자의 median ≈ 17.2700.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>energy_usage.csv</code>",
@@ -101,9 +101,9 @@
    "points": 5,
    "type": "number",
    "text": "박스차트(X=<code>day_type</code>, Y=<code>occupancy_rate</code>)에서 <b>Weekday의 Q3 − Weekend의 Q3</b>를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 41.0,
+   "answer": 40.0,
    "area": "데이터 시각화",
-   "explain": "Weekday q3 = 80.0000, Weekend q3 = 39.0000 → 차이 ≈ 41.0000. 중앙값끼리 빼면(74.00 − 33.00 = 41.00) 오답이다.",
+   "explain": "Weekday q3 = 80.0000, Weekend q3 = 40.0000 → 차이 ≈ 40.0000. 중앙값끼리 빼면(75.00 − 35.00 = 40.00) 오답이다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>energy_usage.csv</code>",
@@ -138,22 +138,22 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "분포차트(X=<code>daily_energy_kwh</code>, Hue=<code>occupancy_rate</code>)에서 건물 사용률이 <b>72</b>%인 날들만 볼 때, 일일 전력 사용량의 <b>일 수가 가장 많은 구간</b>은?",
+   "text": "분포차트(X=<code>daily_energy_kwh</code>, Hue=<code>occupancy_rate</code>)에서 건물 사용률이 <b>70</b>%인 날들만 볼 때, 일일 전력 사용량의 <b>일 수가 가장 많은 구간</b>은?",
    "answer": 2,
    "area": "데이터 시각화",
-   "explain": "분포차트 구간 폭은 2. 가장 높은 막대(1위)는 46 이상 48 미만 (13건).",
+   "explain": "분포차트 구간 폭은 2. 가장 높은 막대(1위)는 44 이상 46 미만 (38건).",
    "choices": [
+    "42 이상 44 미만",
     "44 이상 46 미만",
     "46 이상 48 미만",
-    "48 이상 50 미만",
-    "50 이상 52 미만"
+    "48 이상 50 미만"
    ],
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>energy_usage.csv</code>",
     "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
     "X 컬럼 <code>daily_energy_kwh</code>, Hue 컬럼 <code>occupancy_rate</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
     "막대에 마우스를 올려 구간과 count 확인",
-    "범례에서 <b>72</b>를 더블클릭하면 그 그룹만 남는다"
+    "범례에서 <b>70</b>을 더블클릭하면 그 그룹만 남는다"
    ],
    "id": "q9"
   },
@@ -187,7 +187,7 @@
    "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>R2 평균</b>이 가장 높은 모델은?",
    "answer": 3,
    "area": "머신러닝",
-   "explain": "R2는 1에 가까울수록(클수록) 좋다. K Neighbors Regressor 0.9092, Decision Tree Regressor 0.8788, Random Forest Regressor 0.9363. 타깃이 연속값이라 데이터 유형은 Numeric 그대로 둔다.",
+   "explain": "R2는 1에 가까울수록(클수록) 좋다. K Neighbors Regressor 0.9075, Decision Tree Regressor 0.8752, Random Forest Regressor 0.9351. 타깃이 연속값이라 데이터 유형은 Numeric 그대로 둔다.",
    "choices": [
     "K Neighbors Regressor",
     "Decision Tree Regressor",
@@ -214,9 +214,9 @@
    "points": 10,
    "type": "number",
    "text": "아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 MSE(<code>loss</code>) 값을 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
-   "answer": 22.7695,
+   "answer": 22.895,
    "area": "딥러닝",
-   "explain": "회귀에서 loss = mean_squared_error ≈ 22.7695 (MAE 3.7417, R2 0.8324).",
+   "explain": "회귀에서 loss = mean_squared_error ≈ 22.8950 (MAE 3.7494, R2 0.8322).",
    "tol": 5.01e-05,
    "bullets": [
     "작업 데이터: <code>energy_usage_processed.csv</code>",
@@ -258,9 +258,9 @@
    "points": 5,
    "type": "number",
    "text": "저장한 딥러닝 모델로 아래 조건의 하루 전력 사용량을 예측하시오. 결과를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
-   "answer": 63.2831,
+   "answer": 63.2525,
    "area": "AI 모델 활용",
-   "explain": "시뮬레이션 결과 <code>daily_energy_kwh_predictions</code> ≈ 63.2831 kWh. 결측을 채운 컬럼은 입력 칸 이름이 _IM으로 바뀌어 있다.",
+   "explain": "시뮬레이션 결과 <code>daily_energy_kwh_predictions</code> ≈ 63.2525 kWh. 결측을 채운 컬럼은 입력 칸 이름이 _IM으로 바뀌어 있다.",
    "tol": 5.01e-05,
    "bullets": [
     "<code>avg_temp</code>=31.5, <code>avg_humidity_IM</code>=74, <code>cooling_degree</code>=11.5, <code>heating_degree</code>=0, <code>occupancy_rate</code>=90, <code>equipment_runtime_hour_IM</code>=16, <code>day_type_IM</code>=Weekday, <code>season</code>=Summer"
@@ -276,9 +276,9 @@
    "points": 10,
    "type": "number",
    "text": "12번과 같은 조건에서 <b>가중치를 한 번 업데이트할 때 사용하는 데이터 묶음의 크기</b>만 64로 바꿔 다시 학습했다. 결과의 MSE(loss)를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
-   "answer": 11.107,
+   "answer": 11.1852,
    "area": "딥러닝",
-   "explain": "설명이 가리키는 하이퍼파라미터는 <b>Batch Size</b>(128 → 64). Epochs(전체 데이터를 몇 번 반복 학습하는지)와 헷갈리지 말 것. MSE 22.7695 → 11.1070.",
+   "explain": "설명이 가리키는 하이퍼파라미터는 <b>Batch Size</b>(128 → 64). Epochs(전체 데이터를 몇 번 반복 학습하는지)와 헷갈리지 말 것. MSE 22.8950 → 11.1852.",
    "tol": 5.01e-05,
    "steps": [
     "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>energy_usage_processed.csv</code>",

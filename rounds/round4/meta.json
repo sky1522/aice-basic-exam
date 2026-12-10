@@ -23,7 +23,7 @@
     },
     {
       "name": "occupancy_rate",
-      "desc": "건물 사용률(%, 정수)"
+      "desc": "건물 사용률(%, 5% 단위로 기록)"
     },
     {
       "name": "equipment_runtime_hour",

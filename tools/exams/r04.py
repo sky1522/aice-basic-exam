@@ -17,7 +17,7 @@ META = {
     "columns": [
         ["avg_temp", "일 평균 기온(°C)"], ["avg_humidity", "일 평균 습도(%)"],
         ["cooling_degree", "냉방 필요 지수(기온이 20°C를 넘는 정도)"], ["heating_degree", "난방 필요 지수(기온이 16°C에 못 미치는 정도)"],
-        ["occupancy_rate", "건물 사용률(%, 정수)"], ["equipment_runtime_hour", "주요 설비 일일 가동시간(시간)"],
+        ["occupancy_rate", "건물 사용률(%, 5% 단위로 기록)"], ["equipment_runtime_hour", "주요 설비 일일 가동시간(시간)"],
         ["day_type", "요일 구분(Weekday/Weekend)"], ["season", "계절(Spring/Summer/Fall/Winter)"],
         ["daily_energy_kwh", "일일 전력 사용량(kWh) — 타깃"],
     ],
@@ -58,8 +58,8 @@ def gen(seed: int = 4202) -> pd.DataFrame:
     cool = np.round(np.clip(temp - 20 + R(4).normal(0, 0.8, n), 0, None), 1)
     heat = np.round(np.clip(16 - temp + R(5).normal(0, 0.8, n), 0, None), 1)
     occ = np.where(day_type == "Weekday", R(13).normal(0.74, 0.09, n), R(7).normal(0.33, 0.11, n))
-    occ = np.round(np.clip(occ, 0.05, 0.99), 2)
-    occ_pct = np.round(occ * 100).astype(int)
+    occ_pct = np.clip(np.round(occ * 20) * 5, 5, 95).astype(int)  # 5% 단위 기록 → 값 19종
+    occ = occ_pct / 100
     run = np.round(np.clip(6 + 0.42 * heat + 0.30 * cool + 7 * occ + R(8).normal(0, 1.3, n), 1, 24), 2)
     kwh = 8 + 26 * occ + 1.6 * run + 0.09 * cool ** 1.8 + 0.55 * heat + 6 * (occ - 0.5) ** 2 * (cool > 5) + R(9).normal(0, 2.5, n)
     kwh = np.round(np.clip(kwh, 5, None), 2)
@@ -115,10 +115,10 @@ def questions(c):
                    steps=st_box(FILE, "occupancy_rate", "day_type", item="q3 (두 상자 모두)") + ["Weekday q3 − Weekend q3 계산"]))
     q.append(hist_q(5, df["avg_temp"], f"분포차트에서 {C('avg_temp')}를 <b>season으로 나누어</b> 볼 때, <b>Fall</b>(가을)에서 건수가 가장 많은 구간은?",
                     "데이터 시각화", groups=df["season"], key="Fall", steps=st_dist(FILE, "avg_temp", hue="season")))
-    q.append(hist_q(5, df[OUT], f"분포차트(X={C(OUT)}, Hue={C('occupancy_rate')})에서 건물 사용률이 <b>72</b>%인 날들만 볼 때, "
+    q.append(hist_q(5, df[OUT], f"분포차트(X={C(OUT)}, Hue={C('occupancy_rate')})에서 건물 사용률이 <b>70</b>%인 날들만 볼 때, "
                                 f"일일 전력 사용량의 <b>일 수가 가장 많은 구간</b>은?",
-                    "데이터 시각화", groups=df["occupancy_rate"], key=72,
-                    steps=st_dist(FILE, OUT, hue="occupancy_rate") + ["범례에서 <b>72</b>를 더블클릭하면 그 그룹만 남는다"]))
+                    "데이터 시각화", groups=df["occupancy_rate"], key=70,
+                    steps=st_dist(FILE, OUT, hue="occupancy_rate") + ["범례에서 <b>70</b>을 더블클릭하면 그 그룹만 남는다"]))
     med_im = pyops.col_stats(proc["avg_humidity_IM"])["median"]
     med_raw = pyops.col_stats(df["avg_humidity"])["median"]
     q.append(q_num(10, f"데이터 가공에서 결측치를 아래처럼 처리하고 저장했다(타깃은 대상 아님). 가공 데이터의 {C('avg_humidity_IM')} <b>중앙값(median)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
