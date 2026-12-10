@@ -66,12 +66,17 @@ function status(r) {
   return { k: '', t: '시작' };
 }
 let rounds = [], filter = 'all';
+const NOTE = {
+  '자체 제작': '이 사이트용으로 새로 만든 문항',
+  '교재 실전형 A · basic-mock': 'AICE BASIC 교재(와이즈교육) 실전 모의고사 1~5회 = basic-mock 모의고사 1~5회와 같은 시험의 구조로 재구성 (데이터·문장은 자체 제작)',
+  '교재 실전형 B': '이패스 AICE BASIC 교재 실전 모의고사 1~5회의 구조로 재구성 (데이터·문장은 자체 제작)',
+};
 function draw() {
   const list = rounds.filter(x => filter === 'all' || (filter === 'todo' ? status(x.r).k === '' : x.task === filter));
   const groups = [];
   for (const x of list) { let g = groups.find(g => g.name === x.group); if (!g) groups.push(g = { name: x.group, items: [] }); g.items.push(x); }
   $('groups').innerHTML = groups.length ? groups.map(g => `
-    <div class="hp-group"><div class="hp-gt">${esc(g.name)}<span>${g.items.length}회</span></div>
+    <div class="hp-group"><div class="hp-gt">${esc(g.name)}<span>${g.items.length}회</span></div>${NOTE[g.name] ? `<p class="hp-gn">${esc(NOTE[g.name])}</p>` : ''}
       <div class="rnd-grid">${g.items.map(x => { const s = status(x.r); return `
         <a class="rnd" href="exam.html?r=${x.r}" title="${esc(x.source || '')}">
           <div class="rnd-h"><span class="rnd-n">${esc(x.label)}</span><span class="rnd-k ${x.task === 'classification' ? 'cls' : 'reg'}">${x.task === 'classification' ? '분류' : '회귀'}</span>

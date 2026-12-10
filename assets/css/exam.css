@@ -163,6 +163,7 @@ body.result-mode .result { display: block; }
 .ft.on { background: var(--blue); border-color: var(--blue); color: #fff; }
 .hp-group { margin-bottom: 18px; } .hp-group:last-child { margin-bottom: 0; }
 .hp-gt { font-size: 14px; font-weight: 700; color: var(--sub); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.hp-gn { margin: -4px 0 10px; font-size: 12.5px; color: var(--muted); }
 .hp-gt span { font-weight: 500; color: var(--muted); font-size: 12.5px; }
 .rnd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .rnd { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--text); box-shadow: inset 0 -3px 0 var(--blue); background: #fff; }

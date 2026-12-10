@@ -6,8 +6,8 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    q_num, q_choice, q_text, q_task, hist_q, top_ratio, st_basic, st_box, st_dist, st_heat, st_proc,
                    st_ml, st_dl, st_use, bin_label)
 
-INFO = {"label": "교재 A · 4회", "group": "교재 실전형 A",
-        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 4회 유형 재구성 · 데이터와 문장은 자체 제작"}
+INFO = {"label": "교재 A · 4회", "group": "교재 실전형 A · basic-mock",
+        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 4회 = basic-mock 4회 유형 재구성 · 데이터와 문장은 자체 제작"}
 FILE = "smartfarm_energy.csv"
 OUT = "energy_kwh"
 META = {

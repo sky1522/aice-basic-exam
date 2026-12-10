@@ -64,7 +64,7 @@
   ],
   "round": 3,
   "label": "교재 A · 1회",
-  "group": "교재 실전형 A",
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회 유형 재구성 · 데이터와 문장은 자체 제작",
+  "group": "교재 실전형 A · basic-mock",
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회 = basic-mock 1회 유형 재구성 · 데이터와 문장은 자체 제작",
   "rows": 3000
 }
