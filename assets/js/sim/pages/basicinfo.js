@@ -1,4 +1,4 @@
-import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, f2, pct, sliceDs, colItems } from '../ui.js';
+import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, f2, pct, roundHU, sliceDs, colItems } from '../ui.js';
 import { colStats, isNull } from '../../core/stats.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
@@ -26,12 +26,12 @@ export function statCards(name, dtype, values, { chart = true } = {}) {
   const isNum = dtype !== 'object';
   const cards = [];
   if (isNum) {
-    const L = [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', s.distinct_pct.toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', s.missing_pct.toFixed(2)], ['zeros', nf(s.zeros)], ['zeros(%)', s.zeros_pct.toFixed(2)]];
+    const L = [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', roundHU(s.distinct_pct, 2).toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', roundHU(s.missing_pct, 2).toFixed(2)], ['zeros', nf(s.zeros)], ['zeros(%)', roundHU(s.zeros_pct, 2).toFixed(2)]];
     const Rr = [['mean', f2(s.mean)], ['median', f2(s.median)], ['sum', nfSum(s.sum)], ['sd', f2(s.sd)], ['skewness', f2(s.skewness)], ['minimum', f2(s.minimum)], ['maximum', f2(s.maximum)]];
     cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }, '항목', { t: '값', align: 'r' }], L.map((l, i) => [l[0], l[1], Rr[i][0], Rr[i][1]]), { cls: 'w-stat' }));
     cards.push(tcard('분위수', ['항목', { t: '값', align: 'r' }], [['min', s.min], ['5th_per', s.p5], ['q1', s.q1], ['median', s.median], ['q3', s.q3], ['95th_per', s.p95], ['max', s.max]].map(([k, v]) => [k, f2(v)]), { cls: 'w-q' }));
   } else {
-    cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }], [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', s.distinct_pct.toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', s.missing_pct.toFixed(2)]], { cls: 'w-q' }));
+    cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }], [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', roundHU(s.distinct_pct, 2).toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', roundHU(s.missing_pct, 2).toFixed(2)]], { cls: 'w-q' }));
   }
   const top = tcard('', ['값', { t: '빈도', align: 'r' }, { t: '비율', align: 'r' }], s.top5.map(([v, n, p]) => [String(v), nf(n), pct(p)]), { cls: 'w-top' });
   top.prepend(h('div', { class: 'tc-t' }, '최빈값 (상위 5개)', icon('search', 'tc-ic')));
@@ -84,5 +84,5 @@ export function render(el, ctx) {
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 분석하세요' : noDataText()));
   drawSet();
   el.append(h('div', { class: 'pg' }, pageHeader('line', '기초 정보 분석', '데이터에 대한 기본적인 통계 정보와 시각화를 제공합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('분석 설정', [set], { width: 300 }), rc.el)));
+    h('div', { class: 'pg-body' }, settingsCard('분석 설정', [set], { width: 250 }), rc.el)));
 }

@@ -113,7 +113,7 @@ export function render(el, ctx) {
     let page = 1;
     const drawP = () => {
       const r = [];
-      for (let i = (page - 1) * 10; i < Math.min(ds.rows, page * 10); i++) r.push(h('tr', {}, st.index ? h('td', {}, i) : null, cols.map(c => h('td', {}, cell(ds.data[c][i]))), h('td', { class: 'pred' }, cell(preds[i]))));
+      for (let i = (page - 1) * 10; i < Math.min(ds.rows, page * 10); i++) r.push(h('tr', {}, st.index ? h('td', {}, i) : null, cols.map(c => h('td', {}, cell(ds.data[c][i], (ds.columns.find(x => x.name === c) || {}).dtype))), h('td', { class: 'pred' }, cell(preds[i]))));
       rc.body.replaceChildren(h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big' }, h('thead', {}, h('tr', {}, st.index ? h('th', {}, '') : null, cols.map(c => h('th', {}, c)), h('th', {}, `${m.cfg.out}_predict`))), h('tbody', {}, r))),
         pager(ds.rows, 10, page, p => { page = p; drawP(); }));
     };
@@ -130,5 +130,5 @@ export function render(el, ctx) {
   }
   empty(); draw(); drawInfo();
   el.append(h('div', { class: 'pg' }, pageHeader('rocket', 'AI 모델 활용', '학습된 모델을 활용하여 분석, 예측, 시뮬레이션 등을 수행합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('활용 설정', [c1, c2], { width: 462 }), infoCard, rc.el)));
+    h('div', { class: 'pg-body' }, settingsCard('활용 설정', [c1, c2], { width: 385 }), infoCard, rc.el)));
 }

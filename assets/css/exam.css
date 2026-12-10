@@ -16,17 +16,17 @@ code { font-family: var(--sans); font-size: .95em; font-weight: 600; color: #0a4
 /* ───── 시험 화면 ───── */
 html.exam, html.exam body { height: 100%; overflow: hidden; }
 .aidu-root { position: fixed; inset: 0; }
-.a-timer { display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; height: 33px; padding: 0 12px; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
-.a-timer b { font-size: 18.5px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.a-timer { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; height: 28px; padding: 0 10px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.a-timer b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .a-timer.warn b { color: #ffe066; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .5; } }
-.a-qbtn { background: #fff; color: var(--blue); border: 0; border-radius: 4px; height: 33px; padding: 0 14px; font-weight: 800; font-size: 16px; cursor: pointer; }
+.a-qbtn { background: #fff; color: var(--blue); border: 0; border-radius: 4px; height: 28px; padding: 0 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
 
 /* 오른쪽 패널 — 펼치면 AIDU 작업 영역을 가리지 않고 옆으로 밀어낸다 */
 :root { --qdw: clamp(320px, 26vw, 390px); }
 html.exam .aidu .a-body { transition: margin-right .2s ease; }
 html.qd-on .aidu .a-body { margin-right: var(--qdw); }
-.qd { position: fixed; top: 47px; right: 0; bottom: 0; width: var(--qdw); z-index: 900; transform: translateX(100%); transition: transform .2s ease; font-family: var(--sans); font-size: 13px; }
+.qd { position: fixed; top: 40px; right: 0; bottom: 0; width: var(--qdw); z-index: 900; transform: translateX(100%); transition: transform .2s ease; font-family: var(--sans); font-size: 13px; }
 .qd.open { transform: none; }
 .qd-tab { position: absolute; left: -28px; top: 50%; transform: translateY(-50%); width: 28px; padding: 12px 0 8px; border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; box-shadow: -4px 0 12px rgba(0,0,0,.08); }
 .qd.open .qd-tab { display: none; }

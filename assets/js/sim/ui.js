@@ -1,4 +1,12 @@
 // DOM 헬퍼 + AIDU 화면 구성요소(드롭다운·컬럼 목록·슬라이더·카드·표·차트·토스트·모달)
+// replaceChildren/append에 넘긴 null·false·배열을 h()와 같은 규칙으로 처리 (그대로 두면 "null" 글자가 화면에 찍힘)
+for (const m of ['replaceChildren', 'append']) {
+  const orig = Element.prototype[m];
+  if (!orig.__aidu) {
+    const f = function (...k) { return orig.apply(this, k.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false)); };
+    f.__aidu = true; Element.prototype[m] = f;
+  }
+}
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -66,19 +74,27 @@ export function icon(name, cls = '') {
 
 /* ---------- 숫자 표기 (AIDU 규칙) ---------- */
 export const isNullish = v => v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v));
+// 사사오입 반올림: toFixed·toLocaleString은 이진 값 기준이라 468.825 → 468.82가 된다. 문항의 '반올림'과 맞춘다.
+export function roundHU(v, d = 2) {
+  if (!Number.isFinite(v)) return v;
+  const r = Math.round(Number(Math.abs(v).toPrecision(15) + 'e' + d));
+  return Math.sign(v) * Number(r + 'e-' + d);
+}
+const fx = (v, d = 2) => roundHU(v, d).toFixed(d);
 export function nf(v) { // 정수: 천 단위 쉼표, 실수: 소수 둘째 자리
   if (isNullish(v)) return 'NaN';
   if (typeof v !== 'number') return String(v);
-  return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toFixed(2);
+  return Number.isInteger(v) ? v.toLocaleString('en-US') : fx(v);
 }
 // 기초정보 통계값(평균·분위수 등): 정수여도 항상 소수 둘째 자리 (실제 AIDU 실측: min 18.00)
-export const f2 = v => (isNullish(v) ? 'NaN' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-export const nfSum = v => (isNullish(v) ? 'NaN' : v.toLocaleString('en-US', { maximumFractionDigits: 2 }));
-export const pct = v => (isNullish(v) ? 'NaN' : `${v.toFixed(2)}%`);
-export function cell(v) { // 샘플 보기: 실수는 2자리, 정수는 그대로
+export const f2 = v => (isNullish(v) ? 'NaN' : roundHU(v, 2).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+export const nfSum = v => (isNullish(v) ? 'NaN' : roundHU(v, 2).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+export const pct = v => (isNullish(v) ? 'NaN' : `${fx(v)}%`);
+export function cell(v, dtype) { // 샘플 보기: float64 컬럼은 정수값이어도 항상 2자리(실측: 44.90, 41.00), int64는 그대로
   if (isNullish(v)) return 'NaN';
   if (typeof v !== 'number') return String(v);
-  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  if (dtype === 'float64') return fx(v);
+  return Number.isInteger(v) ? String(v) : fx(v);
 }
 export const rawv = v => (isNullish(v) ? 'null' : String(v));
 
@@ -168,8 +184,8 @@ export function label(text, ...right) { return h('div', { class: 'sec-l' }, h('s
 export function subLabel(text) { return h('div', { class: 'sub-l' }, text); }
 export function help(tip) { const s = icon('help', 'help'); if (tip) s.title = tip; return s; }
 
-// 실제 AIDU는 같은 창 폭에서 이 시뮬레이터 원래 크기보다 약 1.17배 크게 그려진다 (2026-12-10 실측)
-export const UI_SCALE = 1.17;
+// 목록·차트 높이 배율 (실제 AIDU 기본 배율 100% 기준 = 1)
+export const UI_SCALE = 1;
 
 /* ---------- 컬럼 목록 ---------- */
 // mode: 'multi'(체크 원) | 'single'(하나 강조) | 'pick'(배경 강조, 다중)
@@ -261,14 +277,17 @@ export function pager(total, size, page, onPage) {
   else {
     const set = new Set([1, page - 1, page, page + 1, pages].filter(p => p >= 1 && p <= pages));
     let prev = 0;
-    for (const p of [...set].sort((a, b) => a - b)) { if (p - prev > 1) nums.push(h('span', { class: 'pg-dots' }, '•••')); add(p); prev = p; }
+    for (const p of [...set].sort((a, b) => a - b)) { if (p - prev > 1) nums.push(h('span', { class: 'pg-dots' }, '...')); add(p); prev = p; }
   }
+  // 실제 AIDU: [페이지 입력][이동] « ‹ 1 2 … 100 › »
+  const jump = h('input', { type: 'number', class: 'pg-in', min: 1, max: pages, onkeydown: e => { if (e.key === 'Enter') go(); } });
+  const go = () => { const p = Math.round(Number(jump.value)); if (p >= 1 && p <= pages) onPage(p); };
+  const arrow = (ic, dis, p) => h('button', { type: 'button', class: 'pg-n arrow', disabled: dis, onclick: () => onPage(p) }, ic);
   return h('div', { class: 'pager' },
-    h('span', { class: 'pg-total' }, `Total ${total.toLocaleString('en-US')}`),
-    h('button', { type: 'button', class: 'pg-n arrow', disabled: page <= 1, onclick: () => onPage(page - 1) }, icon('chevL')),
+    jump, h('button', { type: 'button', class: 'pg-go', onclick: go }, '이동'),
+    arrow('«', page <= 1, 1), arrow('‹', page <= 1, page - 1),
     nums,
-    h('button', { type: 'button', class: 'pg-n arrow', disabled: page >= pages, onclick: () => onPage(page + 1) }, icon('chevR')),
-    h('span', { class: 'pg-size' }, `${size} / page`));
+    arrow('›', page >= pages, page + 1), arrow('»', page >= pages, pages));
 }
 
 /* ---------- 차트 ---------- */
@@ -277,7 +296,7 @@ export function plot(el, traces, layout = {}) {
   const P = window.Plotly;
   if (!P) { el.textContent = '차트 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'; return; }
   const ax = { gridcolor: '#ebedf0', zerolinecolor: '#ebedf0', linecolor: '#ebedf0', automargin: true };
-  const L = { margin: { l: 50, r: 20, t: 20, b: 45 }, font: { family: 'Pretendard, "Malgun Gothic", sans-serif', size: 13, color: '#444' }, paper_bgcolor: '#fff', plot_bgcolor: '#fff', xaxis: {}, yaxis: {}, ...layout };
+  const L = { margin: { l: 50, r: 20, t: 20, b: 45 }, font: { family: 'Pretendard, "Malgun Gothic", sans-serif', size: 11, color: '#444' }, paper_bgcolor: '#fff', plot_bgcolor: '#fff', xaxis: {}, yaxis: {}, ...layout };
   for (const k of Object.keys(L)) if (/^[xy]axis\d*$/.test(k)) L[k] = { ...ax, ...L[k] };
   P.newPlot(el, traces, L, { responsive: true, displaylogo: false, displayModeBar: false });
 }

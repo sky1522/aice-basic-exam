@@ -1,4 +1,4 @@
-import { h, icon, pageHeader, toast, modal, btn, spinner, wait, emptyState } from '../ui.js';
+import { h, icon, chip, pageHeader, toast, modal, btn, spinner, wait, emptyState } from '../ui.js';
 import { fmtDate } from './home.js';
 
 const kb = b => `${(b / 1024).toFixed(1)}KB`;
@@ -45,7 +45,7 @@ export function render(el, ctx) {
   function drawRight() {
     const list = ctx.store.imported();
     right.replaceChildren(
-      h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록')),
+      h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록'), h('i', { class: 'vbar' }), chip(`대상 작업공간: ${ctx.ws}.ezx`)),
       list.length ? h('div', { class: 'ds-grid' }, list.map(n => {
         const ds = ctx.store.dataset(n);
         const bytes = n === ctx.meta.file ? ctx.store.rawBytes : Math.round(ctx.store.rawBytes * (ds.columns.length / ctx.store.raw.columns.length));
