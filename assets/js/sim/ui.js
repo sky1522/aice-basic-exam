@@ -297,6 +297,7 @@ export function plot(el, traces, layout = {}) {
   if (!P) { el.textContent = '차트 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'; return; }
   const ax = { gridcolor: '#ebedf0', zerolinecolor: '#ebedf0', linecolor: '#ebedf0', automargin: true };
   const L = { margin: { l: 50, r: 20, t: 20, b: 45 }, font: { family: 'Pretendard, "Malgun Gothic", sans-serif', size: 11, color: '#444' }, paper_bgcolor: '#fff', plot_bgcolor: '#fff', xaxis: {}, yaxis: {}, ...layout };
+  L.legend = { bordercolor: '#d0d3d9', borderwidth: 1, ...(layout.legend || {}) }; // AIDU 범례는 얇은 회색 테두리 상자
   for (const k of Object.keys(L)) if (/^[xy]axis\d*$/.test(k)) L[k] = { ...ax, ...L[k] };
   P.newPlot(el, traces, L, { responsive: true, displaylogo: false, displayModeBar: false });
 }

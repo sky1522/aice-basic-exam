@@ -106,9 +106,9 @@ def resample(X, y, how):
 def ml_models(task):
     if task == "classification":
         return [("lr", "Logistic Regression", LogisticRegression(max_iter=2000)),
-                ("knn", "K Neighbors Classifier", KNeighborsClassifier()),
-                ("dt", "Decision Tree Classifier", DecisionTreeClassifier(random_state=SEED)),
-                ("rf", "Random Forest Classifier", RandomForestClassifier(n_estimators=100, random_state=SEED, n_jobs=-1)),
+                ("knn", "K Nearest Neighbor", KNeighborsClassifier()),
+                ("dt", "Decision Tree", DecisionTreeClassifier(random_state=SEED)),
+                ("rf", "Random Forest", RandomForestClassifier(n_estimators=100, random_state=SEED, n_jobs=-1)),
                 ("lightgbm", "Light Gradient Boosting Machine", LGBMClassifier(random_state=SEED, verbose=-1))]
     return [("lr", "Linear Regression", LinearRegression()),
             ("knn", "K Neighbors Regressor", KNeighborsRegressor()),

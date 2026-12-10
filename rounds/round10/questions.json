@@ -215,9 +215,9 @@
    "text": "가공 데이터(<code>manufacturing_process_processed.csv</code>)로 아래 조건의 머신러닝 학습을 했다. 다음 세 모델 중 <b>정밀도(Prec.) 평균</b>이 가장 높은 모델은?",
    "answer": 3,
    "area": "머신러닝",
-   "explain": "<code>failure</code>는 0/1 정수라 Numeric으로 자동 지정된다 → Categorical로 바꿔야 분류 모델이 학습된다. 결측 원본 temperature_c와 변환 전 runtime_hours는 제외한다. Prec.: Logistic Regression 0.9091, K Neighbors Classifier 0.8809, Light Gradient Boosting Machine 0.9036. 결과 표는 기본으로 Accuracy 순 정렬이므로 정렬과 상관없이 Prec. 열을 직접 비교해야 한다.",
+   "explain": "<code>failure</code>는 0/1 정수라 Numeric으로 자동 지정된다 → Categorical로 바꿔야 분류 모델이 학습된다. 결측 원본 temperature_c와 변환 전 runtime_hours는 제외한다. Prec.: Logistic Regression 0.9091, K Nearest Neighbor 0.8809, Light Gradient Boosting Machine 0.9036. 결과 표는 기본으로 Accuracy 순 정렬이므로 정렬과 상관없이 Prec. 열을 직접 비교해야 한다.",
    "choices": [
-    "K Neighbors Classifier",
+    "K Nearest Neighbor",
     "Light Gradient Boosting Machine",
     "Logistic Regression"
    ],

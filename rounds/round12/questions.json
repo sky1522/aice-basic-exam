@@ -235,11 +235,11 @@
    "text": "가공 데이터(<code>loan_delinquency_processed.csv</code>)로 아래 조건의 머신러닝 학습을 했다. 다음 세 모델 중 <b>정밀도(Prec.) 평균</b>이 가장 높은 모델은?",
    "answer": 1,
    "area": "머신러닝",
-   "explain": "<code>delinquent_90d</code>는 0/1 정수 → 데이터 유형을 Categorical로 바꾼다. 결측 원본 3개와 변환 전 credit_score_IM은 제외한다. Prec.: K Neighbors Classifier 0.8000, Random Forest Classifier 0.8695, Light Gradient Boosting Machine 0.8633, Accuracy: K Neighbors Classifier 0.8532, Random Forest Classifier 0.8843, Light Gradient Boosting Machine 0.8804. 기본 정렬(Accuracy)과 관계없이 Prec. 열을 직접 비교한다.",
+   "explain": "<code>delinquent_90d</code>는 0/1 정수 → 데이터 유형을 Categorical로 바꾼다. 결측 원본 3개와 변환 전 credit_score_IM은 제외한다. Prec.: K Nearest Neighbor 0.8000, Random Forest 0.8695, Light Gradient Boosting Machine 0.8633, Accuracy: K Nearest Neighbor 0.8532, Random Forest 0.8843, Light Gradient Boosting Machine 0.8804. 기본 정렬(Accuracy)과 관계없이 Prec. 열을 직접 비교한다.",
    "choices": [
-    "Random Forest Classifier",
+    "Random Forest",
     "Light Gradient Boosting Machine",
-    "K Neighbors Classifier"
+    "K Nearest Neighbor"
    ],
    "bullets": [
     "작업 데이터: <code>loan_delinquency_processed.csv</code>",

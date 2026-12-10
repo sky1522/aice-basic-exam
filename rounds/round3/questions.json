@@ -197,9 +197,9 @@
    "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>Accuracy 평균</b>이 가장 높은 모델은?",
    "answer": 2,
    "area": "머신러닝",
-   "explain": "<code>burnout_risk</code>는 0/1 정수라 Numeric으로 자동 지정된다 → Categorical로 바꿔야 분류 모델이 학습된다. Logistic Regression 0.8514, Random Forest Classifier 0.8495, Light Gradient Boosting Machine 0.8281.",
+   "explain": "<code>burnout_risk</code>는 0/1 정수라 Numeric으로 자동 지정된다 → Categorical로 바꿔야 분류 모델이 학습된다. Logistic Regression 0.8514, Random Forest 0.8495, Light Gradient Boosting Machine 0.8281.",
    "choices": [
-    "Random Forest Classifier",
+    "Random Forest",
     "Logistic Regression",
     "Light Gradient Boosting Machine"
    ],

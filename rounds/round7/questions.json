@@ -186,11 +186,11 @@
    "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>F1 평균</b>이 가장 높은 모델은?",
    "answer": 1,
    "area": "머신러닝",
-   "explain": "<code>label_fraud</code>는 0/1 정수라 Numeric으로 자동 지정된다 → <b>Categorical</b>로 바꿔야 분류 모델이 학습된다. F1: Logistic Regression 0.9478, Decision Tree Classifier 0.9452, Random Forest Classifier 0.9631. 정렬 기본값 Accuracy 열이 아니라 F1 열을 읽는다.",
+   "explain": "<code>label_fraud</code>는 0/1 정수라 Numeric으로 자동 지정된다 → <b>Categorical</b>로 바꿔야 분류 모델이 학습된다. F1: Logistic Regression 0.9478, Decision Tree 0.9452, Random Forest 0.9631. 정렬 기본값 Accuracy 열이 아니라 F1 열을 읽는다.",
    "choices": [
-    "Random Forest Classifier",
+    "Random Forest",
     "Logistic Regression",
-    "Decision Tree Classifier"
+    "Decision Tree"
    ],
    "bullets": [
     "작업 데이터: <code>fraud_detection_processed.csv</code>",

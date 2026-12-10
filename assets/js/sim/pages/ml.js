@@ -7,9 +7,12 @@ export const ML_MODELS = {
   Categorical: [['lr', 'Logistic Regression'], ['knn', 'K Nearest Neighbor'], ['dt', 'Decision Tree'], ['rf', 'Random Forest'], ['lightgbm', 'Light Gradient Boosting Machine']],
   Numeric: [['lr', 'Linear Regression'], ['knn', 'K Neighbors Regressor'], ['dt', 'Decision Tree Regressor'], ['rf', 'Random Forest Regressor'], ['lightgbm', 'Light Gradient Boosting Machine']],
 };
-export function comparisonChart(title, rows, metrics, height = 420) {
+export function comparisonChart(title, rows, metrics, height = 600) {
   const cc = chartCard(title, { height });
-  cc.draw(rows.map((r, i) => ({ type: 'bar', name: r.model, x: metrics, y: metrics.map(m => r.metrics[m]), marker: { color: COLORS[i % COLORS.length] } })),
+  // AIDU 범례는 긴 모델 이름을 앞 7글자 + '...'로 줄여 보여준다 (마우스를 올리면 전체 이름)
+  const short = n => (n.length > 10 ? n.slice(0, 7) + '...' : n);
+  cc.draw(rows.map((r, i) => ({ type: 'bar', name: short(r.model), x: metrics, y: metrics.map(m => r.metrics[m]), marker: { color: COLORS[i % COLORS.length] },
+    hovertemplate: `${r.model}<br>%{x}: %{y:.4f}<extra></extra>` })),
     { barmode: 'group', xaxis: { title: { text: 'Metrics' } }, yaxis: { title: { text: 'Score' } }, legend: { title: { text: 'Model' } }, margin: { l: 55, r: 20, t: 20, b: 50 } });
   return cc.el;
 }

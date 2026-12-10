@@ -175,11 +175,11 @@
    "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>Precision(Prec.) 평균</b>이 가장 높은 모델은?",
    "answer": 3,
    "area": "머신러닝",
-   "explain": "K Neighbors Classifier Prec. 0.5835 (Accuracy 0.5853), Decision Tree Classifier Prec. 0.8249 (Accuracy 0.8250), Random Forest Classifier Prec. 0.8880 (Accuracy 0.8873). Accuracy 칸이 아니라 Prec. 칸을 비교한다. 타깃이 Yes/No 문자열이라 데이터 유형은 자동으로 Categorical이다.",
+   "explain": "K Nearest Neighbor Prec. 0.5835 (Accuracy 0.5853), Decision Tree Prec. 0.8249 (Accuracy 0.8250), Random Forest Prec. 0.8880 (Accuracy 0.8873). Accuracy 칸이 아니라 Prec. 칸을 비교한다. 타깃이 Yes/No 문자열이라 데이터 유형은 자동으로 Categorical이다.",
    "choices": [
-    "Decision Tree Classifier",
-    "K Neighbors Classifier",
-    "Random Forest Classifier"
+    "Decision Tree",
+    "K Nearest Neighbor",
+    "Random Forest"
    ],
    "bullets": [
     "작업 데이터: <code>health_latent_risk_processed.csv</code>",
