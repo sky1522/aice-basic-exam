@@ -23,7 +23,7 @@ const $ = id => document.getElementById(id);
 let qdSetOpen = null;
 function setupDrawer() {
   const qd = $('qd');
-  qdSetOpen = o => { qd.classList.toggle('open', o); qd.querySelector('.arr').textContent = o ? '▶' : '◀'; sessionStorage.setItem('aicebasic.qd', o ? '1' : '0'); setTimeout(() => window.dispatchEvent(new Event('resize')), 260); };
+  qdSetOpen = o => { qd.classList.toggle('open', o); document.documentElement.classList.toggle('qd-on', o); qd.querySelector('.arr').textContent = o ? '▶' : '◀'; sessionStorage.setItem('aicebasic.qd', o ? '1' : '0'); setTimeout(() => window.dispatchEvent(new Event('resize')), 260); };
   qdSetOpen(sessionStorage.getItem('aicebasic.qd') !== '0');
   $('qd-tab').onclick = () => qdSetOpen(!qd.classList.contains('open'));
   $('qd-close').onclick = () => qdSetOpen(false);
