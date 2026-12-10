@@ -208,7 +208,7 @@ export function chip(text, ic = 'table') { return h('span', { class: 'chip' }, i
 export function emptyState(text) { return h('div', { class: 'empty-st' }, text); }
 
 export function settingsCard(title, columns, { width } = {}) {
-  const card = h('section', { class: 'card set-card', style: width ? { width: width + 'px', flexBasis: width + 'px' } : null });
+  const card = h('section', { class: 'card set-card', style: width ? { width: width + 'px', flexBasis: width + 'px', minWidth: Math.round(width * 0.72) + 'px' } : null });
   const fold = h('button', { type: 'button', class: 'fold', title: '접기', onclick: () => {
     card.classList.toggle('folded');
     fold.replaceChildren(icon(card.classList.contains('folded') ? 'chevR' : 'chevL'));

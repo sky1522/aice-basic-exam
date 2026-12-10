@@ -62,13 +62,13 @@
 .empty-st { color: var(--a-gray); text-align: center; font-size: 16px; padding: 40px 10px; }
 
 /* 설정 카드 */
-.set-card { position: relative; padding: 14px 14px 16px; flex: none; transition: width .15s; }
+.set-card { position: relative; padding: 14px 14px 16px; flex: 0 1 auto; transition: width .15s; }
 .set-cols { display: grid; gap: 14px; align-items: start; }
 .set-col { min-width: 0; }
 .fold { position: absolute; right: -1px; top: 18px; width: 16px; height: 24px; border: 1px solid var(--a-blue-b); border-radius: 4px 0 0 4px; background: #fff; color: var(--a-blue); display: grid; place-items: center; cursor: pointer; padding: 0; font-size: 12px; }
-.set-card.folded { width: 44px !important; flex-basis: 44px !important; padding: 14px 0; overflow: hidden; }
+.set-card.folded { width: 44px !important; flex-basis: 44px !important; min-width: 44px !important; padding: 14px 0; overflow: hidden; }
 .set-card.folded .set-cols, .set-card.folded .card-t { visibility: hidden; }
-.res-card { flex: 1; min-width: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; }
+.res-card { flex: 1; min-width: 380px; padding: 14px 16px 16px; display: flex; flex-direction: column; }
 .rc-body { flex: 1; min-width: 0; }
 .sec-l { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 15.5px; font-weight: 700; margin: 14px 0 9px; }
 .sec-l:first-child { margin-top: 0; }
@@ -169,7 +169,7 @@
 .atbl.big td { height: 40px; padding: 0 14px; font-size: 14.5px; max-width: none; }
 .atbl.res td, .atbl.res th { font-size: 13.5px; }
 .grid-tbl { overflow: auto; border-radius: 6px; }
-.w-stat { width: 386px; } .w-q { width: 190px; } .w-top { width: 262px; } .w-chart { width: 340px; flex: none; }
+.w-stat { width: 386px; } .w-q { width: 224px; } .w-top { width: 262px; } .w-chart { width: 340px; flex: none; }
 .sec-chip { margin: 6px 0 10px; } .sec-chip span { display: inline-block; background: var(--a-blue-l); color: var(--a-blue); font-weight: 700; font-size: 14.5px; padding: 3px 12px; border-radius: 5px; }
 
 /* 차트 카드 */
@@ -241,7 +241,7 @@
 .ws-t { font-size: 13px; color: var(--a-gray); line-height: 1.6; }
 
 /* 데이터 가져오기 */
-.imp-l { width: 420px; flex: none; padding: 14px 16px 16px; }
+.imp-l { width: 420px; flex: 0 1 420px; min-width: 320px; padding: 14px 16px 16px; }
 .imp-r { flex: 1; min-width: 0; padding: 14px 16px 16px; }
 .ws-n { font-size: 15px; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .drop { border: 1.5px dashed #c9d2df; border-radius: 10px; background: #fafbfd; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px 22px; cursor: pointer; text-align: center; margin-bottom: 8px; }
@@ -276,7 +276,7 @@
 .lg-pre { font-family: var(--a-font); font-size: 15px; white-space: pre-wrap; margin: 10px 0 0; }
 
 /* 모델 활용 */
-.info-card { width: 320px; flex: none; padding: 14px 16px; display: flex; flex-direction: column; }
+.info-card { width: 320px; flex: 0 1 320px; min-width: 260px; padding: 14px 16px; display: flex; flex-direction: column; }
 .info-b { display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: calc(100vh - 250px); }
 .info-b .tcard { width: 100%; }
 .two-b { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
@@ -288,15 +288,10 @@
 .atbl td.pred { color: var(--a-blue); font-weight: 700; }
 
 /* 좁은 화면 */
-@media (max-width: 1100px) {
-  .pg-body { flex-direction: column; min-height: 0; }
-  .set-card, .imp-l, .info-card { width: auto !important; flex-basis: auto !important; }
-  .set-cols { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; }
-  .fold { display: none; }
-  .res-card { min-height: 360px; }
-  .pc-c2, .dl-par-s, .info-b, .dl-log { max-height: none; }
-}
 @media (max-width: 640px) {
+  .pg-body { flex-direction: column; min-height: 0; }
+  .set-card, .imp-l, .info-card { width: auto !important; flex-basis: auto !important; min-width: 0 !important; }
+  .res-card { min-width: 0 !important; min-height: 360px; }
   .a-top { padding: 0 8px; gap: 6px; }
   .a-logo { font-size: 16px; margin-right: 2px; }
   .a-tbtn { padding: 0 7px; font-size: 12.5px; height: 26px; }
