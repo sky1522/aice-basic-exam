@@ -3,7 +3,8 @@
   "task": "classification",
   "target": "label_latent_risk",
   "file": "health_latent_risk.csv",
-  "scenario": "지자체와 병원이 함께 운영하는 건강관리 앱이, 이용자의 걸음 수·화면 사용·수면 패턴 같은 생활 습관 기록으로 '잠재 건강 위험군'(Yes/No)을 미리 찾아 상담을 권하려 한다.",
+  "scenario": "지자체와 병원이 함께 운영하는 건강관리 앱은 아직 증상은 없지만 관리가 필요한 '잠재 건강 위험군'을 미리 찾아 상담을 권하려 한다. 앱 이용자의 걸음 수·화면 사용시간·야간 활동 비율·수면 패턴과 근무 형태·식사 규칙성·스트레스 수준을 수집했다. 데이터 1행은 이용자 1명이다.",
+  "mission": "생활 습관 기록으로 잠재 건강 위험군 여부(label_latent_risk: Yes/No)를 예측하는 AI 모델을 만든다.",
   "columns": [
     {
       "name": "avg_daily_steps",
@@ -45,6 +46,6 @@
   "round": 5,
   "label": "교재 A · 3회",
   "group": "교재 실전형 A · basic-mock",
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회 = basic-mock 3회 유형 재구성 · 데이터와 문장은 자체 제작",
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작",
   "rows": 3600
 }

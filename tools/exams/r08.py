@@ -13,7 +13,8 @@ TYPES = ["개인", "기업", "공공기관", "교육기관"]
 OH = [f"customer_type_{t}" for t in TYPES]
 META = {
     "title": "콘텐츠 서비스 우수 고객 예측 (분류)", "task": "classification", "target": OUT, "file": FILE,
-    "scenario": "영상 콘텐츠 서비스 회사가 고객의 이용·구매 기록으로 우수 고객(1=우수, 0=일반)을 미리 찾아 맞춤 혜택을 주려 한다.",
+    "scenario": "영상 콘텐츠 서비스 회사는 매출 기여도가 큰 우수 고객을 미리 찾아 맞춤 혜택을 주려 한다. 고객 유형·나이·월 소득·가입 기간·누적 구매 건수·장르별(드라마·코미디) 구매 금액·주 이용 기기를 모았다. 데이터 1행은 고객 1명이다.",
+    "mission": "고객의 특성과 이용·구매 기록으로 우수 고객 여부(high_value: 1=우수, 0=일반)를 예측하는 AI 모델을 만든다.",
     "columns": [
         ["customer_type", "고객 유형(개인/기업/공공기관/교육기관)"], ["age", "나이"], ["monthly_income_10k", "월 소득(만원)"],
         ["membership_months", "가입 기간(개월)"], ["total_purchase_cnt", "누적 콘텐츠 구매 건수"],

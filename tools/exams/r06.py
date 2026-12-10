@@ -12,8 +12,8 @@ FILE = "smartfarm_energy.csv"
 OUT = "energy_kwh"
 META = {
     "title": "스마트팜 시간대별 에너지 사용량 예측 (회귀)", "task": "regression", "target": OUT, "file": FILE,
-    "scenario": "스마트팜 운영사가 계약재배 단가를 정하기 위해, 온실 환경 센서 로그와 운영 정보로 시간대 블록(Day/Night)별 "
-                "에너지 사용량(kWh)을 예측하려 한다. 데이터 1행은 한 온실의 한 시간대 블록 기록이다.",
+    "scenario": "스마트팜 운영사는 계약재배 단가를 정하기 위해 온실 운영에 드는 에너지를 미리 알고 싶어 한다. 온실 센서(내부 온도·습도·CO2·조명·관수량·환기 강도·외부 기온)와 작물 유형·생육 단계·운영 모드를 시간대 블록(Day/Night)마다 기록했다. 데이터 1행은 한 온실의 한 시간대 블록 기록이다.",
+    "mission": "온실 환경·운영 정보로 시간대 블록별 에너지 사용량(energy_kwh, kWh)을 예측하는 AI 모델을 만든다.",
     "columns": [
         ["inside_temp", "온실 내부 온도(°C)"], ["inside_humidity", "온실 내부 습도(%)"], ["co2_ppm", "내부 CO2 농도(ppm)"],
         ["light_intensity", "인공 조명 세기(μmol/m²/s)"], ["irrigation_liter", "관수량(L)"], ["ventilation_rate", "환기 강도(0~1)"],

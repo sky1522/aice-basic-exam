@@ -47,6 +47,7 @@ export function mountSheet(root, st) {
     return h('div', { class: 'qs-scen-b' },
       h('div', { class: 'qs-k' }, '문제 상황'),
       h('p', { class: 'qs-p' }, meta.scenario),
+      meta.mission ? h('div', { class: 'qs-mission' }, h('span', { class: 'qs-mk' }, '과제'), h('span', {}, meta.mission)) : null,
       h('div', { class: 'qs-k' }, '데이터 파일'),
       h('div', { class: 'qs-file' }, h('span', { class: 'qs-fn' }, meta.file), h('span', { class: 'qs-fr' }, `${Number(meta.rows).toLocaleString('en-US')}행 · ${meta.columns.length}개 컬럼`)),
       h('div', { class: 'qs-k' }, '컬럼 설명'),

@@ -12,8 +12,8 @@ FILE = "manufacturing_process.csv"
 OUT = "failure"
 META = {
     "title": "제조 공정 설비 고장 예측 (분류)", "task": "classification", "target": OUT, "file": FILE,
-    "scenario": "부품 제조 공장의 설비보전팀이 공정 조건과 설비 상태 기록으로 설비 고장 여부(1=고장, 0=정상)를 미리 예측해 "
-                "점검 일정을 조정하려 한다. 고장은 전체의 일부에 불과한 불균형 데이터다.",
+    "scenario": "부품 제조 공장의 설비보전팀은 설비가 멈추기 전에 고장을 예측해 점검 일정을 조정하려 한다. 설비 종류·작업 교대조·투입 자재 등급과 설비 온도·진동·작동 압력·연속 가동 시간·점검 후 경과일·불량률을 기록했다. 고장은 전체의 일부에 불과한 불균형 데이터다. 데이터 1행은 설비 1대의 한 작업 구간 기록이다.",
+    "mission": "공정 조건과 설비 상태 기록으로 설비 고장 여부(failure: 1=고장, 0=정상)를 예측하는 AI 모델을 만든다.",
     "columns": [
         ["machine_type", "설비 종류(A-Press/B-Lathe/C-Mill/D-Weld)"], ["shift", "작업 교대조(주간/야간/교대)"],
         ["material_grade", "투입 자재 등급(G1/G2/G3)"], ["temperature_c", "설비 온도(℃)"],

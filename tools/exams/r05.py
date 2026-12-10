@@ -12,8 +12,8 @@ FILE = "health_latent_risk.csv"
 OUT = "label_latent_risk"
 META = {
     "title": "생활 습관으로 잠재 건강 위험군 분류 (분류)", "task": "classification", "target": OUT, "file": FILE,
-    "scenario": "지자체와 병원이 함께 운영하는 건강관리 앱이, 이용자의 걸음 수·화면 사용·수면 패턴 같은 생활 습관 기록으로 "
-                "'잠재 건강 위험군'(Yes/No)을 미리 찾아 상담을 권하려 한다.",
+    "scenario": "지자체와 병원이 함께 운영하는 건강관리 앱은 아직 증상은 없지만 관리가 필요한 '잠재 건강 위험군'을 미리 찾아 상담을 권하려 한다. 앱 이용자의 걸음 수·화면 사용시간·야간 활동 비율·수면 패턴과 근무 형태·식사 규칙성·스트레스 수준을 수집했다. 데이터 1행은 이용자 1명이다.",
+    "mission": "생활 습관 기록으로 잠재 건강 위험군 여부(label_latent_risk: Yes/No)를 예측하는 AI 모델을 만든다.",
     "columns": [
         ["avg_daily_steps", "일 평균 걸음 수"], ["screen_time_hour", "일 평균 화면 사용시간(시간)"],
         ["late_night_activity_ratio", "야간(자정~새벽) 활동 비율(0~1)"], ["sleep_variability", "수면시간 변동성(일별 표준편차, 시간)"],

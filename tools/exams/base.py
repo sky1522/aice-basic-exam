@@ -183,7 +183,7 @@ def q_text(points, text, value, area, explain="", steps=None, accept=None, **kw)
 
 def q_task(task, out):
     right = "분류" if task == "classification" else "회귀"
-    return q_choice(5, f"이 데이터로 {C(out)}를 예측하는 문제는 어떤 유형의 머신러닝 문제인가?",
+    return q_choice(5, f"<b>문제 상황</b>에 나온 <b>과제</b>({C(out)} 예측)를 해결하려면 어떤 유형의 머신러닝을 써야 하는가? (타깃 값의 형태는 문제 상황의 컬럼 설명에서 확인)",
                     ["회귀", "분류", "군집", "시계열 예측"], right, "문제 이해",
                     explain=("타깃이 정해진 범주(예/아니오 등) 중 하나이면 분류, 연속된 숫자이면 회귀다. "
                              "군집은 정답 레이블이 없을 때 쓰는 비지도 학습이다."),

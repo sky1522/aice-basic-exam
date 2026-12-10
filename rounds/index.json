@@ -7,7 +7,7 @@
   "task": "classification",
   "file": "work_life_wellbeing.csv",
   "rows": 3000,
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회 = basic-mock 1회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 4,
@@ -27,7 +27,7 @@
   "task": "classification",
   "file": "health_latent_risk.csv",
   "rows": 3600,
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회 = basic-mock 3회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 6,
@@ -37,7 +37,7 @@
   "task": "regression",
   "file": "smartfarm_energy.csv",
   "rows": 4000,
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 4회 = basic-mock 4회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 4회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 7,
@@ -47,7 +47,7 @@
   "task": "classification",
   "file": "fraud_detection.csv",
   "rows": 5000,
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 5회 = basic-mock 5회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 5회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 8,
@@ -57,7 +57,7 @@
   "task": "classification",
   "file": "customer_usage.csv",
   "rows": 8000,
-  "source": "이패스 AICE BASIC 교재 실전 모의고사 1회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 1회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 9,
@@ -77,7 +77,7 @@
   "task": "classification",
   "file": "manufacturing_process.csv",
   "rows": 6000,
-  "source": "이패스 AICE BASIC 교재 실전 모의고사 3회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 3회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 11,
@@ -87,7 +87,7 @@
   "task": "regression",
   "file": "housing_rent.csv",
   "rows": 6500,
-  "source": "이패스 AICE BASIC 교재 실전 모의고사 4회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 4회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 12,

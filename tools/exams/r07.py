@@ -12,8 +12,8 @@ FILE = "fraud_detection.csv"
 OUT = "label_fraud"
 META = {
     "title": "결제 이상 거래 탐지 (분류)", "task": "classification", "target": OUT, "file": FILE,
-    "scenario": "한 은행이 온라인·모바일 결제에서 발생하는 이상 거래(사기 의심 거래)를 자동으로 걸러내는 모델을 도입하려 한다. "
-                "거래 금액·시각·거래 간격·거주지와의 거리 등 거래 기록으로 이상 거래 여부(1=이상 거래, 0=정상 거래)를 예측한다.",
+    "scenario": "한 은행은 온라인·모바일 결제에서 생기는 사기 의심 거래를 사람이 일일이 확인하기 어려워 자동으로 걸러내는 모델을 도입하려 한다. 거래 금액·시각·직전 거래와의 간격·당일 거래 횟수·최근 7일 평균 금액·거주지와의 거리와 결제 수단·가맹점 업종·국가·기기를 모았다. 데이터 1행은 거래 1건이다.",
+    "mission": "거래 기록으로 이상 거래 여부(label_fraud: 1=이상 거래, 0=정상 거래)를 예측하는 AI 모델을 만든다.",
     "columns": [
         ["transaction_amount", "거래 금액(달러)"], ["transaction_hour", "거래 시각(0~23시)"],
         ["transaction_interval_min", "직전 거래와의 간격(분)"], ["daily_transaction_count", "당일 거래 횟수"],

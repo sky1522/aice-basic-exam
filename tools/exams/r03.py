@@ -12,7 +12,8 @@ FILE = "work_life_wellbeing.csv"
 OUT = "burnout_risk"
 META = {
     "title": "직장인 번아웃 위험 예측 (분류)", "task": "classification", "target": OUT, "file": FILE,
-    "scenario": "인사팀이 복지 정책을 설계하기 위해 직원들의 생활 습관 데이터로 번아웃 위험(1=위험, 0=정상)을 예측하려 한다.",
+    "scenario": "한 기업의 인사 분석팀은 직원들의 번아웃을 미리 발견해 복지 정책을 설계하려 한다. 이를 위해 직원별 나이·소득·주당 근무시간·운동시간·수면시간·스트레스 점수·화면 사용시간과 거주 지역·식습관·학력, 건강·생산성·웰빙 점수를 모았다. 데이터 1행은 직원 1명이다.",
+    "mission": "직원의 생활 습관·근무 환경 데이터로 번아웃 위험 여부(burnout_risk: 1=위험, 0=정상)를 예측하는 AI 모델을 만든다.",
     "columns": [
         ["age", "나이"], ["income", "연 소득(달러)"], ["work_hours_per_week", "주당 근무시간"],
         ["exercise_hours_per_week", "주당 운동시간"], ["sleep_hours_per_night", "하루 평균 수면시간"],
