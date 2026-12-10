@@ -38,7 +38,12 @@
     "cv": "stratifiedkfold",
     "folds": 2,
     "imbalance": "없음",
-    "outlier": "포함"
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "rf",
+      "lightgbm"
+    ]
   },
   "dl": {
     "out": "burnout_risk",

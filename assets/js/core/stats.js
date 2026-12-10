@@ -63,11 +63,21 @@ export function corrMatrix(data, cols) {
   return out;
 }
 
+// 박스차트 분위수 = Plotly.js Lib.interp (위치 p*n - 0.5). 차트 툴팁에 보이는 값과 같다.
+export function plotlyQuantileSorted(v, p) {
+  const n = v.length, pos = p * n - 0.5;
+  if (pos < 0) return v[0];
+  if (pos > n - 1) return v[n - 1];
+  const lo = Math.floor(pos), frac = pos - lo;
+  return frac * v[Math.ceil(pos)] + (1 - frac) * v[lo];
+}
+
 export function boxStats(values) {
   const v = nonNull(values).slice().sort((a, b) => a - b);
   if (!v.length) return null;
-  const q1 = quantileSorted(v, 0.25), median = quantileSorted(v, 0.5), q3 = quantileSorted(v, 0.75);
-  const iqr = q3 - q1, lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr;
+  const q1 = plotlyQuantileSorted(v, 0.25), median = plotlyQuantileSorted(v, 0.5), q3 = plotlyQuantileSorted(v, 0.75);
+  const iqr = q3 - q1, eps = 1e-9 * Math.max(1, Math.abs(q1 - 1.5 * iqr), Math.abs(q3 + 1.5 * iqr));
+  const lo = q1 - 1.5 * iqr - eps, hi = q3 + 1.5 * iqr + eps;
   return {
     q1, median, q3,
     lowerfence: v.find(x => x >= lo), upperfence: [...v].reverse().find(x => x <= hi),
@@ -75,9 +85,11 @@ export function boxStats(values) {
   };
 }
 
-export function iqrBounds(values) {
-  const b = boxStats(values); const iqr = b.q3 - b.q1;
-  return [b.q1 - 1.5 * iqr, b.q3 + 1.5 * iqr];
+// iqr_filter(데이터 가공)는 AIDU 서버의 pandas 분위수((n-1)*p)를 쓴다 — 박스차트와 다름
+export function iqrBounds(values, mult = 1.5) {
+  const v = nonNull(values).slice().sort((a, b) => a - b);
+  const q1 = quantileSorted(v, 0.25), q3 = quantileSorted(v, 0.75), iqr = q3 - q1;
+  return [q1 - mult * iqr, q3 + mult * iqr];
 }
 
 // 히스토그램: 약 40구간, 구간폭은 1·2·2.5·5×10^k 중 가장 가까운 값. 구간은 [start+i*w, start+(i+1)*w)

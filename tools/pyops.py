@@ -12,7 +12,7 @@ import math
 import numpy as np
 import pandas as pd
 
-SUFFIX = {"impute": "_IM", "minmax": "_MS", "standard": "_SS", "quantile": "_QT1", "ordinal": "_OE"}
+SUFFIX = {"impute": "_IM", "minmax": "_MS", "standard": "_SS", "quantile": "_QT1", "ordinal": "_OE", "sqrt": "_SQRT", "kbins": "_KD2"}
 
 
 def is_numeric(s: pd.Series) -> bool:
@@ -95,10 +95,23 @@ def box_stats(s: pd.Series) -> dict:
             "min": float(v.min()), "max": float(v.max())}
 
 
-def iqr_bounds(s: pd.Series):
+def iqr_bounds(s: pd.Series, mult: float = 1.5):
     v = s.dropna().to_numpy(dtype=float)
     q1, q3 = np.quantile(v, 0.25), np.quantile(v, 0.75)
-    return float(q1 - 1.5 * (q3 - q1)), float(q3 + 1.5 * (q3 - q1))
+    return float(q1 - mult * (q3 - q1)), float(q3 + mult * (q3 - q1))
+
+
+def kbins_transform(s: pd.Series, strategy: str = "quantile", n_bins: int = 5) -> pd.Series:
+    """sklearn KBinsDiscretizer(encode='ordinal') 재현. 결측이 있으면 오류."""
+    if s.isna().any():
+        raise ValueError("kbins: missing")
+    x = s.to_numpy(dtype=float)
+    if strategy == "uniform":
+        edges = np.linspace(x.min(), x.max(), n_bins + 1)
+    else:
+        raw = np.quantile(x, np.arange(n_bins + 1) / n_bins)
+        edges = raw[np.ediff1d(raw, to_begin=np.inf) > 1e-8]
+    return pd.Series(np.searchsorted(edges[1:-1], x, side="right").astype(float), index=s.index)
 
 
 def nice_width(rng, target=40):
@@ -170,6 +183,10 @@ def apply_op(df: pd.DataFrame, op: dict) -> pd.DataFrame:
             df[col + SUFFIX["standard"]] = (s - s.mean()) / s.std(ddof=0)
     elif t == "quantile":
         df[col + SUFFIX["quantile"]] = quantile_transform(s, int(op.get("n_quantiles", 10)))
+    elif t == "numeric":
+        df[col + SUFFIX["sqrt"]] = np.sqrt(s.where(s >= 0))
+    elif t == "kbins":
+        df[col + SUFFIX["kbins"]] = kbins_transform(s, op.get("strategy", "quantile"), int(op.get("n_bins", 5)))
     elif t == "encode":
         cats = sorted(s.dropna().unique().tolist())
         if op["method"] == "ordinal":
@@ -180,8 +197,12 @@ def apply_op(df: pd.DataFrame, op: dict) -> pd.DataFrame:
     elif t == "filter":
         if op["method"] == "missing":
             df = df[s.notna()]
+        elif op["method"] == "percentile":
+            v = s.dropna().to_numpy(dtype=float)
+            lo, hi = np.quantile(v, op.get("lower", 0.01)), np.quantile(v, op.get("upper", 0.99))
+            df = df[s.isna() | ((s >= lo) & (s <= hi))]
         else:
-            lo, hi = iqr_bounds(s)
+            lo, hi = iqr_bounds(s, op.get("mult", 1.5))
             df = df[s.isna() | ((s >= lo) & (s <= hi))]
         df = df.reset_index(drop=True)
     elif t == "drop":
@@ -191,8 +212,18 @@ def apply_op(df: pd.DataFrame, op: dict) -> pd.DataFrame:
     return df
 
 
+def _op_param(op: dict) -> str:
+    if op["type"] == "filter" and op.get("method") == "iqr" and op.get("mult", 1.5) != 1.5:
+        return f'iqr@{op["mult"]:g}'
+    if op["type"] == "filter" and op.get("method") == "percentile":
+        return f'percentile@{op.get("lower", 0.01):g}-{op.get("upper", 0.99):g}'
+    if op["type"] == "kbins":
+        return f'{op["strategy"]}@{int(op.get("n_bins", 5))}'
+    return op.get("strategy") or op.get("method") or str(op.get("n_quantiles", ""))
+
+
 def op_token(op: dict) -> str:
-    param = op.get("strategy") or op.get("method") or str(op.get("n_quantiles", ""))
+    param = _op_param(op)
     return f'{op["type"]}:{op["col"]}:{param}'
 
 
@@ -213,6 +244,10 @@ def produced(op: dict):
         return [c + SUFFIX["minmax" if op["method"] == "minmax" else "standard"]]
     if t == "quantile":
         return [c + SUFFIX["quantile"]]
+    if t == "numeric":
+        return [c + SUFFIX["sqrt"]]
+    if t == "kbins":
+        return [c + SUFFIX["kbins"]]
     if t == "encode" and op["method"] == "ordinal":
         return [c + SUFFIX["ordinal"]]
     return [c + "_*"]

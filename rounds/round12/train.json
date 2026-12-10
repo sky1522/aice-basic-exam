@@ -27,12 +27,15 @@
     {
       "type": "filter",
       "col": "employment_years_IM",
-      "method": "iqr"
+      "method": "percentile",
+      "lower": 0.05,
+      "upper": 0.99
     },
     {
-      "type": "scale",
+      "type": "kbins",
       "col": "credit_score_IM",
-      "method": "minmax"
+      "strategy": "uniform",
+      "n_bins": 10
     }
   ],
   "ml": {
@@ -44,7 +47,7 @@
       "housing_type",
       "monthly_income_10k_IM",
       "employment_years_IM",
-      "credit_score_IM_MS",
+      "credit_score_IM_KD2",
       "existing_loan_cnt",
       "dti_pct",
       "avg_utilization_pct",
@@ -56,9 +59,14 @@
     ],
     "ratio": 0.7,
     "cv": "stratifiedkfold",
-    "folds": 5,
+    "folds": 10,
     "imbalance": "없음",
-    "outlier": "포함"
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "rf",
+      "lightgbm"
+    ]
   },
   "dl": {
     "out": "delinquent_90d",
@@ -69,7 +77,7 @@
       "housing_type",
       "monthly_income_10k_IM",
       "employment_years_IM",
-      "credit_score_IM_MS",
+      "credit_score_IM_KD2",
       "existing_loan_cnt",
       "dti_pct",
       "avg_utilization_pct",
@@ -91,7 +99,7 @@
       "housing_type": "sparse",
       "monthly_income_10k_IM": "passthrough",
       "employment_years_IM": "passthrough",
-      "credit_score_IM_MS": "passthrough",
+      "credit_score_IM_KD2": "passthrough",
       "existing_loan_cnt": "passthrough",
       "dti_pct": "passthrough",
       "avg_utilization_pct": "passthrough",
@@ -114,7 +122,7 @@
       "housing_type": "전세",
       "monthly_income_10k_IM": 312,
       "employment_years_IM": 3.2,
-      "credit_score_IM_MS": 0.45,
+      "credit_score_IM_KD2": 4,
       "existing_loan_cnt": 2,
       "dti_pct": 42.65,
       "avg_utilization_pct": 55.76,

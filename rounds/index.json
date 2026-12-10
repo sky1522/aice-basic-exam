@@ -1,25 +1,5 @@
 [
  {
-  "r": 1,
-  "label": "자체 1회",
-  "group": "자체 제작",
-  "title": "CNC 설비 고장 예측 (분류)",
-  "task": "classification",
-  "file": "cnc_failure.csv",
-  "rows": 4000,
-  "source": "자체 제작 문항"
- },
- {
-  "r": 2,
-  "label": "자체 2회",
-  "group": "자체 제작",
-  "title": "금속 부품 가공 시간 예측 (회귀)",
-  "task": "regression",
-  "file": "part_machining.csv",
-  "rows": 4000,
-  "source": "자체 제작 문항"
- },
- {
   "r": 3,
   "label": "교재 A · 1회",
   "group": "교재 실전형 A · basic-mock",
@@ -37,7 +17,7 @@
   "task": "regression",
   "file": "energy_usage.csv",
   "rows": 2190,
-  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 2회 = basic-mock 2회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 2회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 5,
@@ -87,7 +67,7 @@
   "task": "regression",
   "file": "customer_spend.csv",
   "rows": 7000,
-  "source": "이패스 AICE BASIC 교재 실전 모의고사 2회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 2회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  },
  {
   "r": 10,
@@ -117,6 +97,6 @@
   "task": "classification",
   "file": "loan_delinquency.csv",
   "rows": 7000,
-  "source": "이패스 AICE BASIC 교재 실전 모의고사 5회 유형 재구성 · 데이터와 문장은 자체 제작"
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 5회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"
  }
 ]

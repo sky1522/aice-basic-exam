@@ -18,15 +18,14 @@
   },
   {
    "points": 5,
-   "type": "number",
-   "text": "기초정보분석에서 <b>결측치가 있는 컬럼은 모두 몇 개</b>인가?",
-   "answer": 3,
+   "type": "text",
+   "text": "기초정보분석에서 <b>결측치가 존재하는 컬럼</b>의 이름을 모두 쓰시오. (여러 개면 쉼표로 구분, 예: col_a, col_b)",
+   "answer": "monthly_income_10k, device_type, region",
    "area": "기초정보분석",
-   "explain": "missing이 0보다 큰 컬럼: monthly_income_10k(200개), device_type(123개), region(91개) → 3개. 범주형 컬럼의 결측도 센다.",
-   "tol": 0,
+   "explain": "missing이 0보다 큰 컬럼: monthly_income_10k(200개), device_type(123개), region(91개). 범주형 컬럼의 결측도 포함한다.",
    "steps": [
     "데이터 분석 › 기초정보분석 → 데이터 범위 전체, 컬럼 전체 선택 → [분석하기]",
-    "변수별 카드의 <b>missing</b>이 0보다 큰 컬럼 수를 센다"
+    "변수별 카드의 <b>missing</b>이 0보다 큰 컬럼 이름을 모두 적는다"
    ],
    "id": "q2"
   },
@@ -34,9 +33,9 @@
    "points": 5,
    "type": "number",
    "text": "타깃 <code>total_spend_10k</code>의 <b>평균(mean)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 36.99,
+   "answer": 34.81,
    "area": "기초정보분석",
-   "explain": "mean ≈ 36.9948.",
+   "explain": "mean ≈ 34.8065.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>customer_spend.csv</code>",
@@ -67,7 +66,7 @@
    "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 타깃 <code>total_spend_10k</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
    "answer": 2,
    "area": "데이터 시각화",
-   "explain": "상관계수: age +0.024, monthly_income_10k +0.083, membership_months +0.293, total_purchase_cnt +0.386, drama_amount_won +0.909, comedy_amount_won +0.372. <code>region</code>은 문자형이라 히트맵에 없다.",
+   "explain": "상관계수: age +0.028, monthly_income_10k +0.102, membership_months +0.197, total_purchase_cnt +0.322, drama_amount_won +0.915, comedy_amount_won +0.355. <code>region</code>은 문자형이라 히트맵에 없다.",
    "choices": [
     "<code>total_purchase_cnt</code>",
     "<code>drama_amount_won</code>",
@@ -87,7 +86,7 @@
    "text": "박스차트(X=<code>customer_type</code>, Y=<code>monthly_income_10k</code>)에서 <b>개인</b> 고객의 월 소득 중앙값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
    "answer": 319.0,
    "area": "데이터 시각화",
-   "explain": "개인 상자의 median ≈ 319.0000. X 없이 그린 전체 median(378.75)을 답하면 오답이다.",
+   "explain": "개인 상자의 median ≈ 319.0000. X 없이 그린 전체 median(379.10)을 답하면 오답이다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>customer_spend.csv</code>",
@@ -100,15 +99,15 @@
   {
    "points": 5,
    "type": "number",
-   "text": "박스차트(X=<code>device_type</code>, Y=<code>membership_months</code>)에서 <b>Mobile</b> 그룹의 1사분위수(Q1)를 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
-   "answer": 12.0,
+   "text": "박스차트(X=<code>device_type</code>, Y=<code>comedy_amount_won</code>)로 기기별 코미디 구매 금액을 확인하고, <b>Mobile</b> 기기를 사용하는 고객 집단의 1사분위수(Q1)를 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
+   "answer": 56825.0,
    "area": "데이터 시각화",
-   "explain": "Mobile 상자의 q1 = 12.",
+   "explain": "Mobile 상자의 q1 = 56,825.00. 결측(device_type 빈 값) 행은 상자에 들어가지 않는다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>customer_spend.csv</code>",
     "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
-    "Y 컬럼 <code>membership_months</code>, X 컬럼 <code>device_type</code> → [분석하기]",
+    "Y 컬럼 <code>comedy_amount_won</code>, X 컬럼 <code>device_type</code> → [분석하기]",
     "해당 상자에 마우스를 올려 <b>q1</b> 값 확인"
    ],
    "id": "q7"
@@ -116,15 +115,15 @@
   {
    "points": 5,
    "type": "number",
-   "text": "박스차트(X=<code>customer_type</code>, Y=<code>monthly_income_10k</code>, Hue=<code>device_type</code>)에서 <b>기업 고객 중 PC</b> 이용자 상자의 IQR(Q3 − Q1)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 172.4,
+   "text": "박스차트(X=<code>customer_type</code>, Y=<code>drama_amount_won</code>)로 고객 유형이 <b>기업</b>인 고객들의 드라마 구매 금액 분포를 확인하고, 해당 집단의 IQR(Q3 − Q1)을 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
+   "answer": 129050.0,
    "area": "데이터 시각화",
-   "explain": "기업 × PC 상자: q3 516.2750 − q1 343.8750 = 172.4000. X와 Hue 두 조건을 모두 맞춘 상자를 읽는다.",
+   "explain": "기업 상자: q3 211,870.00 − q1 82,820.00 = 129,050.00. 차트에 IQR이 직접 나오지 않으므로 직접 뺀다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>customer_spend.csv</code>",
     "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
-    "Y 컬럼 <code>monthly_income_10k</code>, X 컬럼 <code>customer_type</code>, Hue 컬럼 <code>device_type</code> → [분석하기]",
+    "Y 컬럼 <code>drama_amount_won</code>, X 컬럼 <code>customer_type</code> → [분석하기]",
     "해당 상자에 마우스를 올려 <b>q1, q3</b> 값 확인",
     "Q3 − Q1 계산"
    ],
@@ -133,17 +132,17 @@
   {
    "points": 5,
    "type": "number",
-   "text": "분포차트로 <code>membership_months</code>를 그렸을 때, 가입 기간이 <b>20 이상 25 미만</b>인 구간 막대의 고객 수(count)를 쓰시오.",
-   "answer": 905,
+   "text": "분포차트로 <code>membership_months</code>를 그렸을 때, 가입 기간이 <b>22 이상 23 미만</b>인 구간 막대의 고객 수(count)를 쓰시오.",
+   "answer": 170,
    "area": "데이터 시각화",
-   "explain": "분포차트 구간 폭은 5개월이고 구간은 '이상~미만'이다. 20 이상 25 미만 막대의 count = 905. 경계값(25개월)은 다음 구간에 들어간다.",
+   "explain": "분포차트 구간 폭은 1개월이고 구간은 '이상~미만'이다. 22 이상 23 미만 막대의 count = 170. 경계값(23개월)은 다음 구간에 들어간다.",
    "tol": 0,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>customer_spend.csv</code>",
     "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
     "X 컬럼 <code>membership_months</code> → [분석하기]",
     "막대에 마우스를 올려 구간과 count 확인",
-    "20 이상 25 미만 막대의 count 확인"
+    "22 이상 23 미만 막대의 count 확인"
    ],
    "id": "q9"
   },
@@ -151,9 +150,9 @@
    "points": 5,
    "type": "number",
    "text": "아래처럼 <code>monthly_income_10k</code>의 결측치를 대체하고 가공 데이터를 저장했다. <code>monthly_income_10k_IM</code>의 <b>Q3</b>를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 468.83,
+   "answer": 469.23,
    "area": "데이터 가공",
-   "explain": "중앙값 378.75로 결측 200개를 채우면 Q3가 471.52(원본) → 468.8250로 바뀐다.",
+   "explain": "중앙값 379.1로 결측 200개를 채우면 Q3가 472.05(원본) → 469.2250로 바뀐다.",
    "tol": 0.00501,
    "bullets": [
     "<code>monthly_income_10k</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
@@ -171,9 +170,9 @@
    "points": 10,
    "type": "number",
    "text": "이어서 <code>device_type</code>의 결측치를 아래처럼 대체하고 저장했다. <code>device_type_IM</code>의 <b>최빈값 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 49.91,
+   "answer": 49.76,
    "area": "데이터 가공",
-   "explain": "(3371+123)/7000×100 ≈ 49.9143%. 원본 비율 48.16%와 다르다. <code>region</code>의 결측은 대체하지 않고 이후 학습에서 제외한다.",
+   "explain": "(3360+123)/7000×100 ≈ 49.7571%. 원본 비율 48.00%와 다르다. <code>region</code>의 결측은 대체하지 않고 이후 학습에서 제외한다.",
    "tol": 0.00501,
    "bullets": [
     "<code>device_type</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
@@ -191,18 +190,18 @@
    "points": 10,
    "type": "text",
    "text": "이어서 아래 가공을 차례로 수행하고 저장했다. 지금까지의 가공이 모두 반영된 데이터의 <b>행 수와 컬럼 수</b>를 '행, 열' 형식으로 쓰시오. (예: 1234, 9)",
-   "answer": "6747, 15",
+   "answer": "6956, 15",
    "area": "데이터 가공",
-   "explain": "iqr_filter는 -25,398.8 미만·194,251.2 초과 행을 지워 7000 → 6747행. 컬럼: 원본 10 + _IM 2 + 원-핫 4 − 삭제 1 = 15개.",
+   "explain": "iqr_filter(multiplier 3)는 -104,847.5 미만·270,667.5 초과 행을 지워 7000 → 6956행. 컬럼: 원본 10 + _IM 2 + 원-핫 4 − 삭제 1 = 15개.",
    "bullets": [
-    "<code>comedy_amount_won</code> → 데이터 필터링 <b>iqr_filter</b> → [보기] → [적용]",
+    "<code>comedy_amount_won</code> → 데이터 필터링 <b>iqr_filter</b> · multiplier <b>3</b> → [보기] → [적용]",
     "<code>customer_type</code> → 데이터 변환 <b>onehot_encoder</b> → [보기] → [적용]",
     "<code>customer_type</code> 컬럼 삭제",
     "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>customer_spend_processed.csv</code>)"
    ],
    "steps": [
     "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>customer_spend_processed.csv</code>",
-    "<code>comedy_amount_won</code> → 데이터 필터링 <b>iqr_filter</b> → [보기] → [적용]",
+    "<code>comedy_amount_won</code> → 데이터 필터링 <b>iqr_filter</b> · multiplier <b>3</b> → [보기] → [적용]",
     "<code>customer_type</code> → 데이터 변환 <b>onehot_encoder</b> → [보기] → [적용]",
     "<code>customer_type</code> 컬럼 삭제",
     "<b>[가공데이터 저장]</b> → <code>customer_spend_processed_processed.csv</code> 생성",
@@ -216,7 +215,7 @@
    "text": "최종 가공 데이터로 아래와 같이 머신러닝 학습을 했다. 다음 세 모델 중 <b>RMSE 기준으로 성능이 가장 좋은</b> 모델은?",
    "answer": 2,
    "area": "머신러닝",
-   "explain": "RMSE: Linear Regression 1.5910, K Neighbors Regressor 4.1383, Decision Tree Regressor 3.2073. RMSE는 오차라 <b>작을수록</b> 좋다. <code>region</code>·<code>device_type</code>·<code>monthly_income_10k</code>는 제외하고, 이상치 제외 여부를 '제외'로 바꾼다.",
+   "explain": "RMSE: Linear Regression 1.5536, K Neighbors Regressor 3.6607, Decision Tree Regressor 3.1001. RMSE는 오차라 <b>작을수록</b> 좋다. <code>region</code>·<code>device_type</code>·<code>monthly_income_10k</code>는 제외하고, 이상치 제외 여부를 '제외'로 바꾸고 이상치 제외 범위를 0.15(15%)로 맞춘다.",
    "choices": [
     "Decision Tree Regressor",
     "Linear Regression",
@@ -226,15 +225,17 @@
     "작업 데이터: <code>customer_spend_processed.csv</code>",
     "Output 컬럼: <code>total_spend_10k</code> · 데이터 유형 <b>Numeric</b>",
     "Input 컬럼: <code>age</code>, <code>monthly_income_10k_IM</code>, <code>membership_months</code>, <code>total_purchase_cnt</code>, <code>drama_amount_won</code>, <code>comedy_amount_won</code>, <code>device_type_IM</code>, <code>customer_type_개인</code>, <code>customer_type_기업</code>, <code>customer_type_공공기관</code>, <code>customer_type_교육기관</code> (나머지 컬럼은 제외 컬럼으로 이동)",
-    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>kfold</b> · 교차 검증 fold 수 <b>5</b>",
-    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>제외</b> · ML 모델 5개 모두 선택 · 그 외 기본값"
+    "학습 데이터 비율 <b>0.8</b> · 교차 검증 유형 <b>kfold</b> · 교차 검증 fold 수 <b>10</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>제외</b> · 이상치 제외 범위 <b>0.15</b>",
+    "ML 모델 선택: <b>Linear Regression</b>, <b>K Neighbors Regressor</b>, <b>Decision Tree Regressor</b> (이 모델들만 선택) · 그 외 기본값"
    ],
    "steps": [
     "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>customer_spend_processed.csv</code>",
     "Output 컬럼 <code>total_spend_10k</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
-    "데이터 유형·교차 검증 설정 확인 → [학습 시작]",
+    "데이터 유형·교차 검증 설정 확인",
+    "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]",
     "결과 표 정렬 기준을 <b>RMSE</b>로 바꿔 1위 확인",
-    "이상치 제외 여부 <b>제외</b>로 변경을 잊지 말 것"
+    "이상치 제외 여부 <b>제외</b> → 이상치 제외 범위 <b>0.15</b>, 학습 데이터 비율 <b>0.8</b>"
    ],
    "id": "q13"
   },
@@ -242,9 +243,9 @@
    "points": 10,
    "type": "number",
    "text": "아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 <code>mean_squared_error</code>(=loss)를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
-   "answer": 2.9362,
+   "answer": 2.9792,
    "area": "딥러닝",
-   "explain": "mean_squared_error ≈ 2.9362 (mean_absolute_error 1.3752, r2 0.9890). Output 컬럼 설정의 활성함수 칸을 <b>linear</b>로, FC 레이어 수 3·크기 64, 학습률 0.005로 바꾼다.",
+   "explain": "mean_squared_error ≈ 2.9792 (mean_absolute_error 1.3728, r2 0.9873). Output 컬럼 설정의 활성함수 칸을 <b>linear</b>로, FC 레이어 수 3·크기 64, 학습률 0.005로 바꾼다.",
    "tol": 5.01e-05,
    "bullets": [
     "작업 데이터: <code>customer_spend_processed.csv</code>",
@@ -267,9 +268,9 @@
    "points": 5,
    "type": "number",
    "text": "13번에서 학습한 머신러닝 모델을 저장하고, AI 모델 활용의 시뮬레이션에서 <b>Linear Regression</b> 결과로 아래 고객의 총 소비 금액을 예측했다. 예측값을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 25.3,
+   "answer": 25.18,
    "area": "AI 모델 활용",
-   "explain": "Linear Regression 예측값 ≈ 25.3009(만원). 원-핫 컬럼은 기업만 1, 결측 대체 컬럼은 _IM 칸에 입력한다.",
+   "explain": "Linear Regression 예측값 ≈ 25.1795(만원). 원-핫 컬럼은 기업만 1, 결측 대체 컬럼은 _IM 칸에 입력한다.",
    "tol": 0.00501,
    "bullets": [
     "<code>age</code>=58, <code>monthly_income_10k_IM</code>=560.2, <code>membership_months</code>=9, <code>total_purchase_cnt</code>=3, <code>drama_amount_won</code>=76000, <code>comedy_amount_won</code>=54000, <code>device_type_IM</code>=Tablet, <code>customer_type_개인</code>=0, <code>customer_type_기업</code>=1, <code>customer_type_공공기관</code>=0, <code>customer_type_교육기관</code>=0"

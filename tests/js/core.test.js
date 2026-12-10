@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { toDataset } from '../../assets/js/core/csv.js';
 import { colStats, corrMatrix, boxStats, histogram } from '../../assets/js/core/stats.js';
-import { applyOp, opsSignature } from '../../assets/js/core/ops.js';
+import { applyOp, opsSignature, opToken, kbinsTransform } from '../../assets/js/core/ops.js';
 import { mlKey, dlKey } from '../../assets/js/core/keys.js';
 
 const root = new URL('../../', import.meta.url);
@@ -60,8 +60,8 @@ for (const n of ROUNDS) {
 }
 
 test('가공 연산 결과가 pandas와 일치', () => {
-  const ds = load(1);
-  for (const item of fx('round1_ops.json')) {
+  const ds = load(3);
+  for (const item of fx('ops.json')) {
     const out = applyOp(ds, item.op);
     if (item.rows !== undefined) { assert.equal(out.rows, item.rows, JSON.stringify(item.op)); continue; }
     const added = out.columns.map(c => c.name).filter(n => !ds.columns.some(c => c.name === n));
@@ -71,8 +71,8 @@ test('가공 연산 결과가 pandas와 일치', () => {
 });
 
 test('같은 처리 재적용 시 컬럼 중복 없음', () => {
-  const op = { type: 'impute', col: 'torque_nm', strategy: 'mean' };
-  const once = applyOp(load(1), op), twice = applyOp(once, op);
+  const op = { type: 'impute', col: 'income', strategy: 'mean' };
+  const once = applyOp(load(3), op), twice = applyOp(once, op);
   assert.equal(once.columns.length, twice.columns.length);
 });
 
@@ -80,6 +80,19 @@ test('전부 결측인 컬럼·작은 범위에서도 throw 없음', () => {
   const s = colStats([null, null, null], 'float64');
   assert.equal(s.mean, null); assert.equal(s.missing, 3);
   assert.doesNotThrow(() => colStats([5], 'float64'));
+});
+
+test('새 가공 연산 토큰 (pyops._op_param 과 동일)', () => {
+  assert.equal(opToken({ type: 'filter', col: 'x', method: 'iqr', mult: 3 }), 'filter:x:iqr@3');
+  assert.equal(opToken({ type: 'filter', col: 'x', method: 'iqr' }), 'filter:x:iqr');
+  assert.equal(opToken({ type: 'filter', col: 'x', method: 'percentile', lower: 0.05, upper: 0.99 }), 'filter:x:percentile@0.05-0.99');
+  assert.equal(opToken({ type: 'kbins', col: 'x', strategy: 'uniform', n_bins: 10 }), 'kbins:x:uniform@10');
+  assert.equal(opToken({ type: 'numeric', col: 'x', strategy: 'sqrt' }), 'numeric:x:sqrt');
+});
+
+test('kbins: 결측이 있으면 오류, uniform 구간 번호', () => {
+  assert.throws(() => kbinsTransform([1, null, 3], 'uniform', 5));
+  assert.deepEqual(kbinsTransform([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 'uniform', 10), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9]);
 });
 
 test('ops 서명', () => {

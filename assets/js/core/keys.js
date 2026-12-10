@@ -3,7 +3,7 @@ const byStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 export function mlKey(c) {
   return JSON.stringify(['ml', c.sig, c.out, c.dtype, [...c.inputs].sort(byStr),
-    Number(c.ratio).toFixed(2), c.cv, c.folds, c.imbalance, c.outlier]);
+    Number(c.ratio).toFixed(2), c.cv, c.folds, c.imbalance, c.outlier === '포함' ? '포함' : `제외@${Number(c.outlierPct ?? 0.01).toFixed(2)}`]);
 }
 
 export function dlKey(c) {

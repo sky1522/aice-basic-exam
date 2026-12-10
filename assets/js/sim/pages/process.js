@@ -5,7 +5,7 @@ import { names, curName, dataDropdown, noDataText } from './common.js';
 import { statCards } from './basicinfo.js';
 
 const UNSUPPORTED = '모의고사 환경에서는 지원하지 않는 가공 방법입니다. (AICE BASIC 시험 범위 외)';
-const freshForm = () => ({ imp: 'most_frequent', fill: '', scale: 'Min-Max Scaler', trans: 'quantile_transformer', tstrat: 'uniform', nq: 10, filt: 'missing_filter', mult: 1.5, enc: 'ordinal_encoder', regex: '(.*)' });
+const freshForm = () => ({ imp: 'most_frequent', fill: '', scale: 'Min-Max Scaler', trans: 'quantile_transformer', tstrat: 'uniform', nq: 10, nstrat: 'Log', kstrat: 'quantile', nbins: 5, filt: 'missing_filter', mult: 1.5, plo: '0.01', phi: '0.99', enc: 'ordinal_encoder', regex: '(.*)' });
 
 export function render(el, ctx) {
   const list = names(ctx);
@@ -44,9 +44,12 @@ export function render(el, ctx) {
         dropdown(['Min-Max Scaler', 'Standard Scaler'], f.scale, v => { f.scale = v; }), viewBtn('scale'), h('div', { class: 'hr' }));
       k.push(label('데이터 변환'), dropdown(['quantile_transformer', 'numeric_transformer', 'kbins_discretizer'], f.trans, v => { f.trans = v; drawC2(); }));
       if (f.trans === 'quantile_transformer') k.push(subLabel('strategy'), dropdown(['uniform', 'normal'], f.tstrat, v => { f.tstrat = v; }), subLabel('n_quantiles'), slider({ min: 10, max: 1000, value: f.nq, onChange: v => { f.nq = v; } }));
+      if (f.trans === 'numeric_transformer') k.push(subLabel('strategy'), dropdown(['Log', 'Square Root'], f.nstrat, v => { f.nstrat = v; }));
+      if (f.trans === 'kbins_discretizer') k.push(subLabel('strategy'), dropdown(['quantile', 'uniform', 'kmeans'], f.kstrat, v => { f.kstrat = v; }), subLabel('n_bins'), slider({ min: 5, max: 1000, value: f.nbins, onChange: v => { f.nbins = v; } }));
       k.push(viewBtn('trans'), h('div', { class: 'hr' }));
       k.push(label('데이터 필터링', help('결측값 또는 이상치가 있는 행을 제거합니다.')), dropdown(['missing_filter', 'iqr_filter', 'percentile_filter'], f.filt, v => { f.filt = v; drawC2(); }));
       if (f.filt === 'iqr_filter') k.push(subLabel('multiplier'), h('input', { class: 'txt', type: 'number', step: 0.1, value: f.mult, oninput: e => { f.mult = Number(e.target.value); } }));
+      if (f.filt === 'percentile_filter') k.push(subLabel('lower_limit'), dropdown(['0.01', '0.05'], f.plo, v => { f.plo = v; }), subLabel('upper_limit'), dropdown(['0.99', '0.95'], f.phi, v => { f.phi = v; }));
       k.push(viewBtn('filter'));
     } else {
       k.push(label('데이터 변환'), dropdown(['ordinal_encoder', 'onehot_encoder'], f.enc, v => { f.enc = v; }), viewBtn('encode'), h('div', { class: 'hr' }));
@@ -76,12 +79,19 @@ export function render(el, ctx) {
       return { type: 'impute', col, strategy: f.imp };
     }
     if (kind === 'scale') return { type: 'scale', col, method: f.scale === 'Min-Max Scaler' ? 'minmax' : 'standard' };
-    if (kind === 'trans') return f.trans === 'quantile_transformer' && f.tstrat === 'uniform' ? { type: 'quantile', col, n_quantiles: f.nq } : 'x';
+    if (kind === 'trans') {
+      if (f.trans === 'quantile_transformer') return f.tstrat === 'uniform' ? { type: 'quantile', col, n_quantiles: f.nq } : 'x';
+      if (f.trans === 'numeric_transformer') return f.nstrat === 'Square Root' ? { type: 'numeric', col, strategy: 'sqrt' } : 'x';
+      return f.kstrat === 'kmeans' ? 'x' : { type: 'kbins', col, strategy: f.kstrat, n_bins: Number(f.nbins) };
+    }
     if (kind === 'encode') return { type: 'encode', col, method: f.enc === 'ordinal_encoder' ? 'ordinal' : 'onehot' };
     if (kind === 'filter') {
       if (f.filt === 'missing_filter' || work().columns.find(c => c.name === col).dtype === 'object') return { type: 'filter', col, method: 'missing' };
-      if (f.filt === 'iqr_filter' && Math.abs(f.mult - 1.5) < 1e-9) return { type: 'filter', col, method: 'iqr' };
-      return 'x';
+      if (f.filt === 'iqr_filter') {
+        if (!(f.mult > 0)) { errorModal('multiplier 값을 확인해 주세요.', '알림'); return null; }
+        return Math.abs(f.mult - 1.5) < 1e-9 ? { type: 'filter', col, method: 'iqr' } : { type: 'filter', col, method: 'iqr', mult: f.mult };
+      }
+      return { type: 'filter', col, method: 'percentile', lower: Number(f.plo), upper: Number(f.phi) };
     }
     return 'x';
   }
@@ -90,6 +100,14 @@ export function render(el, ctx) {
     cc.draw([{ type: 'histogram', x: a.filter(v => !isNull(v)), marker: { color: '#0b63f6' }, xaxis: 'x', yaxis: 'y', showlegend: false },
       { type: 'histogram', x: b.filter(v => !isNull(v)), marker: { color: '#8d14f5' }, xaxis: 'x2', yaxis: 'y2', showlegend: false }],
     { grid: { rows: 1, columns: 2, pattern: 'independent' }, bargap: 0, margin: { l: 40, r: 10, t: 15, b: 30 }, xaxis: { domain: [0, 0.46] }, xaxis2: { domain: [0.54, 1] },
+      annotations: [{ text: '→', x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, color: '#999' } }] });
+    return cc.el;
+  }
+  function boxPair(title, a, b) {
+    const cc = chartCard(title, { height: 230 });
+    cc.draw([{ type: 'box', y: a.filter(v => !isNull(v)), name: 'before', marker: { color: '#1f77b4' }, xaxis: 'x', yaxis: 'y', showlegend: false },
+      { type: 'box', y: b.filter(v => !isNull(v)), name: 'after', marker: { color: '#ff7f0e' }, xaxis: 'x2', yaxis: 'y2', showlegend: false }],
+    { grid: { rows: 1, columns: 2, pattern: 'independent' }, margin: { l: 40, r: 10, t: 15, b: 30 }, xaxis: { domain: [0, 0.46] }, xaxis2: { domain: [0.54, 1] },
       annotations: [{ text: '→', x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, color: '#999' } }] });
     return cc.el;
   }
@@ -121,7 +139,7 @@ export function render(el, ctx) {
     } else if (op.type === 'scale') {
       node = histPair('Scale 조정', before, out.data[outCols[0]]);
       msg = `${col} 컬럼 스케일링 처리가 완료되었습니다.\n적용 시 ${outCols[0]} 컬럼이 추가됩니다.`;
-    } else if (op.type === 'quantile') {
+    } else if (op.type === 'quantile' || op.type === 'numeric' || op.type === 'kbins') {
       node = histPair('데이터 변환', before, out.data[outCols[0]]);
       msg = `${col} 컬럼 변환 처리가 완료되었습니다.\n적용 시 ${outCols[0]} 컬럼이 추가됩니다.`;
     } else if (op.type === 'encode') {

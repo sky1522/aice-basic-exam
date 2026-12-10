@@ -48,7 +48,7 @@
       <li>실제 AIDU와 같은 순서로 풀기: 데이터 가져오기 → 분석 → 가공·<b>가공데이터 저장</b> → 학습 → 모델 저장 → 활용.</li>
     </ul>
   </section>
-  <p class="foot">연습용 비공식 환경 · 교재형 회차는 교재 모의고사의 출제 구조만 참고했고, 데이터와 문장은 모두 자체 제작했습니다.</p>
+  <p class="foot">연습용 비공식 환경 · 교재형 회차는 교재 모의고사 각 문항이 묻는 내용과 조건을 그대로 따르고, 데이터와 문장은 모두 자체 제작했습니다.</p>
 </main>
 <script type="module">
 const HASH = 'e7faa8b075ab5b412691a8b097ebfee4bb5fd87c448bfffc35ed519a449702ce';
@@ -67,9 +67,8 @@ function status(r) {
 }
 let rounds = [], filter = 'all';
 const NOTE = {
-  '자체 제작': '이 사이트용으로 새로 만든 문항',
-  '교재 실전형 A · basic-mock': 'AICE BASIC 교재(와이즈교육) 실전 모의고사 1~5회 = basic-mock 모의고사 1~5회와 같은 시험의 구조로 재구성 (데이터·문장은 자체 제작)',
-  '교재 실전형 B': '이패스 AICE BASIC 교재 실전 모의고사 1~5회의 구조로 재구성 (데이터·문장은 자체 제작)',
+  '교재 실전형 A · basic-mock': 'AICE BASIC 교재(와이즈교육) 실전 모의고사 1~5회의 15문항을 1:1로 옮김 — 묻는 내용·조건은 교재와 같고, 데이터·문장은 자체 제작',
+  '교재 실전형 B': '이패스 AICE BASIC 교재 실전 모의고사 1~5회의 15문항을 1:1로 옮김 — 묻는 내용·조건은 교재와 같고, 데이터·문장은 자체 제작',
 };
 function draw() {
   const list = rounds.filter(x => filter === 'all' || (filter === 'todo' ? status(x.r).k === '' : x.task === filter));

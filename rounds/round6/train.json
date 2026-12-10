@@ -35,9 +35,14 @@
     ],
     "ratio": 0.7,
     "cv": "kfold",
-    "folds": 5,
+    "folds": 10,
     "imbalance": "없음",
-    "outlier": "포함"
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "dt",
+      "lightgbm"
+    ]
   },
   "dl": {
     "out": "energy_kwh",

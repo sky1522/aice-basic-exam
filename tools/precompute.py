@@ -42,7 +42,7 @@ def _dumps(o):
 
 def ml_key(c):
     return _dumps(["ml", c["sig"], c["out"], c["dtype"], sorted(c["inputs"]), f'{float(c["ratio"]):.2f}',
-                   c["cv"], int(c["folds"]), c["imbalance"], c["outlier"]])
+                   c["cv"], int(c["folds"]), c["imbalance"], outlier_tok(c)])
 
 
 def dl_key(c):
@@ -77,13 +77,17 @@ def preproc(X, scale=False):
     ]), cat, num
 
 
-def remove_outliers(X, y):
-    keep = np.ones(len(X), bool)
-    for c in X.columns:
-        if pd.api.types.is_numeric_dtype(X[c]):
-            lo, hi = pyops.iqr_bounds(X[c])
-            keep &= ((X[c] >= lo) & (X[c] <= hi)).to_numpy()
+def remove_outliers(X, y, pct):
+    """AIDU '이상치 제외': 여러 입력 열을 함께 보고(IsolationForest) 비율 pct 만큼의 행을 학습 데이터에서 뺀다."""
+    from sklearn.ensemble import IsolationForest
+    pre, _, _ = preproc(X)
+    Xt = pre.fit_transform(X)
+    keep = IsolationForest(contamination=float(pct), random_state=SEED).fit(Xt).predict(Xt) == 1
     return X[keep], y[keep]
+
+
+def outlier_tok(c):
+    return "포함" if c["outlier"] == "포함" else f'제외@{float(c.get("outlierPct", 0.01)):.2f}'
 
 
 def resample(X, y, how):
@@ -143,7 +147,7 @@ def run_ml(df, cfg):
     strat = y if task == "classification" else None
     Xtr, _, ytr, _ = train_test_split(X, y, train_size=float(cfg["ratio"]), random_state=SEED, stratify=strat)
     if cfg["outlier"] == "제외":
-        Xtr, ytr = remove_outliers(Xtr, ytr)
+        Xtr, ytr = remove_outliers(Xtr, ytr, cfg.get("outlierPct", 0.01))
     if cfg["cv"] == "stratifiedkfold" and task == "classification":
         folds = StratifiedKFold(n_splits=int(cfg["folds"]), shuffle=True, random_state=SEED)
     else:

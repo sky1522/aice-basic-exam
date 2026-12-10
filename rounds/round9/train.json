@@ -13,7 +13,8 @@
     {
       "type": "filter",
       "col": "comedy_amount_won",
-      "method": "iqr"
+      "method": "iqr",
+      "mult": 3
     },
     {
       "type": "encode",
@@ -41,11 +42,17 @@
       "customer_type_공공기관",
       "customer_type_교육기관"
     ],
-    "ratio": 0.7,
+    "ratio": 0.8,
     "cv": "kfold",
-    "folds": 5,
+    "folds": 10,
     "imbalance": "없음",
-    "outlier": "제외"
+    "outlier": "제외",
+    "models": [
+      "lr",
+      "knn",
+      "dt"
+    ],
+    "outlierPct": 0.15
   },
   "dl": {
     "out": "total_spend_10k",

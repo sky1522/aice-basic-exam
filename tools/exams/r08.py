@@ -6,7 +6,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    q_num, q_choice, q_text, q_task, top_ratio, st_basic, st_box, st_heat, st_proc, st_ml, st_dl, st_use)
 
 INFO = {"label": "교재 B · 1회", "group": "교재 실전형 B",
-        "source": "이패스 AICE BASIC 교재 실전 모의고사 1회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "이패스 AICE BASIC 교재 실전 모의고사 1회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "customer_usage.csv"
 OUT = "high_value"
 TYPES = ["개인", "기업", "공공기관", "교육기관"]
@@ -34,10 +34,10 @@ SIM = {"age": 29, "monthly_income_10k_IM": 288.5, "membership_months": 6, "total
        "customer_type_개인": 1, "customer_type_기업": 0, "customer_type_공공기관": 0, "customer_type_교육기관": 0}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.8, "cv": "stratifiedkfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["lr", "dt", "rf"]},
     "dl": {"out": OUT, "outType": "Category", "inputs": INPUTS,
-           "outCfg": {"activation": "softmax", "fcLayers": 1, "fcSize": 128, "dropout": 0},
+           "outCfg": {"activation": "sigmoid", "fcLayers": 1, "fcSize": 128, "dropout": 0},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
            "epochs": 20, "batch": 64, "earlyStop": 5, "optimizer": "adam", "lr": 0.001},
     "sims": [SIM],
@@ -86,9 +86,9 @@ def questions(c):
                       explain="sd: " + ", ".join(f"{k} {v:,.2f}" for k, v in sd.items()) + ". 평균이 아니라 sd 항목을 비교한다.",
                       steps=st_basic(FILE, "drama_amount_won, comedy_amount_won", "sd")))
     tv, tn, tpct = top_ratio(df["customer_type"])
-    q.append(q_num(5, f"{C('customer_type')}에서 가장 많은 고객 유형의 <b>고객 수(빈도)</b>를 쓰시오.", tn, 0, "기초정보분석",
-                   explain=f"최빈값 표 1위 {tv}: 빈도 {tn}명 (비율 {tpct:.2f}%). 비율(%)이 아니라 개수를 쓴다.",
-                   steps=st_basic(FILE, "customer_type", "최빈값 표의 빈도")))
+    q.append(q_text(5, f"{C('customer_type')}에서 <b>최빈값에 해당하는 고객 유형의 이름</b>과 그 <b>고객 수</b>를 쓰시오. (예: 학생, 120)", f"{tv}, {tn}", "기초정보분석",
+                    explain=f"최빈값 표 1위 {tv}: 빈도 {tn}명 (비율 {tpct:.2f}%). 비율(%)이 아니라 개수를 쓴다.",
+                    steps=st_basic(FILE, "customer_type", "최빈값 표의 값·빈도")))
     num = [x for x in df.columns if pyops.is_numeric(df[x])]
     corr = df[num].corr()["total_purchase_cnt"].drop("total_purchase_cnt")
     opts = ["membership_months", "drama_amount_won", "age", "customer_type"]
@@ -108,11 +108,11 @@ def questions(c):
                    b["q1"], 2, "데이터 시각화",
                    explain=f"Tablet 상자의 아래쪽 경계 q1 ≈ {b['q1']:.4f}. 수염 끝 lower fence({b['lowerfence']:.2f})와 헷갈리지 않는다.",
                    steps=st_box(FILE, "monthly_income_10k", "device_type", item="q1")))
-    b = pyops.box_stats(df.loc[df[OUT] == 1, "membership_months"])
+    b = pyops.box_stats(df.loc[df[OUT] == 1, "drama_amount_won"])
     iqr = b["q3"] - b["q1"]
-    q.append(q_num(5, f"박스차트(X={C(OUT)}, Y={C('membership_months')})에서 우수 고객(1) 그룹의 <b>IQR(Q3 − Q1)</b>을 계산하여 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
-                   iqr, 2, "데이터 시각화", explain=f"1 상자의 q3 {b['q3']:g} − q1 {b['q1']:g} = {iqr:g}. 차트에 IQR이 직접 나오지 않으므로 직접 뺀다.",
-                   steps=st_box(FILE, "membership_months", OUT, item="q1, q3") + ["Q3 − Q1 계산"]))
+    q.append(q_num(5, f"박스차트(X={C(OUT)}, Y={C('drama_amount_won')})에서 우수 고객 여부가 <b>1</b>인 고객들의 드라마 구매 금액 <b>IQR(Q3 − Q1)</b>을 구하시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
+                   iqr, 2, "데이터 시각화", explain=f"1 상자의 q3 {b['q3']:,.2f} − q1 {b['q1']:,.2f} = {iqr:,.2f}. 차트에 IQR이 직접 나오지 않으므로 직접 뺀다.",
+                   steps=st_box(FILE, "drama_amount_won", OUT, item="q1, q3") + ["Q3 − Q1 계산"]))
     q3o = pyops.col_stats(df["monthly_income_10k"])["q3"]
     q3n = pyops.col_stats(p1["monthly_income_10k_IM"])["q3"]
     med = pyops.col_stats(df["monthly_income_10k"])["median"]
@@ -147,8 +147,8 @@ def questions(c):
     acc = dl["metrics"]["accuracy"]
     q.append(q_num(10, f"아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 {C('accuracy')}를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
                    acc, 4, "딥러닝", bullets=dl_bullets(t, fp),
-                   explain=f"accuracy ≈ {acc:.4f}. Output 데이터 유형을 Numerical에서 <b>Category</b>로 바꾸고, 활성함수는 <b>Output 컬럼 설정의 활성함수</b> 칸(softmax)이다. Batch Size 64를 놓치지 않는다.",
-                   steps=st_dl(fp, OUT, ["Output 컬럼: 데이터 유형 <b>Category</b>, 활성함수 <b>softmax</b>, FC 레이어 수 1, 크기 128, 드롭아웃 0",
+                   explain=f"accuracy ≈ {acc:.4f}. Output 데이터 유형을 Numerical에서 <b>Category</b>로 바꾸고, 활성함수는 <b>Output 컬럼 설정의 활성함수</b> 칸을 sigmoid로 바꾼다(Category 선택 시 기본값은 softmax). Batch Size 64를 놓치지 않는다.",
+                   steps=st_dl(fp, OUT, ["Output 컬럼: 데이터 유형 <b>Category</b>, 활성함수 <b>sigmoid</b>, FC 레이어 수 1, 크기 128, 드롭아웃 0",
                                          f"{C('device_type_IM')} 인코더 <b>sparse</b>", "Epochs 20, Batch Size <b>64</b>"])))
     pred = dl["sims"][0]["pred"]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())

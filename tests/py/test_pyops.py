@@ -60,3 +60,26 @@ def test_signature_order():
 def test_stats_size_includes_missing():
     s = pyops.col_stats(df()["x"])
     assert s["size"] == 5 and s["missing"] == 1 and s["missing_pct"] == 20.0
+
+
+def test_new_op_tokens_match_js():
+    assert pyops.op_token({"type": "filter", "col": "x", "method": "iqr", "mult": 3}) == "filter:x:iqr@3"
+    assert pyops.op_token({"type": "filter", "col": "x", "method": "iqr"}) == "filter:x:iqr"
+    assert pyops.op_token({"type": "filter", "col": "x", "method": "percentile", "lower": 0.05, "upper": 0.99}) == "filter:x:percentile@0.05-0.99"
+    assert pyops.op_token({"type": "kbins", "col": "x", "strategy": "uniform", "n_bins": 10}) == "kbins:x:uniform@10"
+    assert pyops.op_token({"type": "numeric", "col": "x", "strategy": "sqrt"}) == "numeric:x:sqrt"
+
+
+def test_kbins_uniform_matches_sklearn():
+    import numpy as np
+    from sklearn.preprocessing import KBinsDiscretizer
+    x = pd.Series(np.random.default_rng(0).normal(650, 80, 500).round())
+    ours = pyops.kbins_transform(x, "uniform", 10).to_numpy()
+    sk = KBinsDiscretizer(n_bins=10, encode="ordinal", strategy="uniform").fit_transform(x.to_frame()).ravel()
+    assert (ours == sk).all()
+
+
+def test_percentile_filter_keeps_bounds():
+    s = pd.DataFrame({"v": list(range(101))})
+    out = pyops.apply_op(s, {"type": "filter", "col": "v", "method": "percentile", "lower": 0.05, "upper": 0.95})
+    assert out["v"].min() == 5 and out["v"].max() == 95

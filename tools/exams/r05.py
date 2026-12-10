@@ -7,7 +7,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    st_ml, st_dl, st_use, bin_label)
 
 INFO = {"label": "교재 A · 3회", "group": "교재 실전형 A · basic-mock",
-        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회 = basic-mock 3회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 3회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "health_latent_risk.csv"
 OUT = "label_latent_risk"
 META = {
@@ -33,8 +33,8 @@ SIM = {"avg_daily_steps": 9800, "screen_time_hour": 2.5, "late_night_activity_ra
 DL_CHANGE = {"epochs": 50}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["knn", "dt", "rf"]},
     "dl": {"out": OUT, "outType": "Category", "inputs": INPUTS,
            "outCfg": {"activation": "softmax", "fcLayers": 1, "fcSize": 128, "dropout": 0},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},

@@ -6,7 +6,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    q_num, q_choice, q_text, q_task, hist_q, st_basic, st_box, st_dist, st_heat, st_proc, st_ml, st_dl, st_use)
 
 INFO = {"label": "교재 B · 5회", "group": "교재 실전형 B",
-        "source": "이패스 AICE BASIC 교재 실전 모의고사 5회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "이패스 AICE BASIC 교재 실전 모의고사 5회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "loan_delinquency.csv"
 OUT = "delinquent_90d"
 META = {
@@ -29,19 +29,19 @@ OPS = [{"type": "impute", "col": "monthly_income_10k", "strategy": "median"},
        {"type": "impute", "col": "employment_years", "strategy": "mean"},
        {"type": "drop", "col": "region"},
        {"type": "drop", "col": "gender"},
-       {"type": "filter", "col": "employment_years_IM", "method": "iqr"},
-       {"type": "scale", "col": "credit_score_IM", "method": "minmax"}]
-INPUTS = ["age", "job_type", "housing_type", "monthly_income_10k_IM", "employment_years_IM", "credit_score_IM_MS",
+       {"type": "filter", "col": "employment_years_IM", "method": "percentile", "lower": 0.05, "upper": 0.99},
+       {"type": "kbins", "col": "credit_score_IM", "strategy": "uniform", "n_bins": 10}]
+INPUTS = ["age", "job_type", "housing_type", "monthly_income_10k_IM", "employment_years_IM", "credit_score_IM_KD2",
           "existing_loan_cnt", "dti_pct", "avg_utilization_pct", "loan_purpose", "loan_amount_10k", "interest_rate_pct",
           "term_months", "late_payments_12m"]
 CATS = ["job_type", "housing_type", "loan_purpose"]
 SIM = {"age": 32, "job_type": "전문직", "housing_type": "전세", "monthly_income_10k_IM": 312, "employment_years_IM": 3.2,
-       "credit_score_IM_MS": 0.45, "existing_loan_cnt": 2, "dti_pct": 42.65, "avg_utilization_pct": 55.76,
+       "credit_score_IM_KD2": 4, "existing_loan_cnt": 2, "dti_pct": 42.65, "avg_utilization_pct": 55.76,
        "loan_purpose": "주택", "loan_amount_10k": 781, "interest_rate_pct": 11.83, "term_months": 36, "late_payments_12m": 1}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["knn", "rf", "lightgbm"]},
     "dl": {"out": OUT, "outType": "Category", "inputs": INPUTS,
            "outCfg": {"activation": "sigmoid", "fcLayers": 3, "fcSize": 128, "dropout": 0.2},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
@@ -79,6 +79,8 @@ def gen(seed: int = 3501) -> pd.DataFrame:
                            "무직": ([12, 24, 36, 60], [0.55, 0.35, 0.07, 0.03])}.items():
         m = job == jn
         term[m] = rng.choice(vals, m.sum(), p=pr)
+    # 사무직 장기 대출 몇 건 (72·84는 경계 안, 90·96·108·120은 위쪽 이상치)
+    term[np.flatnonzero(job == "사무직")[:6]] = [72, 84, 90, 96, 108, 120]
     late = rng.poisson(np.clip(0.4 + (util - 46) * 0.012 - (credit - 715) * 0.004, 0.02, None))
     logit = (-3.5 + 0.75 * late - 0.012 * (credit - 715) + 0.03 * (dti - 37) + 0.02 * (util - 46) + 0.15 * loans
              + (job == "무직") * 0.8 - 0.002 * (income - 400) + 0.12 * (rate - 9.5) + rng.normal(0, 0.3, n))
@@ -148,16 +150,16 @@ def questions(c):
                    b["min"], 2, "데이터 시각화",
                    explain=f"무직 × 전세 상자의 min = {b['min']:g} (lower fence {b['lowerfence']:g}). 상자 아래 경계(Q1 {b['q1']:g})와 혼동하지 말 것.",
                    steps=st_box(FILE, "interest_rate_pct", "job_type", "housing_type", item="min")))
-    # 8 사무직 이상치 개수 (0)
+    # 8 사무직 이상치 개수
     outc = {}
     for jn, s in df.groupby("job_type")["term_months"]:
         lo, hi = pyops.iqr_bounds(s)
         outc[jn] = int(((s < lo) | (s > hi)).sum())
     bs = pyops.box_stats(df.loc[df["job_type"] == "사무직", "term_months"])
-    q.append(q_num(5, f"박스차트(Y={C('term_months')}, X={C('job_type')})에서 <b>사무직</b> 집단의 이상치(점)는 몇 개인가? (없으면 0)",
+    q.append(q_num(5, f"박스차트(Y={C('term_months')}, X={C('job_type')})에서 <b>사무직</b> 집단의 이상치(Outlier)는 모두 몇 개인가?",
                    outc["사무직"], 0, "데이터 시각화",
-                   explain=f"사무직: q1 {bs['q1']:g}, q3 {bs['q3']:g} → 경계 [{bs['q1'] - 1.5 * (bs['q3'] - bs['q1']):g}, {bs['q3'] + 1.5 * (bs['q3'] - bs['q1']):g}] 안에 "
-                           f"12~60개월이 모두 들어가 이상치가 {outc['사무직']}개다. 직업별 이상치 수: "
+                   explain=f"사무직: q1 {bs['q1']:g}, q3 {bs['q3']:g} → IQR {bs['q3'] - bs['q1']:g}, 경계 [{bs['q1'] - 1.5 * (bs['q3'] - bs['q1']):g}, {bs['q3'] + 1.5 * (bs['q3'] - bs['q1']):g}]. "
+                           f"upper fence보다 큰 장기 대출(90·96·108·120개월)이 점으로 따로 찍혀 {outc['사무직']}개다. 72·84개월은 경계 안이라 이상치가 아니다. 직업별 이상치 수: "
                            + ", ".join(f"{k} {v}" for k, v in outc.items()) + " — 다른 집단의 점을 세지 않도록 주의.",
                    steps=st_box(FILE, "term_months", "job_type", item="점(이상치) 유무")))
     # 9 median 대체 → Q1
@@ -182,19 +184,29 @@ def questions(c):
                    explain=f"원본 {len(df.columns)}개 + _IM 3개(monthly_income_10k_IM, credit_score_IM, employment_years_IM) − 삭제 2개(region, gender) = {len(p5.columns)}개. "
                            "결측 대체는 원본을 지우지 않고 새 컬럼을 추가한다.",
                    steps=[op_line(o) for o in OPS[2:5]] + ["가공 결과(또는 저장 후 기초정보분석 num_of_var)에서 컬럼 수 확인"]))
-    # 12 IQR 필터 후 median (10)  — 교재의 percentile_filter 대신 iqr_filter
+    # 12 percentile_filter 후 median (10)
     p6 = pyops.apply_ops(df, OPS[:6])
-    lo, hi = pyops.iqr_bounds(p5["employment_years_IM"])
+    v5 = p5["employment_years_IM"].dropna().to_numpy(dtype=float)
+    lo, hi = np.quantile(v5, 0.05), np.quantile(v5, 0.99)
     med0, med1 = p5["employment_years_IM"].median(), pyops.col_stats(p6["employment_years_IM"])["median"]
-    q.append(q_num(10, f"이어서 {C('employment_years_IM')}에 <b>iqr_filter</b>(multiplier 1.5)를 적용했다. 필터 후 {C('employment_years_IM')}의 <b>중앙값</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+    assert abs(med0 - med1) > 0.005
+    q.append(q_num(10, f"이어서 전처리로 생성된 {C('employment_years_IM')}의 이상치를 아래 조건의 <b>percentile_filter</b>로 제거했다. 필터 후 {C('employment_years_IM')}의 <b>중앙값</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
                    med1, 2, "데이터 가공", bullets=[op_line(OPS[5])],
-                   explain=f"IQR 경계 [{lo:.2f}, {hi:.2f}] 밖의 {len(p5) - len(p6)}행이 지워져 {len(p6)}행이 남는다. "
-                           f"오른쪽 꼬리(오래 근속한 고객)가 잘려 median이 {med0:g} → {med1:g}로 바뀐다.",
+                   explain=f"하위 5% 값 {lo:.2f} 미만, 상위 1% 값 {hi:.2f} 초과인 {len(p5) - len(p6)}행이 지워져 {len(p6)}행이 남는다. "
+                           f"아래쪽을 더 많이(5%) 자르므로 median이 {med0:g} → {med1:g}로 올라간다.",
                    steps=[op_line(OPS[5]), f"기초정보분석 → {C('employment_years_IM')}의 median"]))
-    # 13 Min-Max 변환 후 분포 — 교재의 kbin_discretizer 대신 basic_scaler(Min-Max)
-    q.append(hist_q(5, proc["credit_score_IM_MS"],
-                    f"이어서 {C('credit_score_IM')}에 <b>Min-Max Scaler</b>를 적용하고 [가공데이터 저장]했다. 가공 데이터의 분포차트에서 {C('credit_score_IM_MS')}의 <b>건수가 가장 많은 구간</b>은?",
-                    "데이터 가공", steps=[op_line(OPS[6]), f"<b>[가공데이터 저장]</b> → {C(fp)}"] + st_dist(fp, "credit_score_IM_MS")))
+    # 13 kbins_discretizer 후 인덱스 7의 값
+    kd = proc["credit_score_IM_KD2"]
+    v7 = kd.iloc[7]
+    cs = proc["credit_score_IM"]
+    w = (cs.max() - cs.min()) / 10
+    q.append(q_num(5, f"이어서 {C('credit_score_IM')}에 아래 조건으로 데이터 변환을 하고 [가공데이터 저장]했다. 새로 생긴 {C('credit_score_IM_KD2')}에서 "
+                      f"데이터 샘플보기에서 인덱스 컬럼을 표시했을 때 <b>인덱스 번호가 7인 행</b>의 값을 쓰시오. (인덱스는 0부터 시작)",
+                   v7, 0, "데이터 가공",
+                   explain=f"uniform 전략은 최솟값 {cs.min():g} ~ 최댓값 {cs.max():g}를 폭 {w:g}인 10개 구간으로 똑같이 나누고, 각 값을 구간 번호(0~9)로 바꾼다. "
+                           f"index 7 행의 credit_score_IM = {cs.iloc[7]:g} → {int(v7)}번 구간. 인덱스는 0부터 센다(8번째 행).",
+                   steps=[op_line(OPS[6]), f"<b>[가공데이터 저장]</b> → {C(fp)}",
+                          f"데이터 분석 › 데이터 샘플보기 → {C(fp)}, <b>인덱스 컬럼 표시</b> 체크 → [분석하기]", "index 7 행의 credit_score_IM_KD2 값 확인"]))
     q[-1]["bullets"] = [op_line(OPS[6])]
     # 14 ML Precision (10)
     picks = ["knn", "rf", "lightgbm"]
@@ -203,12 +215,12 @@ def questions(c):
     acc_b = best(rows, "Accuracy")
     q.append(q_choice(10, f"가공 데이터({C(fp)})로 아래 조건의 머신러닝 학습을 했다. 다음 세 모델 중 <b>정밀도(Prec.) 평균</b>이 가장 높은 모델은?",
                       [r["model"] for r in rows], bst["model"], "머신러닝", bullets=ml_bullets(t, fp),
-                      explain=f"{C(OUT)}는 0/1 정수 → 데이터 유형을 Categorical로 바꾼다. 결측 원본 3개와 스케일 전 credit_score_IM은 제외한다. Prec.: "
+                      explain=f"{C(OUT)}는 0/1 정수 → 데이터 유형을 Categorical로 바꾼다. 결측 원본 3개와 변환 전 credit_score_IM은 제외한다. Prec.: "
                               + ", ".join(f"{r['model']} {r['metrics']['Prec.']:.4f}" for r in rows) + ", Accuracy: "
                               + ", ".join(f"{r['model']} {r['metrics']['Accuracy']:.4f}" for r in rows)
                               + (f". Accuracy 1위({acc_b['model']})를 고르면 오답 — 묻는 지표 열을 읽어야 한다." if acc_b is not bst
                                  else ". 기본 정렬(Accuracy)과 관계없이 Prec. 열을 직접 비교한다."),
-                      steps=st_ml(fp, OUT, "Prec.") + ["교차 검증 fold 수 <b>5</b>"]))
+                      steps=st_ml(fp, OUT, "Prec.")))
     # 15 DL + 시뮬레이션 (10)
     pred = dl["sims"][0]["pred"]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
@@ -217,7 +229,7 @@ def questions(c):
                       bullets=dl_bullets(t, fp) + ["시뮬레이션 입력: " + vals], keep_order=True,
                       explain=f"시뮬레이션 결과 {C(OUT + '_predictions')} = {pred} (확률 {dl['sims'][0]['proba']:.2f}). "
                               f"Output 데이터 유형 Category, <b>Output 컬럼의 활성함수</b> sigmoid, Learning Rate 0.005로 바꾼다. "
-                              f"credit_score_IM_MS 칸에는 0~1로 스케일된 값을 넣는다.",
+                              f"credit_score_IM_KD2 칸에는 구간 번호(0~9)를 넣는다.",
                       steps=st_dl(fp, OUT, ["Output 데이터 유형 <b>Category</b>, Output 활성함수 <b>sigmoid</b>, FC 레이어 수 3, 크기 128, 드롭아웃 0.2",
                                             "범주형 Input 3개의 인코더 <b>sparse</b>", "Epochs 15, Batch Size 128, Learning Rate <b>0.005</b>"])
                       + st_use("시뮬레이션") + ["제시된 값을 모두 입력 → [시뮬레이션]"]))

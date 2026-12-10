@@ -7,7 +7,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    st_ml, st_dl, st_use, bin_label)
 
 INFO = {"label": "교재 A · 4회", "group": "교재 실전형 A · basic-mock",
-        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 4회 = basic-mock 4회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 4회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "smartfarm_energy.csv"
 OUT = "energy_kwh"
 META = {
@@ -34,8 +34,8 @@ SIM = {"inside_temp": 19.5, "inside_humidity": 70, "co2_ppm_IM": 720, "light_int
 DL_CHANGE = {"epochs": 50, "lr": 0.01}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.7, "cv": "kfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.7, "cv": "kfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["lr", "dt", "lightgbm"]},
     "dl": {"out": OUT, "outType": "Numerical", "inputs": INPUTS,
            "outCfg": {"activation": "relu", "fcLayers": 1, "fcSize": 128, "dropout": 0.2},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
@@ -95,7 +95,7 @@ def questions(c):
                     explain="범주형 통계의 최빈값 비율: " + ", ".join(f"{k} {v[0]} {v[2]:.2f}%" for k, v in tops.items())
                             + f". 값이 2개(Day/Night)뿐인 {win}의 비율이 가장 크다. 최빈값({tops[win][0]})이 아니라 <b>변수 이름</b>을 답한다.",
                     steps=["데이터 분석 › 기초정보분석 → 범주형 컬럼 4개 선택 → [분석하기]", "각 컬럼의 최빈값 표에서 1위 <b>비율</b> 비교"]))
-    q.append(q_num(5, f"타깃을 제외한 입력 변수 중에서 {C('outside_temp')}를 사용하지 않기로 했다. 남는 <b>입력 변수는 몇 개</b>인가?",
+    q.append(q_num(5, f"외부 환경을 고려하지 않기로 하여 온실 외부 기온({C('outside_temp')})을 삭제한다고 <b>가정</b>하면, 이 데이터의 <b>입력 변수는 모두 몇 개</b>인가? (타깃 제외 · 이 문항에서만 적용하는 가정이며, 이후 문항에서는 outside_temp를 그대로 사용한다)",
                    len(df.columns) - 2, 0, "데이터 이해",
                    explain=f"전체 {len(df.columns)}개 컬럼 − 타깃 1 − outside_temp 1 = {len(df.columns) - 2}개. 타깃을 빼는 것을 잊으면 {len(df.columns) - 1}로 틀린다."))
     num = [x for x in df.columns if pyops.is_numeric(df[x])]
@@ -163,8 +163,8 @@ def questions(c):
                       steps=st_use("모델 학습 결과 → [분석하기]")))
     pred = dl["sims"][0]["pred"]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
-    q.append(q_num(5, f"저장한 딥러닝 모델로 아래 조건의 시간대 블록 에너지 사용량({C(OUT)})을 예측하시오. 결과를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-                   pred, 2, "AI 모델 활용", bullets=[vals],
+    q.append(q_num(5, f"저장한 딥러닝 모델로 아래 조건의 시간대 블록 에너지 사용량({C(OUT)})을 예측하시오. 결과를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+                   pred, 4, "AI 모델 활용", bullets=[vals],
                    explain=f"시뮬레이션 결과 {C(OUT + '_predictions')} ≈ {pred:.4f} kWh. co2_ppm_IM·ventilation_rate_IM·operation_mode_IM 칸에 값을 넣는다.",
                    steps=st_use("시뮬레이션") + ["제시된 값을 모두 입력 → [시뮬레이션]"]))
     v = dl_variant(DL_CHANGE)

@@ -7,7 +7,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    st_ml, st_dl, st_use)
 
 INFO = {"label": "교재 A · 2회", "group": "교재 실전형 A · basic-mock",
-        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 2회 = basic-mock 2회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 2회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "energy_usage.csv"
 OUT = "daily_energy_kwh"
 META = {
@@ -17,7 +17,7 @@ META = {
     "columns": [
         ["avg_temp", "일 평균 기온(°C)"], ["avg_humidity", "일 평균 습도(%)"],
         ["cooling_degree", "냉방 필요 지수(기온이 20°C를 넘는 정도)"], ["heating_degree", "난방 필요 지수(기온이 16°C에 못 미치는 정도)"],
-        ["occupancy_rate", "건물 사용률(0~1)"], ["equipment_runtime_hour", "주요 설비 일일 가동시간(시간)"],
+        ["occupancy_rate", "건물 사용률(%, 정수)"], ["equipment_runtime_hour", "주요 설비 일일 가동시간(시간)"],
         ["day_type", "요일 구분(Weekday/Weekend)"], ["season", "계절(Spring/Summer/Fall/Winter)"],
         ["daily_energy_kwh", "일일 전력 사용량(kWh) — 타깃"],
     ],
@@ -28,13 +28,13 @@ OPS = [{"type": "impute", "col": "avg_humidity", "strategy": "mean"},
 INPUTS = ["avg_temp", "avg_humidity_IM", "cooling_degree", "heating_degree", "occupancy_rate",
           "equipment_runtime_hour_IM", "day_type_IM", "season"]
 CATS = ["day_type_IM", "season"]
-SIM = {"avg_temp": 31.5, "avg_humidity_IM": 74, "cooling_degree": 11.5, "heating_degree": 0, "occupancy_rate": 0.9,
+SIM = {"avg_temp": 31.5, "avg_humidity_IM": 74, "cooling_degree": 11.5, "heating_degree": 0, "occupancy_rate": 90,
        "equipment_runtime_hour_IM": 16, "day_type_IM": "Weekday", "season": "Summer"}
 DL_CHANGE = {"batch": 64}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.7, "cv": "kfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.7, "cv": "kfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["knn", "dt", "rf"]},
     "dl": {"out": OUT, "outType": "Numerical", "inputs": INPUTS,
            "outCfg": {"activation": "relu", "fcLayers": 1, "fcSize": 64, "dropout": 0},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
@@ -57,13 +57,14 @@ def gen(seed: int = 4202) -> pd.DataFrame:
     hum = np.round(np.clip(44 + 0.6 * (temp - 12.5) + R(2).gamma(1.2, 10.0, n) + R(3).normal(0, 2.5, n), 20, 98), 1)
     cool = np.round(np.clip(temp - 20 + R(4).normal(0, 0.8, n), 0, None), 1)
     heat = np.round(np.clip(16 - temp + R(5).normal(0, 0.8, n), 0, None), 1)
-    occ = np.where(day_type == "Weekday", R(6).normal(0.74, 0.09, n), R(7).normal(0.33, 0.11, n))
+    occ = np.where(day_type == "Weekday", R(13).normal(0.74, 0.09, n), R(7).normal(0.33, 0.11, n))
     occ = np.round(np.clip(occ, 0.05, 0.99), 2)
+    occ_pct = np.round(occ * 100).astype(int)
     run = np.round(np.clip(6 + 0.42 * heat + 0.30 * cool + 7 * occ + R(8).normal(0, 1.3, n), 1, 24), 2)
     kwh = 8 + 26 * occ + 1.6 * run + 0.09 * cool ** 1.8 + 0.55 * heat + 6 * (occ - 0.5) ** 2 * (cool > 5) + R(9).normal(0, 2.5, n)
     kwh = np.round(np.clip(kwh, 5, None), 2)
     df = pd.DataFrame({"avg_temp": temp, "avg_humidity": hum, "cooling_degree": cool, "heating_degree": heat,
-                       "occupancy_rate": occ, "equipment_runtime_hour": run, "day_type": day_type, "season": season,
+                       "occupancy_rate": occ_pct, "equipment_runtime_hour": run, "day_type": day_type, "season": season,
                        OUT: kwh})
     return inject_missing(R(10), df, {"avg_humidity": 0.045, "equipment_runtime_hour": 0.05, "day_type": 0.035})
 
@@ -93,15 +94,17 @@ def questions(c):
                       explain="avg_temp와의 상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in opts)
                               + ". season은 범주형이라 히트맵에 아예 나오지 않는다(보기의 함정). 기온이 낮을수록 난방 설비가 오래 돌아 가동시간과 음의 상관이 생긴다.",
                       steps=st_heat(FILE)))
-    meds = {k: pyops.box_stats(g)["median"] for k, g in df.groupby("season")["equipment_runtime_hour"]}
-    top = max(meds, key=meds.get)
-    b = pyops.box_stats(df.loc[df["season"] == top, "equipment_runtime_hour"])
-    q.append(q_num(5, f"박스차트(X={C('season')}, Y={C('equipment_runtime_hour')})에서 가동시간 <b>중앙값이 가장 큰 계절</b>을 찾고, "
-                      f"그 계절의 <b>Q3</b>를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-                   b["q3"], 2, "데이터 시각화",
-                   explain="계절별 median: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(meds.items()))
-                           + f" → {top}가 가장 크다. {top} 상자의 q3 ≈ {b['q3']:.4f}. 두 단계(계절 고르기 → 그 계절의 Q3)를 모두 거쳐야 한다.",
-                   steps=st_box(FILE, "equipment_runtime_hour", "season", item="median → 그 계절의 q3")))
+    grp = df.groupby("season")["equipment_runtime_hour"]
+    means, bs = grp.mean().to_dict(), {k: pyops.box_stats(g) for k, g in grp}
+    top = max(means, key=means.get)
+    assert all(bs[top][x] >= max(bs[k][x] for k in bs) for x in ("q1", "median", "q3")), bs  # 상자 위치로도 같은 계절이 1위
+    b = bs[top]
+    q.append(q_num(5, f"계절({C('season')})에 따른 주요 설비의 일일 가동시간({C('equipment_runtime_hour')})을 박스차트(X={C('season')}, Y={C('equipment_runtime_hour')})로 비교했다. "
+                      f"가동시간이 <b>평균적으로 가장 많은 계절</b>에서 일일 가동시간의 <b>중앙값</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+                   b["median"], 2, "데이터 시각화",
+                   explain="계절별 평균: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(means.items()))
+                           + f" → {top}가 가장 크다(상자의 Q1·중앙값·Q3도 모두 {top}가 가장 높아 차트만으로 고를 수 있다). {top} 상자의 median ≈ {b['median']:.4f}.",
+                   steps=st_box(FILE, "equipment_runtime_hour", "season", item="가장 위에 있는 상자 → 그 상자의 median")))
     wd = pyops.box_stats(df.loc[df["day_type"] == "Weekday", "occupancy_rate"])
     we = pyops.box_stats(df.loc[df["day_type"] == "Weekend", "occupancy_rate"])
     diff = wd["q3"] - we["q3"]
@@ -112,8 +115,10 @@ def questions(c):
                    steps=st_box(FILE, "occupancy_rate", "day_type", item="q3 (두 상자 모두)") + ["Weekday q3 − Weekend q3 계산"]))
     q.append(hist_q(5, df["avg_temp"], f"분포차트에서 {C('avg_temp')}를 <b>season으로 나누어</b> 볼 때, <b>Fall</b>(가을)에서 건수가 가장 많은 구간은?",
                     "데이터 시각화", groups=df["season"], key="Fall", steps=st_dist(FILE, "avg_temp", hue="season")))
-    q.append(hist_q(5, df[OUT], f"분포차트에서 {C(OUT)}를 <b>day_type으로 나누어</b> 볼 때, <b>Weekend</b>에서 건수가 가장 많은 구간은?",
-                    "데이터 시각화", groups=df["day_type"], key="Weekend", steps=st_dist(FILE, OUT, hue="day_type")))
+    q.append(hist_q(5, df[OUT], f"분포차트(X={C(OUT)}, Hue={C('occupancy_rate')})에서 건물 사용률이 <b>72</b>%인 날들만 볼 때, "
+                                f"일일 전력 사용량의 <b>일 수가 가장 많은 구간</b>은?",
+                    "데이터 시각화", groups=df["occupancy_rate"], key=72,
+                    steps=st_dist(FILE, OUT, hue="occupancy_rate") + ["범례에서 <b>72</b>를 더블클릭하면 그 그룹만 남는다"]))
     med_im = pyops.col_stats(proc["avg_humidity_IM"])["median"]
     med_raw = pyops.col_stats(df["avg_humidity"])["median"]
     q.append(q_num(10, f"데이터 가공에서 결측치를 아래처럼 처리하고 저장했다(타깃은 대상 아님). 가공 데이터의 {C('avg_humidity_IM')} <b>중앙값(median)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
@@ -144,8 +149,8 @@ def questions(c):
                       steps=st_use("모델 학습 결과 → [분석하기]")))
     pred = dl["sims"][0]["pred"]
     vals = ", ".join(f"{C(k)}={v}" for k, v in SIM.items())
-    q.append(q_num(5, "저장한 딥러닝 모델로 아래 조건의 하루 전력 사용량을 예측하시오. 결과를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-                   pred, 2, "AI 모델 활용", bullets=[vals],
+    q.append(q_num(5, "저장한 딥러닝 모델로 아래 조건의 하루 전력 사용량을 예측하시오. 결과를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+                   pred, 4, "AI 모델 활용", bullets=[vals],
                    explain=f"시뮬레이션 결과 {C(OUT + '_predictions')} ≈ {pred:.4f} kWh. 결측을 채운 컬럼은 입력 칸 이름이 _IM으로 바뀌어 있다.",
                    steps=st_use("시뮬레이션") + ["제시된 값을 모두 입력 → [시뮬레이션]"]))
     v = dl_variant(DL_CHANGE)

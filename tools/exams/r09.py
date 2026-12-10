@@ -6,7 +6,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    q_num, q_choice, q_text, q_task, top_ratio, st_basic, st_box, st_dist, st_heat, st_proc, st_ml, st_dl, st_use)
 
 INFO = {"label": "교재 B · 2회", "group": "교재 실전형 B",
-        "source": "이패스 AICE BASIC 교재 실전 모의고사 2회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "이패스 AICE BASIC 교재 실전 모의고사 2회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "customer_spend.csv"
 OUT = "total_spend_10k"
 TYPES = ["개인", "기업", "공공기관", "교육기관"]
@@ -25,7 +25,7 @@ META = {
 }
 OPS = [{"type": "impute", "col": "monthly_income_10k", "strategy": "median"},
        {"type": "impute", "col": "device_type", "strategy": "most_frequent"},
-       {"type": "filter", "col": "comedy_amount_won", "method": "iqr"},
+       {"type": "filter", "col": "comedy_amount_won", "method": "iqr", "mult": 3},
        {"type": "encode", "col": "customer_type", "method": "onehot"},
        {"type": "drop", "col": "customer_type"}]
 INPUTS = ["age", "monthly_income_10k_IM", "membership_months", "total_purchase_cnt", "drama_amount_won",
@@ -36,8 +36,8 @@ SIM = {"age": 58, "monthly_income_10k_IM": 560.2, "membership_months": 9, "total
        "customer_type_개인": 0, "customer_type_기업": 1, "customer_type_공공기관": 0, "customer_type_교육기관": 0}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.7, "cv": "kfold", "folds": 5,
-           "imbalance": "없음", "outlier": "제외"},
+    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.8, "cv": "kfold", "folds": 10,
+           "imbalance": "없음", "outlier": "제외", "models": ["lr", "knn", "dt"], "outlierPct": 0.15},
     "dl": {"out": OUT, "outType": "Numerical", "inputs": INPUTS,
            "outCfg": {"activation": "linear", "fcLayers": 3, "fcSize": 64, "dropout": 0},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
@@ -53,7 +53,7 @@ def gen(seed: int = 4202) -> pd.DataFrame:
     inc_b = pd.Series(ctype).map({"개인": 330, "기업": 430, "공공기관": 400, "교육기관": 360}).to_numpy()
     device = rng.choice(["Mobile", "PC", "Tablet"], n, p=[0.49, 0.44, 0.07])
     income = np.round(np.clip(rng.normal(inc_b + (age - 42) * 2.0, 125, n), 80, 1200), 1)
-    member = np.clip(np.round(rng.gamma(2.2, 11, n)), 1, 140).astype(int)
+    member = np.clip(np.round(rng.gamma(2.2, 8, n)), 1, 41).astype(int)
     cnt = rng.poisson(0.8 + member * 0.15 + (ctype == "기업") * 1.0)
     drama = np.round(rng.lognormal(np.log(110000), 0.7, n) * (1 + cnt * 0.05), -1).astype(int)
     comedy = np.round(rng.lognormal(np.log(70000), 0.5, n) * (1 + cnt * 0.03), -1).astype(int)
@@ -85,9 +85,9 @@ def questions(c):
     q = []
     q.append(q_task("regression", OUT))
     miss = [x for x in df.columns if df[x].isna().any()]
-    q.append(q_num(5, "기초정보분석에서 <b>결측치가 있는 컬럼은 모두 몇 개</b>인가?", len(miss), 0, "기초정보분석",
-                   explain="missing이 0보다 큰 컬럼: " + ", ".join(f"{x}({int(df[x].isna().sum())}개)" for x in miss) + f" → {len(miss)}개. 범주형 컬럼의 결측도 센다.",
-                   steps=["데이터 분석 › 기초정보분석 → 데이터 범위 전체, 컬럼 전체 선택 → [분석하기]", "변수별 카드의 <b>missing</b>이 0보다 큰 컬럼 수를 센다"]))
+    q.append(q_text(5, "기초정보분석에서 <b>결측치가 존재하는 컬럼</b>의 이름을 모두 쓰시오. (여러 개면 쉼표로 구분, 예: col_a, col_b)", ", ".join(miss), "기초정보분석",
+                    explain="missing이 0보다 큰 컬럼: " + ", ".join(f"{x}({int(df[x].isna().sum())}개)" for x in miss) + ". 범주형 컬럼의 결측도 포함한다.",
+                    steps=["데이터 분석 › 기초정보분석 → 데이터 범위 전체, 컬럼 전체 선택 → [분석하기]", "변수별 카드의 <b>missing</b>이 0보다 큰 컬럼 이름을 모두 적는다"]))
     m = pyops.col_stats(df[OUT])["mean"]
     q.append(q_num(5, f"타깃 {C(OUT)}의 <b>평균(mean)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.", m, 2, "기초정보분석",
                    explain=f"mean ≈ {m:.4f}.", steps=st_basic(FILE, OUT, "mean")))
@@ -109,19 +109,19 @@ def questions(c):
                    b["median"], 2, "데이터 시각화",
                    explain=f"개인 상자의 median ≈ {b['median']:.4f}. X 없이 그린 전체 median({allmed:.2f})을 답하면 오답이다.",
                    steps=st_box(FILE, "monthly_income_10k", "customer_type", item="median")))
-    b = pyops.box_stats(df.loc[df["device_type"] == "Mobile", "membership_months"])
-    q.append(q_num(5, f"박스차트(X={C('device_type')}, Y={C('membership_months')})에서 <b>Mobile</b> 그룹의 1사분위수(Q1)를 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
-                   b["q1"], 2, "데이터 시각화", explain=f"Mobile 상자의 q1 = {b['q1']:g}.",
-                   steps=st_box(FILE, "membership_months", "device_type", item="q1")))
-    g = df.loc[(df["customer_type"] == "기업") & (df["device_type"] == "PC"), "monthly_income_10k"]
-    b = pyops.box_stats(g)
+    b = pyops.box_stats(df.loc[df["device_type"] == "Mobile", "comedy_amount_won"])
+    q.append(q_num(5, f"박스차트(X={C('device_type')}, Y={C('comedy_amount_won')})로 기기별 코미디 구매 금액을 확인하고, <b>Mobile</b> 기기를 사용하는 고객 집단의 1사분위수(Q1)를 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
+                   b["q1"], 2, "데이터 시각화", explain=f"Mobile 상자의 q1 = {b['q1']:,.2f}. 결측(device_type 빈 값) 행은 상자에 들어가지 않는다.",
+                   steps=st_box(FILE, "comedy_amount_won", "device_type", item="q1")))
+    b = pyops.box_stats(df.loc[df["customer_type"] == "기업", "drama_amount_won"])
     iqr = b["q3"] - b["q1"]
-    q.append(q_num(5, f"박스차트(X={C('customer_type')}, Y={C('monthly_income_10k')}, Hue={C('device_type')})에서 <b>기업 고객 중 PC</b> 이용자 상자의 IQR(Q3 − Q1)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+    q.append(q_num(5, f"박스차트(X={C('customer_type')}, Y={C('drama_amount_won')})로 고객 유형이 <b>기업</b>인 고객들의 드라마 구매 금액 분포를 확인하고, 해당 집단의 IQR(Q3 − Q1)을 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
                    iqr, 2, "데이터 시각화",
-                   explain=f"기업 × PC 상자: q3 {b['q3']:.4f} − q1 {b['q1']:.4f} = {iqr:.4f}. X와 Hue 두 조건을 모두 맞춘 상자를 읽는다.",
-                   steps=st_box(FILE, "monthly_income_10k", "customer_type", hue="device_type", item="q1, q3") + ["Q3 − Q1 계산"]))
+                   explain=f"기업 상자: q3 {b['q3']:,.2f} − q1 {b['q1']:,.2f} = {iqr:,.2f}. 차트에 IQR이 직접 나오지 않으므로 직접 뺀다.",
+                   steps=st_box(FILE, "drama_amount_won", "customer_type", item="q1, q3") + ["Q3 − Q1 계산"]))
     hb = pyops.histogram(df["membership_months"])
-    lo_v = 20
+    lo_v = 22
+    assert hb["width"] == 1, hb["width"]
     i = int(round((lo_v - hb["start"]) / hb["width"]))
     assert abs(hb["start"] + i * hb["width"] - lo_v) < 1e-9
     lab = bin_label(hb["start"], hb["width"], i)
@@ -143,10 +143,10 @@ def questions(c):
                    explain=f"({on}+{tn - on})/{len(p2)}×100 ≈ {tpct:.4f}%. 원본 비율 {opct:.2f}%와 다르다. {C('region')}의 결측은 대체하지 않고 이후 학습에서 제외한다.",
                    steps=st_proc(fp, OPS[1:2]) + [f"기초정보분석 → {C('device_type_IM')} → 최빈값 표의 <b>비율</b>"]))
     nr, nc = len(proc), len(proc.columns)
-    lo, hi = pyops.iqr_bounds(p2["comedy_amount_won"])
+    lo, hi = pyops.iqr_bounds(p2["comedy_amount_won"], 3)
     q.append(q_text(10, f"이어서 아래 가공을 차례로 수행하고 저장했다. 지금까지의 가공이 모두 반영된 데이터의 <b>행 수와 컬럼 수</b>를 '행, 열' 형식으로 쓰시오. (예: 1234, 9)",
                     f"{nr}, {nc}", "데이터 가공", bullets=process_bullets(OPS[2:], fp),
-                    explain=f"iqr_filter는 {lo:,.1f} 미만·{hi:,.1f} 초과 행을 지워 {len(p2)} → {nr}행. 컬럼: 원본 {len(df.columns)} + _IM 2 + 원-핫 {len(OH)} − 삭제 1 = {nc}개.",
+                    explain=f"iqr_filter(multiplier 3)는 {lo:,.1f} 미만·{hi:,.1f} 초과 행을 지워 {len(p2)} → {nr}행. 컬럼: 원본 {len(df.columns)} + _IM 2 + 원-핫 {len(OH)} − 삭제 1 = {nc}개.",
                     steps=st_proc(fp, OPS[2:]) + ["기초정보분석 → 데이터 정보의 <b>num_of_obs</b>, <b>num_of_var</b>"]))
     picks = ["lr", "knn", "dt"]
     rows = [r for r in ml["rows"] if r["index"] in picks]
@@ -154,8 +154,8 @@ def questions(c):
     q.append(q_choice(10, "최종 가공 데이터로 아래와 같이 머신러닝 학습을 했다. 다음 세 모델 중 <b>RMSE 기준으로 성능이 가장 좋은</b> 모델은?",
                       [r["model"] for r in rows], bst["model"], "머신러닝", bullets=ml_bullets(t, fp),
                       explain="RMSE: " + ", ".join(f"{r['model']} {r['metrics']['RMSE']:.4f}" for r in rows)
-                              + f". RMSE는 오차라 <b>작을수록</b> 좋다. {C('region')}·{C('device_type')}·{C('monthly_income_10k')}는 제외하고, 이상치 제외 여부를 '제외'로 바꾼다.",
-                      steps=st_ml(fp, OUT, "RMSE") + ["이상치 제외 여부 <b>제외</b>로 변경을 잊지 말 것"]))
+                              + f". RMSE는 오차라 <b>작을수록</b> 좋다. {C('region')}·{C('device_type')}·{C('monthly_income_10k')}는 제외하고, 이상치 제외 여부를 '제외'로 바꾸고 이상치 제외 범위를 0.15(15%)로 맞춘다.",
+                      steps=st_ml(fp, OUT, "RMSE") + ["이상치 제외 여부 <b>제외</b> → 이상치 제외 범위 <b>0.15</b>, 학습 데이터 비율 <b>0.8</b>"]))
     mse = dl["metrics"]["loss"]
     q.append(q_num(10, f"아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 {C('mean_squared_error')}(=loss)를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
                    mse, 4, "딥러닝", bullets=dl_bullets(t, fp),

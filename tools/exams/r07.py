@@ -7,7 +7,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    st_proc, st_ml, st_dl, st_use)
 
 INFO = {"label": "교재 A · 5회", "group": "교재 실전형 A · basic-mock",
-        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 5회 = basic-mock 5회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 5회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "fraud_detection.csv"
 OUT = "label_fraud"
 META = {
@@ -35,8 +35,8 @@ SIM = {"transaction_amount": 640, "transaction_hour": 4, "transaction_interval_m
 RETRAIN = {"outCfg": {"dropout": 0.2}, "epochs": 50}
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["lr", "dt", "rf"]},
     "dl": {"out": OUT, "outType": "Category", "inputs": INPUTS,
            "outCfg": {"activation": "softmax", "fcLayers": 1, "fcSize": 128, "dropout": 0},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},

@@ -14,7 +14,7 @@ export function mlDefaults(dtype) {
 export function buildMlCfg(ds, f) {
   return {
     sig: relevantSig(ds.ops || [], [...f.inputs, f.out]), out: f.out, dtype: f.dtype, inputs: f.inputs,
-    ratio: f.ratioPct / 100, cv: f.cv, folds: Number(f.folds), imbalance: f.dtype === 'Categorical' ? f.imbalance : '없음', outlier: f.outlier,
+    ratio: f.ratioPct / 100, cv: f.cv, folds: Number(f.folds), imbalance: f.dtype === 'Categorical' ? f.imbalance : '없음', outlier: f.outlier, outlierPct: f.outlierPct ?? 0.01,
   };
 }
 

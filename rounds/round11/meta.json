@@ -18,10 +18,6 @@
       "desc": "전용면적(㎡)"
     },
     {
-      "name": "supply_area_m2",
-      "desc": "공급면적(㎡, 공용 부분 포함)"
-    },
-    {
       "name": "floor",
       "desc": "층수"
     },

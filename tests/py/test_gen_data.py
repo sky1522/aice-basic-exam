@@ -10,7 +10,7 @@ ROUNDS = by_round()
 
 
 def test_rounds_registered():
-    assert {1, 2, 3} <= set(ROUNDS)
+    assert 1 not in ROUNDS and 2 not in ROUNDS and set(range(3, 13)) <= set(ROUNDS)
 
 
 def test_every_round_generates_and_matches_csv():

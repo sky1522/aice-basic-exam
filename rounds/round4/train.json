@@ -31,9 +31,14 @@
     ],
     "ratio": 0.7,
     "cv": "kfold",
-    "folds": 5,
+    "folds": 10,
     "imbalance": "없음",
-    "outlier": "포함"
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "dt",
+      "rf"
+    ]
   },
   "dl": {
     "out": "daily_energy_kwh",
@@ -81,7 +86,7 @@
       "avg_humidity_IM": 74,
       "cooling_degree": 11.5,
       "heating_degree": 0,
-      "occupancy_rate": 0.9,
+      "occupancy_rate": 90,
       "equipment_runtime_hour_IM": 16,
       "day_type_IM": "Weekday",
       "season": "Summer"

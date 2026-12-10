@@ -6,7 +6,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    q_num, q_choice, q_text, hist_q, st_basic, st_box, st_dist, st_heat, st_proc, st_ml, st_dl)
 
 INFO = {"label": "교재 B · 4회", "group": "교재 실전형 B",
-        "source": "이패스 AICE BASIC 교재 실전 모의고사 4회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "이패스 AICE BASIC 교재 실전 모의고사 4회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "housing_rent.csv"
 OUT = "monthly_rent_10k"
 META = {
@@ -15,25 +15,25 @@ META = {
                 "지역, 건물 유형, 면적, 층, 준공연도, 주차, 주변 환경, 역세권 여부로 월세를 예측하는 모델을 만든다.",
     "columns": [
         ["region", "지역(서울/경기/인천/부산/대구/대전)"], ["building_type", "건물 유형(빌라/오피스텔/아파트/단독주택)"],
-        ["area_m2", "전용면적(㎡)"], ["supply_area_m2", "공급면적(㎡, 공용 부분 포함)"], ["floor", "층수"],
+        ["area_m2", "전용면적(㎡)"], ["floor", "층수"],
         ["build_year", "준공연도"], ["parking_cnt", "세대당 주차 대수(0~4)"], ["env_score", "주변 환경 점수(0~100)"],
         ["near_subway", "역세권 여부(Y/N)"], ["monthly_rent_10k", "월세(만원) — 타깃"],
     ],
 }
 BT = ["빌라", "오피스텔", "아파트", "단독주택"]
 OH = [f"building_type_{b}" for b in sorted(BT)]
-OPS = [{"type": "drop", "col": "supply_area_m2"},
+OPS = [{"type": "drop", "col": "area_m2"},
        {"type": "impute", "col": "near_subway", "strategy": "constant", "fill": "N"},
        {"type": "impute", "col": "env_score", "strategy": "median"},
        {"type": "drop", "col": "floor"},
        {"type": "encode", "col": "building_type", "method": "onehot"},
        {"type": "drop", "col": "building_type"}]
-INPUTS = ["region", "area_m2", "build_year", "env_score_IM", "near_subway_IM"] + OH
+INPUTS = ["region", "build_year", "parking_cnt", "env_score_IM", "near_subway_IM"] + OH
 CATS = ["region", "near_subway_IM"]
 TRAIN = {
     "process_ops": OPS,
-    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.75, "cv": "kfold", "folds": 5,
-           "imbalance": "없음", "outlier": "포함"},
+    "ml": {"out": OUT, "dtype": "Numeric", "inputs": INPUTS, "ratio": 0.75, "cv": "kfold", "folds": 10,
+           "imbalance": "없음", "outlier": "포함", "models": ["lr", "dt", "rf"]},
     "dl": {"out": OUT, "outType": "Numerical", "inputs": INPUTS,
            "outCfg": {"activation": "linear", "fcLayers": 3, "fcSize": 128, "dropout": 0.2},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
@@ -47,11 +47,10 @@ def gen(seed: int = 3401) -> pd.DataFrame:
     region = rng.choice(["서울", "경기", "인천", "부산", "대구", "대전"], n, p=[0.28, 0.27, 0.12, 0.13, 0.11, 0.09])
     bt = rng.choice(BT, n, p=[0.32, 0.25, 0.30, 0.13])
     s = pd.Series(bt)
-    mu = s.map({"빌라": 52, "오피스텔": 28, "아파트": 78, "단독주택": 95}).to_numpy()
-    sd = s.map({"빌라": 12, "오피스텔": 7, "아파트": 17, "단독주택": 24}).to_numpy()
-    area = np.round(np.clip(rng.normal(mu, sd), 14, 200), 1)
-    ratio = s.map({"빌라": 1.25, "오피스텔": 1.45, "아파트": 1.30, "단독주택": 1.15}).to_numpy()
-    supply = np.round(area * ratio + rng.normal(0, 12, n), 1)
+    mu = s.map({"빌라": 50, "오피스텔": 31, "아파트": 68, "단독주택": 76}).to_numpy()
+    sd = s.map({"빌라": 10, "오피스텔": 6, "아파트": 12, "단독주택": 13}).to_numpy()
+    area = np.round(np.clip(rng.normal(mu, sd), 22, 102), 1)
+    rng.normal(0, 12, n)  # (이전 버전 공급면적 난수 자리 — 이후 난수열 유지)
     fmax = s.map({"빌라": 5, "오피스텔": 20, "아파트": 25, "단독주택": 3}).to_numpy()
     floor = (rng.random(n) * fmax).astype(int) + 1
     year = np.clip(np.round(rng.normal(2006, 10, n)), 1985, 2024).astype(int)
@@ -59,7 +58,7 @@ def gen(seed: int = 3401) -> pd.DataFrame:
     new = rng.random(n) < p_new
     year[new] = rng.integers(2018, 2025, new.sum())
     pk_mu = s.map({"빌라": 0.7, "오피스텔": 0.6, "아파트": 1.4, "단독주택": 1.2}).to_numpy()
-    parking = np.clip(rng.poisson(pk_mu), 0, 4).astype(float)
+    parking = np.clip(rng.poisson(pk_mu), 0, 4).astype(int)
     r_env = pd.Series(region).map({"서울": 3, "경기": 2, "인천": 0, "부산": 1, "대구": -1, "대전": 0}).to_numpy()
     env = rng.normal(50 + r_env, 16, n)
     env = np.round(np.clip(np.where(env < 4, 4 + rng.random(n) * 8, env), 4, 100), 1)
@@ -67,15 +66,15 @@ def gen(seed: int = 3401) -> pd.DataFrame:
     near = np.where(rng.random(n) < py, "Y", "N")
     r_b = pd.Series(region).map({"서울": 85, "경기": 45, "인천": 30, "부산": 30, "대구": 22, "대전": 18}).to_numpy()
     t_b = s.map({"빌라": 0, "오피스텔": 12, "아파트": 18, "단독주택": -12}).to_numpy()
-    rent = (10 + r_b + 2.2 * area + t_b + (year - 2000) * 1.1 + (near == "Y") * 18 + env * 0.3 + parking * 4
+    rent = (10 + r_b + 3.4 * area + t_b + (year - 2000) * 1.1 + (near == "Y") * 18 + env * 0.3 + parking * 4
             + rng.normal(0, 38, n))
     rent = np.clip(np.round(rent), 30, None).astype(int)
-    df = pd.DataFrame({"region": region, "building_type": bt, "area_m2": area, "supply_area_m2": supply, "floor": floor,
+    df = pd.DataFrame({"region": region, "building_type": bt, "area_m2": area, "floor": floor,
                        "build_year": year, "parking_cnt": parking, "env_score": env, "near_subway": near, OUT: rent})
-    # 대구 단독주택 한 곳: 환경 점수가 극단적으로 낮은 매물 (박스차트 최저 이상치)
-    idx = df.index[(df["region"] == "대구") & (df["building_type"] == "단독주택")][0]
+    # 주차 2대 · 단독주택 한 곳: 환경 점수가 극단적으로 낮은 매물 (박스차트 최저 이상치)
+    idx = df.index[(df["parking_cnt"] == 2) & (df["building_type"] == "단독주택")][0]
     df.loc[idx, "env_score"] = 0.4
-    df = inject_missing(rng, df, {"parking_cnt": 0.0246, "env_score": 0.0187, "near_subway": 0.0154})
+    df = inject_missing(rng, df, {"floor": 0.0246, "env_score": 0.0187, "near_subway": 0.0154})
     assert df["env_score"].isna()[idx] == False  # noqa: E712
     return df
 
@@ -129,10 +128,16 @@ def questions(c):
                    b["median"], 2, "데이터 시각화",
                    explain=f"경기 × 아파트 상자({len(g)}건)의 median = {b['median']:g}. 경기 전체 median({df.loc[df['region'] == '경기', OUT].median():g})과 다르다.",
                    steps=st_box(FILE, OUT, "region", "building_type", item="median") + ["X=경기 위치의 '아파트' 색 상자 확인"]))
-    # 7 분포차트 Hue=Y 최빈 막대 건수
-    q.append(hist_q(5, df["area_m2"], f"분포차트(X={C('area_m2')}, Hue={C('near_subway')})에서 <b>near_subway=Y</b> 매물만 보았을 때 가장 높은 막대의 건수(count)를 쓰시오.",
-                    "데이터 시각화", groups=df["near_subway"], key="Y", ask="count",
-                    steps=st_dist(FILE, "area_m2", hue="near_subway")))
+    # 7 분포차트 Hue=Y 의 70 이상 72 미만 구간 건수
+    hb = pyops.histogram(df["area_m2"], df["near_subway"])
+    assert hb["width"] == 2, hb["width"]
+    i7 = int(round((70 - hb["start"]) / hb["width"]))
+    assert abs(hb["start"] + i7 * 2 - 70) < 1e-9
+    c7 = int(hb["by"]["Y"][i7])
+    q.append(q_num(5, f"분포차트(X={C('area_m2')}, Hue={C('near_subway')})로 역세권 여부가 <b>Y</b>인 매물만 보았을 때, 전용면적이 <b>70 이상 72 미만</b>인 구간에 속하는 매물은 몇 개인가?",
+                   c7, 0, "데이터 시각화",
+                   explain=f"구간 폭 2 — Y 그룹의 70 이상 72 미만 막대 높이 = {c7}. N 그룹 막대(같은 구간 {int(hb['by']['N'][i7])})와 헷갈리지 않는다.",
+                   steps=st_dist(FILE, "area_m2", hue="near_subway") + ["범례에서 N을 끄고 70~72 막대의 count 확인"]))
     # 8 산점도 해석
     r = df["area_m2"].corr(df["env_score"])
     assert abs(r) < 0.05
@@ -142,44 +147,38 @@ def questions(c):
                       explain=f"점들이 방향 없이 흩어져 있고 상관계수도 {r:+.3f}로 0에 가깝다 → 선형 상관관계가 거의 없다.",
                       steps=["데이터 분석 › 시각화 분석 → 시각화 유형 <b>산점도</b>, 데이터 범위 = 전체 행 수",
                              f"컬럼 {C('area_m2')}, {C('env_score')} 선택 → [분석하기] → 점의 흩어진 방향 확인"]))
-    # 9 다중공선성 → 삭제 (10)
-    inp = [x for x in num if x != OUT]
-    cm = df[inp].corr().abs()
-    pairs = [(a, b2, cm.loc[a, b2]) for ii, a in enumerate(inp) for b2 in inp[ii + 1:] if cm.loc[a, b2] >= 0.9]
-    assert len(pairs) == 1, pairs
-    a, b2, rr = pairs[0]
-    drop = a if corr[a] < corr[b2] else b2
-    keep = b2 if drop == a else a
-    assert drop == OPS[0]["col"]
-    second = cm.where(~np.eye(len(inp), dtype=bool)).stack().sort_values(ascending=False)
-    q.append(q_choice(10, f"히트맵에서 <b>입력 변수끼리</b> 상관계수가 0.9 이상인 쌍을 찾아, 다중공선성을 줄이기 위해 그중 <b>타깃과의 상관이 더 낮은</b> 변수를 삭제하려 한다. 삭제할 변수는?",
-                      [C(x) for x in ["area_m2", "supply_area_m2", "floor", "build_year"]], C(drop), "데이터 가공",
-                      explain=f"입력 변수 쌍 중 {a}–{b2}의 상관계수가 {rr:.3f}로 유일하게 0.9 이상이다(다음으로 큰 쌍은 {second.iloc[2]:.3f}). "
-                              f"타깃과의 상관: {keep} {corr[keep]:+.3f}, {drop} {corr[drop]:+.3f} → 정보가 겹치는 둘 중 {drop}를 삭제한다. "
-                              "다중공선성은 '입력 변수끼리' 강하게 얽힌 것이지 타깃과의 상관이 높은 것이 아니다.",
-                      steps=st_heat(FILE) + ["입력 변수끼리의 칸에서 0.9 이상인 쌍 찾기", f"데이터 가공 → {op_line(OPS[0])}"]))
-    # 10 박스 최저 이상치의 지역·유형
+    # 9 타깃과 상관 0.7 이상 변수 → 삭제 (10)
+    strong = [x for x in corr.index if corr[x] >= 0.7]
+    assert strong == [OPS[0]["col"]], corr
+    q.append(q_text(10, f"수치형 변수들에 대해 상관관계 분석(히트맵)을 수행하여 {C(OUT)}와 <b>상관계수가 0.7 이상</b>인 변수를 찾아 쓰시오. "
+                        f"(이 변수는 다중공선성 변수로 판단하여 이후 데이터 가공에서 삭제한다)",
+                    strong[0], "데이터 시각화",
+                    explain=f"{OUT}과의 상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in corr.sort_values(ascending=False).index)
+                            + f" → 0.7 이상은 {strong[0]} 하나다. 참고: 엄밀한 의미의 다중공선성은 <b>입력 변수끼리</b> 강하게 얽힌 것을 말한다. "
+                              "이 문제는 교재 지시대로 해당 변수를 삭제하고 진행한다.",
+                    steps=st_heat(FILE) + [f"{OUT} 행에서 0.7 이상인 칸 찾기", f"데이터 가공 → {op_line(OPS[0])}"]))
+    # 10 박스 최저 이상치의 주차 대수·유형
     rows = []
-    for (rg, bt), s in df.groupby(["region", "building_type"])["env_score"]:
-        bs = pyops.box_stats(s)
-        low = s[s < bs["lowerfence"]]
+    for (pk, bt), s_ in df.groupby(["parking_cnt", "building_type"])["env_score"]:
+        bs = pyops.box_stats(s_)
+        low = s_[s_ < bs["lowerfence"]]
         if len(low):
-            rows.append((float(low.min()), rg, bt))
+            rows.append((float(low.min()), int(pk), bt))
     rows.sort()
     assert rows[0][0] < rows[1][0] - 1, rows[:3]
     ans = f"{rows[0][1]} · {rows[0][2]}"
-    decoys = [f"{x[1]} · {x[2]}" for x in rows[1:]]
-    decoys = list(dict.fromkeys(d for d in decoys if d != ans))[:3]
-    q.append(q_choice(5, f"박스차트(Y={C('env_score')}, X={C('region')}, Hue={C('building_type')})에서 아래쪽 이상치 중 <b>가장 작은 값</b>을 가진 매물의 지역과 건물 유형은?",
+    decoys = list(dict.fromkeys(f"{x[1]} · {x[2]}" for x in rows[1:] if f"{x[1]} · {x[2]}" != ans))[:3]
+    q.append(q_choice(5, f"{C('parking_cnt')}(주차 대수)를 기준으로 {C('env_score')}(주변 환경 점수)의 분포를 박스차트(Y={C('env_score')}, X={C('parking_cnt')}, Hue={C('building_type')})로 비교했다. "
+                         f"<b>가장 작은 이상치</b>를 보이는 매물의 parking_cnt 값과 building_type은?",
                       [ans] + decoys, ans, "데이터 시각화",
-                      explain=f"맨 아래 점은 {rows[0][1]} × {rows[0][2]} 상자의 env_score = {rows[0][0]:g}. 그다음 낮은 이상치: "
+                      explain=f"맨 아래 점은 parking_cnt={rows[0][1]} × {rows[0][2]} 상자의 env_score = {rows[0][0]:g}. 그다음 낮은 이상치: "
                               + ", ".join(f"{x[1]}·{x[2]} {x[0]:g}" for x in rows[1:4]) + ".",
-                      steps=st_box(FILE, "env_score", "region", "building_type", item="min") + ["가장 아래에 찍힌 점의 툴팁에서 그룹 확인"]))
+                      steps=st_box(FILE, "env_score", "parking_cnt", "building_type", item="min") + ["가장 아래에 찍힌 점의 툴팁에서 그룹 확인"]))
     # 11 constant 대체 → N 비율
     p2 = pyops.apply_ops(df, OPS[:2])
     tops = {x[0]: x for x in pyops.top5(p2["near_subway_IM"])}
     n0 = int((df["near_subway"] == "N").sum())
-    q.append(q_num(5, f"데이터 가공에서 아래처럼 처리했다. 새로 생긴 {C('near_subway_IM')}에서 <b>N의 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+    q.append(q_num(5, f"9번에 이어 데이터 가공에서 아래처럼 처리했다. 새로 생긴 {C('near_subway_IM')}에서 <b>N의 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
                    tops["N"][2], 2, "데이터 가공", bullets=[op_line(o) for o in OPS[:2]],
                    explain=f"결측 {miss['near_subway']}개가 모두 N으로 채워진다: ({n0} + {miss['near_subway']}) / {len(df)} × 100 ≈ {tops['N'][2]:.4f}%. "
                            f"원본 near_subway의 N 비율({n0 / len(df) * 100:.2f}%)과 다르다.",
@@ -194,7 +193,7 @@ def questions(c):
     # 13 누적 컬럼 수 (10)
     q.append(q_num(10, f"이어서 아래 작업을 하고 [가공데이터 저장]했다. 저장된 {C(fp)}의 <b>전체 컬럼 수</b>는? (앞 문항의 가공 결과를 모두 포함)",
                    len(proc.columns), 0, "데이터 가공", bullets=[op_line(o) for o in OPS[3:]],
-                   explain=f"원본 {len(df.columns)}개 → supply_area_m2 삭제 −1 → near_subway_IM·env_score_IM +2 → floor 삭제 −1 → "
+                   explain=f"원본 {len(df.columns)}개 → area_m2 삭제 −1 → near_subway_IM·env_score_IM +2 → floor 삭제 −1 → "
                            f"building_type 원-핫 +{len(OH)} → building_type 삭제 −1 = {len(proc.columns)}개. "
                            f"(원본 컬럼은 _IM이 생겨도 남아 있으므로 빼지 않는다)",
                    steps=st_proc(FILE, OPS) + [f"기초정보분석 → {C(fp)}의 <b>num_of_var</b>"]))
@@ -204,13 +203,12 @@ def questions(c):
     bst = best(rws, "RMSE", lower=True)
     mae_b = best(rws, "MAE", lower=True)
     bl = ml_bullets(t, fp)
-    bl[2] = bl[2].replace("(나머지", f"({C('parking_cnt')}는 결측을 처리하지 않았으므로 제외, 나머지")
     q.append(q_choice(10, "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>RMSE</b>가 가장 좋은 모델은?",
                       [x["model"] for x in rws], bst["model"], "머신러닝", bullets=bl,
                       explain="RMSE는 오차 지표라 <b>작을수록</b> 좋다. RMSE: " + ", ".join(f"{x['model']} {x['metrics']['RMSE']:.4f}" for x in rws)
                               + f". 기본 정렬은 MAE(1위 {mae_b['model']})이고, 학습 데이터 비율 0.75·교차 검증 kfold를 지시대로 바꿔야 같은 결과가 나온다. "
-                              "결측이 남은 parking_cnt를 넣으면 학습이 되지 않는다.",
-                      steps=st_ml(fp, OUT, "RMSE") + ["학습 데이터 비율 <b>0.75</b>, 교차 검증 유형 kfold, fold 수 <b>5</b>"]))
+                              "결측 원본(env_score, near_subway)을 넣으면 학습이 되지 않는다.",
+                      steps=st_ml(fp, OUT, "RMSE") + ["학습 데이터 비율 <b>0.75</b>"]))
     # 15 DL loss (10)
     loss = dl["metrics"]["loss"]
     q.append(q_num(10, "가공 데이터로 아래 조건의 딥러닝 학습을 했다. 결과 리포트의 <b>loss</b> 값을 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",

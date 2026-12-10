@@ -2,7 +2,7 @@
   "process_ops": [
     {
       "type": "drop",
-      "col": "supply_area_m2"
+      "col": "area_m2"
     },
     {
       "type": "impute",
@@ -34,8 +34,8 @@
     "dtype": "Numeric",
     "inputs": [
       "region",
-      "area_m2",
       "build_year",
+      "parking_cnt",
       "env_score_IM",
       "near_subway_IM",
       "building_type_단독주택",
@@ -45,17 +45,22 @@
     ],
     "ratio": 0.75,
     "cv": "kfold",
-    "folds": 5,
+    "folds": 10,
     "imbalance": "없음",
-    "outlier": "포함"
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "dt",
+      "rf"
+    ]
   },
   "dl": {
     "out": "monthly_rent_10k",
     "outType": "Numerical",
     "inputs": [
       "region",
-      "area_m2",
       "build_year",
+      "parking_cnt",
       "env_score_IM",
       "near_subway_IM",
       "building_type_단독주택",
@@ -71,8 +76,8 @@
     },
     "encoders": {
       "region": "sparse",
-      "area_m2": "passthrough",
       "build_year": "passthrough",
+      "parking_cnt": "passthrough",
       "env_score_IM": "passthrough",
       "near_subway_IM": "sparse",
       "building_type_단독주택": "passthrough",

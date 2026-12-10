@@ -7,7 +7,7 @@ from .base import (C, inject_missing, process_bullets, ml_bullets, dl_bullets, p
                    st_ml, st_dl, st_use)
 
 INFO = {"label": "교재 A · 1회", "group": "교재 실전형 A · basic-mock",
-        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회 = basic-mock 1회 유형 재구성 · 데이터와 문장은 자체 제작"}
+        "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 1회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작"}
 FILE = "work_life_wellbeing.csv"
 OUT = "burnout_risk"
 META = {
@@ -37,7 +37,7 @@ SIM = {"age": 35, "income_IM": 72000, "work_hours_per_week": 56, "exercise_hours
 TRAIN = {
     "process_ops": OPS,
     "ml": {"out": OUT, "dtype": "Categorical", "inputs": INPUTS, "ratio": 0.7, "cv": "stratifiedkfold", "folds": 2,
-           "imbalance": "없음", "outlier": "포함"},
+           "imbalance": "없음", "outlier": "포함", "models": ["lr", "rf", "lightgbm"]},
     "dl": {"out": OUT, "outType": "Category", "inputs": INPUTS,
            "outCfg": {"activation": "softmax", "fcLayers": 1, "fcSize": 128, "dropout": 0.2},
            "encoders": {c: ("sparse" if c in CATS else "passthrough") for c in INPUTS},
@@ -116,13 +116,15 @@ def questions(c):
                    steps=st_box(fp, "wellbeing_index", "diet_type_IM", item="q3")))
     q.append(hist_q(5, proc["income_IM"], f"가공 데이터의 분포차트에서 {C('income_IM')}의 <b>건수가 가장 많은 구간</b>은?", "데이터 시각화",
                     steps=st_dist(fp, "income_IM")))
-    g = proc.loc[proc["education_level"] == "master", "productivity_score"]
+    g = proc.loc[proc["age"] == 43, "productivity_score"]
     b = pyops.box_stats(g)
     fence = b["q3"] + 1.5 * (b["q3"] - b["q1"])
-    qq = q_num(10, f"가공 데이터로 박스차트(X={C('education_level')}, Y={C('productivity_score')})를 그렸다. <b>master</b> 그룹에서 위쪽 이상치 기준값 <b>Q3 + 1.5×IQR</b>을 계산하여 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+    qq = q_num(10, f"가공 데이터로 박스차트(X={C('age')}, Y={C('productivity_score')})를 그렸다. 나이가 <b>43세</b>인 직원들의 업무 생산성 점수가 "
+                   f"IQR 기준 위쪽 이상치로 판단되는 기준값 <b>Q3 + 1.5×IQR</b>을 계산하여 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
                fence, 2, "데이터 시각화",
-               explain=f"master 상자의 q1 ≈ {b['q1']:.4f}, q3 ≈ {b['q3']:.4f} → IQR = {b['q3'] - b['q1']:.4f} → Q3+1.5×IQR ≈ {fence:.4f}. 차트의 upper fence({b['upperfence']:.2f})는 이 기준 이하인 실제 최댓값이라 다르다.",
-               steps=st_box(fp, "productivity_score", "education_level", item="q1, q3") + ["Q3 + 1.5 × (Q3 − Q1) 계산"])
+               explain=f"X축 age=43 상자({len(g)}명)의 q1 ≈ {b['q1']:.4f}, q3 ≈ {b['q3']:.4f} → IQR = {b['q3'] - b['q1']:.4f} → Q3+1.5×IQR ≈ {fence:.4f}. "
+                       f"차트의 upper fence({b['upperfence']:.2f})는 이 기준 이하인 실제 최댓값이라 다르다.",
+               steps=st_box(fp, "productivity_score", "age", item="q1, q3") + ["X축에서 43 위치의 상자에 마우스를 올려 q1·q3 확인", "Q3 + 1.5 × (Q3 − Q1) 계산"])
     qq["tol"] = 0.02
     q.append(qq)
     picks = ["lr", "rf", "lightgbm"]

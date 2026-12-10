@@ -11,14 +11,18 @@ import pyops  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "tests" / "fixtures"
 
+OPS_ROUND = 3  # 가공 연산 픽스처에 쓰는 회차 데이터
 OPS = [
-    {"type": "impute", "col": "torque_nm", "strategy": "mean"},
-    {"type": "impute", "col": "vibration_mm_s", "strategy": "median"},
-    {"type": "impute", "col": "machine_type", "strategy": "most_frequent"},
-    {"type": "scale", "col": "spindle_rpm", "method": "minmax"},
-    {"type": "scale", "col": "air_temp_c", "method": "standard"},
-    {"type": "quantile", "col": "coolant_level", "n_quantiles": 10},
-    {"type": "encode", "col": "shift", "method": "ordinal"},
+    {"type": "impute", "col": "income", "strategy": "mean"},
+    {"type": "impute", "col": "stress_level", "strategy": "median"},
+    {"type": "impute", "col": "diet_type", "strategy": "most_frequent"},
+    {"type": "scale", "col": "work_hours_per_week", "method": "minmax"},
+    {"type": "scale", "col": "sleep_hours_per_night", "method": "standard"},
+    {"type": "quantile", "col": "daily_screen_time", "n_quantiles": 10},
+    {"type": "encode", "col": "city_type", "method": "ordinal"},
+    {"type": "numeric", "col": "work_hours_per_week", "strategy": "sqrt"},
+    {"type": "kbins", "col": "age", "strategy": "uniform", "n_bins": 10},
+    {"type": "kbins", "col": "work_hours_per_week", "strategy": "quantile", "n_bins": 5},
 ]
 
 
@@ -48,17 +52,20 @@ def main():
                "stats": {c: pyops.col_stats(proc[c]) for c in proc.columns},
                "box": {c: pyops.box_stats(proc[c]) for c in pnum if proc[c].notna().any()}}
         (OUT / f"round{n}_proc.json").write_text(json.dumps(clean(pfx), ensure_ascii=False), encoding="utf-8")
-    df = pd.read_csv(ROOT / "rounds" / "round1" / "data.csv")
+    df = pd.read_csv(ROOT / "rounds" / f"round{OPS_ROUND}" / "data.csv")
     ops = []
     for op in OPS:
         out = pyops.apply_op(df, op)
         new = [c for c in out.columns if c not in df.columns]
         ops.append({"op": op, "new": new,
                     "values": {c: out[c].head(40).tolist() for c in new}})
-    for f in ({"type": "filter", "col": "torque_nm", "method": "missing"},
-              {"type": "filter", "col": "vibration_mm_s", "method": "iqr"}):
+    for f in ({"type": "filter", "col": "income", "method": "missing"},
+              {"type": "filter", "col": "wellbeing_index", "method": "iqr"},
+              {"type": "filter", "col": "wellbeing_index", "method": "iqr", "mult": 3},
+              {"type": "filter", "col": "work_hours_per_week", "method": "percentile", "lower": 0.05, "upper": 0.95},
+              {"type": "filter", "col": "income", "method": "percentile", "lower": 0.01, "upper": 0.99}):
         ops.append({"op": f, "rows": len(pyops.apply_op(df, f))})
-    (OUT / "round1_ops.json").write_text(json.dumps(clean(ops), ensure_ascii=False), encoding="utf-8")
+    (OUT / "ops.json").write_text(json.dumps(clean(ops), ensure_ascii=False), encoding="utf-8")
     print("fixtures written")
 
 

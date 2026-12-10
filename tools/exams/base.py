@@ -37,7 +37,17 @@ def ml_bullets(t, fname):
             f"Output 컬럼: {C(m['out'])} · 데이터 유형 <b>{m['dtype']}</b>",
             "Input 컬럼: " + ", ".join(C(c) for c in m["inputs"]) + " (나머지 컬럼은 제외 컬럼으로 이동)",
             f"학습 데이터 비율 <b>{m['ratio']}</b> · 교차 검증 유형 <b>{m['cv']}</b> · 교차 검증 fold 수 <b>{m['folds']}</b>",
-            f"타겟 데이터 불균형 처리 <b>{m['imbalance']}</b> · 이상치 제외 여부 <b>{m['outlier']}</b> · ML 모델 5개 모두 선택 · 그 외 기본값"]
+            f"타겟 데이터 불균형 처리 <b>{m['imbalance']}</b> · 이상치 제외 여부 <b>{m['outlier']}</b>"
+            + (f" · 이상치 제외 범위 <b>{m.get('outlierPct', 0.01):g}</b>" if m["outlier"] == "제외" else ""),
+            "ML 모델 선택: " + ", ".join(f"<b>{ML_NAMES[m['dtype']][k]}</b>" for k in m.get("models", ML_ORDER))
+            + " (이 모델들만 선택) · 그 외 기본값"]
+
+
+ML_ORDER = ["lr", "knn", "dt", "rf", "lightgbm"]
+ML_NAMES = {"Categorical": {"lr": "Logistic Regression", "knn": "K Nearest Neighbor", "dt": "Decision Tree",
+                            "rf": "Random Forest", "lightgbm": "Light Gradient Boosting Machine"},
+            "Numeric": {"lr": "Linear Regression", "knn": "K Neighbors Regressor", "dt": "Decision Tree Regressor",
+                        "rf": "Random Forest Regressor", "lightgbm": "Light Gradient Boosting Machine"}}
 
 
 def dl_bullets(t, fname):
@@ -61,10 +71,19 @@ def op_line(o):
         return f"{c} → Scale 조정(basic_scaler) · strategy <b>{'Min-Max Scaler' if o['method'] == 'minmax' else 'Standard Scaler'}</b> → [보기] → [적용]"
     if t == "quantile":
         return f"{c} → 데이터 변환 <b>quantile_transformer</b> · n_quantiles <b>{o.get('n_quantiles', 10)}</b> → [보기] → [적용]"
+    if t == "numeric":
+        return f"{c} → 데이터 변환 <b>numeric_transformer</b> · strategy <b>Square Root</b> → [보기] → [적용]"
+    if t == "kbins":
+        return f"{c} → 데이터 변환 <b>kbins_discretizer</b> · strategy <b>{o['strategy']}</b> · n_bins <b>{o['n_bins']}</b> → [보기] → [적용]"
     if t == "encode":
         return f"{c} → 데이터 변환 <b>{'ordinal_encoder' if o['method'] == 'ordinal' else 'onehot_encoder'}</b> → [보기] → [적용]"
     if t == "filter":
-        return f"{c} → 데이터 필터링 <b>{'missing_filter' if o['method'] == 'missing' else 'iqr_filter'}</b> → [보기] → [적용]"
+        if o["method"] == "missing":
+            return f"{c} → 데이터 필터링 <b>missing_filter</b> → [보기] → [적용]"
+        if o["method"] == "percentile":
+            return (f"{c} → 데이터 필터링 <b>percentile_filter</b> · lower_limit <b>{o.get('lower', 0.01):g}</b>"
+                    f" · upper_limit <b>{o.get('upper', 0.99):g}</b> → [보기] → [적용]")
+        return f"{c} → 데이터 필터링 <b>iqr_filter</b> · multiplier <b>{o.get('mult', 1.5):g}</b> → [보기] → [적용]"
     if t == "drop":
         return f"{c} 컬럼 삭제"
     raise ValueError(t)
@@ -237,7 +256,7 @@ def st_proc(fname, ops):
 
 def st_ml(fname, out, metric):
     return [f"AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 {C(fname)}", f"Output 컬럼 {C(out)}, 결측 원본 컬럼은 제외(→ _IM 사용)",
-            "데이터 유형·교차 검증 설정 확인 → [학습 시작]", f"결과 표 정렬 기준을 <b>{metric}</b>로 바꿔 1위 확인"]
+            "데이터 유형·교차 검증 설정 확인", "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]", f"결과 표 정렬 기준을 <b>{metric}</b>로 바꿔 1위 확인"]
 
 
 def st_dl(fname, out, extra):

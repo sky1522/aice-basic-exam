@@ -125,10 +125,10 @@
   {
    "points": 5,
    "type": "number",
-   "text": "박스차트(Y=<code>term_months</code>, X=<code>job_type</code>)에서 <b>사무직</b> 집단의 이상치(점)는 몇 개인가? (없으면 0)",
-   "answer": 0,
+   "text": "박스차트(Y=<code>term_months</code>, X=<code>job_type</code>)에서 <b>사무직</b> 집단의 이상치(Outlier)는 모두 몇 개인가?",
+   "answer": 4,
    "area": "데이터 시각화",
-   "explain": "사무직: q1 24, q3 48 → 경계 [-12, 84] 안에 12~60개월이 모두 들어가 이상치가 0개다. 직업별 이상치 수: 무직 17, 사무직 0, 생산직 0, 자영업 137, 전문직 0 — 다른 집단의 점을 세지 않도록 주의.",
+   "explain": "사무직: q1 24, q3 48 → IQR 24, 경계 [-12, 84]. upper fence보다 큰 장기 대출(90·96·108·120개월)이 점으로 따로 찍혀 4개다. 72·84개월은 경계 안이라 이상치가 아니다. 직업별 이상치 수: 무직 17, 사무직 4, 생산직 0, 자영업 137, 전문직 0 — 다른 집단의 점을 세지 않도록 주의.",
    "tol": 0,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>loan_delinquency.csv</code>",
@@ -196,43 +196,36 @@
   {
    "points": 10,
    "type": "number",
-   "text": "이어서 <code>employment_years_IM</code>에 <b>iqr_filter</b>(multiplier 1.5)를 적용했다. 필터 후 <code>employment_years_IM</code>의 <b>중앙값</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 8.35,
+   "text": "이어서 전처리로 생성된 <code>employment_years_IM</code>의 이상치를 아래 조건의 <b>percentile_filter</b>로 제거했다. 필터 후 <code>employment_years_IM</code>의 <b>중앙값</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 8.8,
    "area": "데이터 가공",
-   "explain": "IQR 경계 [-6.45, 24.35] 밖의 202행이 지워져 6798행이 남는다. 오른쪽 꼬리(오래 근속한 고객)가 잘려 median이 8.5 → 8.35로 바뀐다.",
+   "explain": "하위 5% 값 0.70 미만, 상위 1% 값 30.00 초과인 392행이 지워져 6608행이 남는다. 아래쪽을 더 많이(5%) 자르므로 median이 8.5 → 8.8로 올라간다.",
    "tol": 0.00501,
    "bullets": [
-    "<code>employment_years_IM</code> → 데이터 필터링 <b>iqr_filter</b> → [보기] → [적용]"
+    "<code>employment_years_IM</code> → 데이터 필터링 <b>percentile_filter</b> · lower_limit <b>0.05</b> · upper_limit <b>0.99</b> → [보기] → [적용]"
    ],
    "steps": [
-    "<code>employment_years_IM</code> → 데이터 필터링 <b>iqr_filter</b> → [보기] → [적용]",
+    "<code>employment_years_IM</code> → 데이터 필터링 <b>percentile_filter</b> · lower_limit <b>0.05</b> · upper_limit <b>0.99</b> → [보기] → [적용]",
     "기초정보분석 → <code>employment_years_IM</code>의 median"
    ],
    "id": "q12"
   },
   {
    "points": 5,
-   "type": "choice",
-   "text": "이어서 <code>credit_score_IM</code>에 <b>Min-Max Scaler</b>를 적용하고 [가공데이터 저장]했다. 가공 데이터의 분포차트에서 <code>credit_score_IM_MS</code>의 <b>건수가 가장 많은 구간</b>은?",
-   "answer": 2,
+   "type": "number",
+   "text": "이어서 <code>credit_score_IM</code>에 아래 조건으로 데이터 변환을 하고 [가공데이터 저장]했다. 새로 생긴 <code>credit_score_IM_KD2</code>에서 데이터 샘플보기에서 인덱스 컬럼을 표시했을 때 <b>인덱스 번호가 7인 행</b>의 값을 쓰시오. (인덱스는 0부터 시작)",
+   "answer": 4,
    "area": "데이터 가공",
-   "explain": "분포차트 구간 폭은 0.025. 가장 높은 막대(1위)는 0.6 이상 0.625 미만 (438건).",
-   "choices": [
-    "0.575 이상 0.6 미만",
-    "0.6 이상 0.625 미만",
-    "0.625 이상 0.65 미만",
-    "0.65 이상 0.675 미만"
-   ],
+   "explain": "uniform 전략은 최솟값 415 ~ 최댓값 900를 폭 48.5인 10개 구간으로 똑같이 나누고, 각 값을 구간 번호(0~9)로 바꾼다. index 7 행의 credit_score_IM = 613 → 4번 구간. 인덱스는 0부터 센다(8번째 행).",
+   "tol": 0,
    "steps": [
-    "<code>credit_score_IM</code> → Scale 조정(basic_scaler) · strategy <b>Min-Max Scaler</b> → [보기] → [적용]",
+    "<code>credit_score_IM</code> → 데이터 변환 <b>kbins_discretizer</b> · strategy <b>uniform</b> · n_bins <b>10</b> → [보기] → [적용]",
     "<b>[가공데이터 저장]</b> → <code>loan_delinquency_processed.csv</code>",
-    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>loan_delinquency_processed.csv</code>",
-    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
-    "X 컬럼 <code>credit_score_IM_MS</code> → [분석하기]",
-    "막대에 마우스를 올려 구간과 count 확인"
+    "데이터 분석 › 데이터 샘플보기 → <code>loan_delinquency_processed.csv</code>, <b>인덱스 컬럼 표시</b> 체크 → [분석하기]",
+    "index 7 행의 credit_score_IM_KD2 값 확인"
    ],
    "bullets": [
-    "<code>credit_score_IM</code> → Scale 조정(basic_scaler) · strategy <b>Min-Max Scaler</b> → [보기] → [적용]"
+    "<code>credit_score_IM</code> → 데이터 변환 <b>kbins_discretizer</b> · strategy <b>uniform</b> · n_bins <b>10</b> → [보기] → [적용]"
    ],
    "id": "q13"
   },
@@ -242,7 +235,7 @@
    "text": "가공 데이터(<code>loan_delinquency_processed.csv</code>)로 아래 조건의 머신러닝 학습을 했다. 다음 세 모델 중 <b>정밀도(Prec.) 평균</b>이 가장 높은 모델은?",
    "answer": 1,
    "area": "머신러닝",
-   "explain": "<code>delinquent_90d</code>는 0/1 정수 → 데이터 유형을 Categorical로 바꾼다. 결측 원본 3개와 스케일 전 credit_score_IM은 제외한다. Prec.: K Neighbors Classifier 0.7885, Random Forest Classifier 0.8731, Light Gradient Boosting Machine 0.8669, Accuracy: K Neighbors Classifier 0.8363, Random Forest Classifier 0.8852, Light Gradient Boosting Machine 0.8794. 기본 정렬(Accuracy)과 관계없이 Prec. 열을 직접 비교한다.",
+   "explain": "<code>delinquent_90d</code>는 0/1 정수 → 데이터 유형을 Categorical로 바꾼다. 결측 원본 3개와 변환 전 credit_score_IM은 제외한다. Prec.: K Neighbors Classifier 0.8000, Random Forest Classifier 0.8695, Light Gradient Boosting Machine 0.8633, Accuracy: K Neighbors Classifier 0.8532, Random Forest Classifier 0.8843, Light Gradient Boosting Machine 0.8804. 기본 정렬(Accuracy)과 관계없이 Prec. 열을 직접 비교한다.",
    "choices": [
     "Random Forest Classifier",
     "Light Gradient Boosting Machine",
@@ -251,16 +244,17 @@
    "bullets": [
     "작업 데이터: <code>loan_delinquency_processed.csv</code>",
     "Output 컬럼: <code>delinquent_90d</code> · 데이터 유형 <b>Categorical</b>",
-    "Input 컬럼: <code>age</code>, <code>job_type</code>, <code>housing_type</code>, <code>monthly_income_10k_IM</code>, <code>employment_years_IM</code>, <code>credit_score_IM_MS</code>, <code>existing_loan_cnt</code>, <code>dti_pct</code>, <code>avg_utilization_pct</code>, <code>loan_purpose</code>, <code>loan_amount_10k</code>, <code>interest_rate_pct</code>, <code>term_months</code>, <code>late_payments_12m</code> (나머지 컬럼은 제외 컬럼으로 이동)",
-    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>stratifiedkfold</b> · 교차 검증 fold 수 <b>5</b>",
-    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b> · ML 모델 5개 모두 선택 · 그 외 기본값"
+    "Input 컬럼: <code>age</code>, <code>job_type</code>, <code>housing_type</code>, <code>monthly_income_10k_IM</code>, <code>employment_years_IM</code>, <code>credit_score_IM_KD2</code>, <code>existing_loan_cnt</code>, <code>dti_pct</code>, <code>avg_utilization_pct</code>, <code>loan_purpose</code>, <code>loan_amount_10k</code>, <code>interest_rate_pct</code>, <code>term_months</code>, <code>late_payments_12m</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>stratifiedkfold</b> · 교차 검증 fold 수 <b>10</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b>",
+    "ML 모델 선택: <b>K Nearest Neighbor</b>, <b>Random Forest</b>, <b>Light Gradient Boosting Machine</b> (이 모델들만 선택) · 그 외 기본값"
    ],
    "steps": [
     "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>loan_delinquency_processed.csv</code>",
     "Output 컬럼 <code>delinquent_90d</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
-    "데이터 유형·교차 검증 설정 확인 → [학습 시작]",
-    "결과 표 정렬 기준을 <b>Prec.</b>로 바꿔 1위 확인",
-    "교차 검증 fold 수 <b>5</b>"
+    "데이터 유형·교차 검증 설정 확인",
+    "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]",
+    "결과 표 정렬 기준을 <b>Prec.</b>로 바꿔 1위 확인"
    ],
    "id": "q14"
   },
@@ -270,7 +264,7 @@
    "text": "가공 데이터로 아래 조건의 딥러닝 학습을 하고 [모델 저장]한 뒤, 아래 고객을 시뮬레이션했을 때 예측 결과는?",
    "answer": 2,
    "area": "AI 모델 활용",
-   "explain": "시뮬레이션 결과 <code>delinquent_90d_predictions</code> = 0 (확률 0.80). Output 데이터 유형 Category, <b>Output 컬럼의 활성함수</b> sigmoid, Learning Rate 0.005로 바꾼다. credit_score_IM_MS 칸에는 0~1로 스케일된 값을 넣는다.",
+   "explain": "시뮬레이션 결과 <code>delinquent_90d_predictions</code> = 0 (확률 0.70). Output 데이터 유형 Category, <b>Output 컬럼의 활성함수</b> sigmoid, Learning Rate 0.005로 바꾼다. credit_score_IM_KD2 칸에는 구간 번호(0~9)를 넣는다.",
    "choices": [
     "연체 (1)",
     "정상 (0)"
@@ -278,10 +272,10 @@
    "bullets": [
     "작업 데이터: <code>loan_delinquency_processed.csv</code>",
     "Output 컬럼: <code>delinquent_90d</code> · 데이터 유형 <b>Category</b> · 활성함수 <b>sigmoid</b> · FC 레이어 수 <b>3</b> · FC 레이어 크기 <b>128</b> · 드롭아웃 <b>0.2</b>",
-    "Input 컬럼: <code>age</code>, <code>job_type</code>, <code>housing_type</code>, <code>monthly_income_10k_IM</code>, <code>employment_years_IM</code>, <code>credit_score_IM_MS</code>, <code>existing_loan_cnt</code>, <code>dti_pct</code>, <code>avg_utilization_pct</code>, <code>loan_purpose</code>, <code>loan_amount_10k</code>, <code>interest_rate_pct</code>, <code>term_months</code>, <code>late_payments_12m</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "Input 컬럼: <code>age</code>, <code>job_type</code>, <code>housing_type</code>, <code>monthly_income_10k_IM</code>, <code>employment_years_IM</code>, <code>credit_score_IM_KD2</code>, <code>existing_loan_cnt</code>, <code>dti_pct</code>, <code>avg_utilization_pct</code>, <code>loan_purpose</code>, <code>loan_amount_10k</code>, <code>interest_rate_pct</code>, <code>term_months</code>, <code>late_payments_12m</code> (나머지 컬럼은 제외 컬럼으로 이동)",
     "인코더 선택: <code>job_type</code>=sparse, <code>housing_type</code>=sparse, <code>loan_purpose</code>=sparse (그 외 Input 컬럼은 기본값)",
     "Epochs <b>15</b> · Batch Size <b>128</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.005</b> · 교차 검증 fold 수 <b>1</b>",
-    "시뮬레이션 입력: <code>age</code>=32, <code>job_type</code>=전문직, <code>housing_type</code>=전세, <code>monthly_income_10k_IM</code>=312, <code>employment_years_IM</code>=3.2, <code>credit_score_IM_MS</code>=0.45, <code>existing_loan_cnt</code>=2, <code>dti_pct</code>=42.65, <code>avg_utilization_pct</code>=55.76, <code>loan_purpose</code>=주택, <code>loan_amount_10k</code>=781, <code>interest_rate_pct</code>=11.83, <code>term_months</code>=36, <code>late_payments_12m</code>=1"
+    "시뮬레이션 입력: <code>age</code>=32, <code>job_type</code>=전문직, <code>housing_type</code>=전세, <code>monthly_income_10k_IM</code>=312, <code>employment_years_IM</code>=3.2, <code>credit_score_IM_KD2</code>=4, <code>existing_loan_cnt</code>=2, <code>dti_pct</code>=42.65, <code>avg_utilization_pct</code>=55.76, <code>loan_purpose</code>=주택, <code>loan_amount_10k</code>=781, <code>interest_rate_pct</code>=11.83, <code>term_months</code>=36, <code>late_payments_12m</code>=1"
    ],
    "steps": [
     "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>loan_delinquency_processed.csv</code>",
