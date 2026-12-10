@@ -104,7 +104,7 @@ def questions(c):
     opts = ["vibration_mm_s", "defect_rate_pct", "pressure_kpa", "machine_type"]
     pos = max(opts[:3], key=lambda x: corr[x])
     assert pos == "vibration_mm_s" and corr.drop(pos).max() < corr[pos] - 0.15, corr
-    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 {C('temperature_c')}과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 {C('temperature_c')}과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(pos), "데이터 시각화",
                       explain="temperature_c와의 상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in opts[:3])
                               + ". machine_type은 범주형이라 히트맵에 나타나지 않는다(함정 보기).",

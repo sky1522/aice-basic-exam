@@ -100,7 +100,7 @@ def questions(c):
     top = corr.idxmax()
     assert top == "drama_amount_won" and corr.drop(top).max() < corr[top] - 0.1, corr
     opts = ["comedy_amount_won", "drama_amount_won", "total_purchase_cnt", "region"]
-    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 타깃 {C(OUT)}와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 타깃 {C(OUT)}와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(top), "데이터 시각화",
                       explain="상관계수: " + ", ".join(f"{k} {corr[k]:+.3f}" for k in corr.index) + f". {C('region')}은 문자형이라 히트맵에 없다.",
                       steps=st_heat(FILE)))

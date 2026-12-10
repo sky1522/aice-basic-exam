@@ -69,7 +69,7 @@
   {
    "points": 10,
    "type": "choice",
-   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>total_purchase_cnt</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 <code>total_purchase_cnt</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
    "answer": 2,
    "area": "데이터 시각화",
    "explain": "상관계수: age +0.027, monthly_income_10k +0.035, membership_months +0.802, drama_amount_won +0.237, comedy_amount_won +0.209, high_value +0.581. 자기 자신(1.0)은 제외한다. <code>customer_type</code>은 문자형(범주형)이라 히트맵에 나오지 않는다.",

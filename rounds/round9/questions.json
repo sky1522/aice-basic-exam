@@ -63,7 +63,7 @@
   {
    "points": 10,
    "type": "choice",
-   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 타깃 <code>total_spend_10k</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 타깃 <code>total_spend_10k</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
    "answer": 2,
    "area": "데이터 시각화",
    "explain": "상관계수: age +0.028, monthly_income_10k +0.102, membership_months +0.197, total_purchase_cnt +0.322, drama_amount_won +0.915, comedy_amount_won +0.355. <code>region</code>은 문자형이라 히트맵에 없다.",

@@ -117,7 +117,7 @@ def questions(c):
     opts = ["area_m2", "build_year", "parking_cnt", "region"]
     top = corr.idxmax()
     assert top == "area_m2" and corr.drop(top).max() < corr[top] - 0.03, corr
-    q.append(q_choice(5, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 {C(OUT)}와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+    q.append(q_choice(5, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 {C(OUT)}와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(top), "데이터 시각화",
                       explain=f"{OUT}과의 상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in corr.sort_values(ascending=False).index)
                               + ". region은 범주형이라 히트맵에 없다.", steps=st_heat(FILE)))

@@ -70,7 +70,7 @@
   {
    "points": 5,
    "type": "choice",
-   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>monthly_rent_10k</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 <code>monthly_rent_10k</code>와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
    "answer": 2,
    "area": "데이터 시각화",
    "explain": "monthly_rent_10k과의 상관계수: area_m2 +0.771, parking_cnt +0.251, build_year +0.208, env_score +0.081, floor +0.069. region은 범주형이라 히트맵에 없다.",

@@ -137,7 +137,7 @@ def questions(c):
     opts = ["interest_rate_pct", "late_payments_12m", "avg_utilization_pct", "job_type"]
     neg = corr.idxmin()
     assert neg == "interest_rate_pct" and corr.drop(neg).min() > corr[neg] + 0.3, corr
-    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 {C('credit_score')}와 <b>음(−)의 상관관계가 가장 강한</b> 변수는?",
+    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 {C('credit_score')}와 <b>음(−)의 상관관계가 가장 강한</b> 변수는?",
                       [C(o) for o in opts], C(neg), "데이터 시각화",
                       explain="credit_score와의 상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in opts[:3])
                               + f" (양의 최댓값은 {corr.idxmax()} {corr.max():+.3f}). 음(−) 중 절댓값이 가장 큰 것을 고른다. job_type은 범주형이라 히트맵에 없다.",

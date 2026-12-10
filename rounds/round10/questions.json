@@ -65,7 +65,7 @@
   {
    "points": 10,
    "type": "choice",
-   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>temperature_c</code>과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 <code>temperature_c</code>과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
    "answer": 4,
    "area": "데이터 시각화",
    "explain": "temperature_c와의 상관계수: vibration_mm_s +0.760, defect_rate_pct +0.432, pressure_kpa +0.097. machine_type은 범주형이라 히트맵에 나타나지 않는다(함정 보기).",

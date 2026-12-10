@@ -6,6 +6,8 @@ const TYPES = [['scatter', '산점도'], ['heatmap', '히트맵'], ['box', '박�
 const isNum = c => c.dtype !== 'object';
 const hueOk = c => c.dtype === 'int64' || c.dtype === 'object';
 const trim3 = v => (v === null ? '' : String(Number(v.toFixed(3))));
+const RDBU_R = ['rgb(5,48,97)', 'rgb(33,102,172)', 'rgb(67,147,195)', 'rgb(146,197,222)', 'rgb(209,229,240)', 'rgb(247,247,247)',
+  'rgb(253,219,199)', 'rgb(244,165,130)', 'rgb(214,96,77)', 'rgb(178,24,43)', 'rgb(103,0,31)'].map((c, i) => [i / 10, c]);
 
 export function render(el, ctx) {
   const list = names(ctx);
@@ -90,9 +92,18 @@ export function render(el, ctx) {
       const cols = st.hm, m = corrMatrix(D.data, cols);
       const z = cols.map(a => cols.map(b => m[a][b]));
       cc = chartCard('히트맵', { height: Math.max(460, cols.length * 44 + 140) });
-      cc.draw([{ type: 'heatmap', x: cols, y: cols, z, zmin: -1, zmax: 1, colorscale: 'RdBu', reversescale: true,
-        text: z.map(r => r.map(trim3)), texttemplate: '%{text}', textfont: { size: 10 }, hovertemplate: 'x: %{x}<br>y: %{y}<br>color: %{z}<extra></extra>' }],
-      { margin: { l: 130, r: 20, t: 20, b: 120 }, xaxis: { tickangle: -45, gridcolor: 'rgba(0,0,0,0)' }, yaxis: { gridcolor: 'rgba(0,0,0,0)' } });
+      // AIDU와 같은 색: plotly RdBu_r (+1 진한 빨강 · 0 흰색 · −1 진한 파랑)
+      cc.draw([{ type: 'heatmap', x: cols, y: cols, z, zmin: -1, zmax: 1, colorscale: RDBU_R,
+        text: z.map(r => r.map(trim3)), texttemplate: '%{text}', textfont: { size: 11, shadow: 'none' }, xgap: 0, ygap: 0,
+        hovertemplate: 'x: %{x}<br>y: %{y}<br>color: %{z}<extra></extra>' }],
+      { margin: { l: 130, r: 20, t: 20, b: 90 }, xaxis: { gridcolor: 'rgba(0,0,0,0)', showline: false, zeroline: false }, yaxis: { gridcolor: 'rgba(0,0,0,0)', showline: false, zeroline: false } });
+      // 칸이 좁으면(문제 패널을 연 상태 등) 숫자가 겹치지 않게 글자 크기를 칸 폭에 맞춘다
+      const fit = () => {
+        const fl = cc.plotEl._fullLayout; if (!fl || !fl.xaxis) return;
+        const size = Math.max(7, Math.min(11, Math.floor(fl.xaxis._length / cols.length / 4.2)));
+        if (cc.plotEl.data?.[0]?.textfont?.size !== size) window.Plotly.restyle(cc.plotEl, { 'textfont.size': size });
+      };
+      requestAnimationFrame(() => requestAnimationFrame(() => { fit(); cc.plotEl.on?.('plotly_afterplot', fit); }));
     } else if (st.type === 'box') {
       cc = chartCard('박스차트', { height: 480 });
       cc.draw(G.map(([k, idx], gi) => ({

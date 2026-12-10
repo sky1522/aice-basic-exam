@@ -95,7 +95,7 @@ def questions(c):
     opts = ["membership_months", "drama_amount_won", "age", "customer_type"]
     top = corr.idxmax()
     assert top == "membership_months" and corr.drop(top).max() < corr[top] - 0.1, corr
-    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 {C('total_purchase_cnt')}와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 {C('total_purchase_cnt')}와 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(top), "데이터 시각화",
                       explain="상관계수: " + ", ".join(f"{k} {corr[k]:+.3f}" for k in corr.index) + ". 자기 자신(1.0)은 제외한다. "
                               f"{C('customer_type')}은 문자형(범주형)이라 히트맵에 나오지 않는다.",

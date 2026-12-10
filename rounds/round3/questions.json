@@ -64,10 +64,10 @@
   {
    "points": 10,
    "type": "choice",
-   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>stress_level</code>과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 <code>stress_level</code>과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
    "answer": 1,
    "area": "데이터 시각화",
-   "explain": "상관계수: sleep_hours_per_night -0.534, exercise_hours_per_week -0.168, daily_screen_time +0.593, health_score -0.374. 절댓값이 가장 큰 음수를 고르면 오답이다.",
+   "explain": "상관계수: sleep_hours_per_night -0.534, exercise_hours_per_week -0.168, daily_screen_time +0.593, health_score -0.374. 절댓값이 가장 큰 음수를 고르면 오답이다. 히트맵에는 타깃 burnout_risk(0/1 숫자)도 함께 나오며 stress_level과 +0.607로 더 크지만, 보기에 없는 타깃이므로 보기 중에서 고른다.",
    "choices": [
     "<code>daily_screen_time</code>",
     "<code>sleep_hours_per_night</code>",

@@ -89,7 +89,7 @@
   {
    "points": 10,
    "type": "choice",
-   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 <code>credit_score</code>와 <b>음(−)의 상관관계가 가장 강한</b> 변수는?",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 <code>credit_score</code>와 <b>음(−)의 상관관계가 가장 강한</b> 변수는?",
    "answer": 4,
    "area": "데이터 시각화",
    "explain": "credit_score와의 상관계수: interest_rate_pct -0.820, late_payments_12m -0.412, avg_utilization_pct -0.229 (양의 최댓값은 monthly_income_10k +0.301). 음(−) 중 절댓값이 가장 큰 것을 고른다. job_type은 범주형이라 히트맵에 없다.",

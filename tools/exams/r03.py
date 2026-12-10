@@ -94,9 +94,10 @@ def questions(c):
     corr = df[num + ["stress_level"]].corr()["stress_level"].drop("stress_level")
     opts = ["sleep_hours_per_night", "exercise_hours_per_week", "daily_screen_time", "health_score"]
     pos = max(opts, key=lambda x: corr[x])
-    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 {C('stress_level')}과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+    q.append(q_choice(10, f"히트맵(전체 데이터, 수치형 컬럼 전체)에서 보기 중 {C('stress_level')}과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
                       [C(o) for o in opts], C(pos), "데이터 시각화",
-                      explain="상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in opts) + ". 절댓값이 가장 큰 음수를 고르면 오답이다.",
+                      explain="상관계수: " + ", ".join(f"{o} {corr[o]:+.3f}" for o in opts) + ". 절댓값이 가장 큰 음수를 고르면 오답이다. "
+                              f"히트맵에는 타깃 burnout_risk(0/1 숫자)도 함께 나오며 stress_level과 {df['stress_level'].corr(df[OUT]):+.3f}로 더 크지만, 보기에 없는 타깃이므로 보기 중에서 고른다.",
                       steps=st_heat(FILE)))
     b = pyops.box_stats(df.loc[df["city_type"] == "urban", "wellbeing_index"])
     q.append(q_num(5, f"박스차트에서 X 컬럼을 {C('city_type')}, Y 컬럼을 {C('wellbeing_index')}로 놓았을 때 <b>urban</b>의 중앙값(median)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
