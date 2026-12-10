@@ -2,8 +2,8 @@
 import { toDataset } from '../core/csv.js';
 import { applyOp } from '../core/ops.js';
 
-export function createStore(round, meta, rawText) {
-  const KEY = `aicebasic.r${round}.sim`;
+export function createStore(round, meta, rawText, ns = `aicebasic.r${round}`) {
+  const KEY = `${ns}.sim`;
   const raw = toDataset(meta.file, rawText);
   const rawBytes = new Blob([rawText]).size;
   const fresh = () => ({ files: [{ name: meta.file, ops: [] }], imported: [], importedAt: {}, models: [] });

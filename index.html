@@ -16,7 +16,7 @@
       <div class="hp-ic">AI</div>
       <div>
         <div class="hp-t">AICE BASIC 실전 모의고사</div>
-        <div class="hp-s">AIDU 화면을 그대로 옮긴 연습 환경에서 60분 동안 실제 시험처럼 풀고, 제출 후 문항별 해설을 확인합니다.</div>
+        <div class="hp-s">AIDU 화면을 그대로 옮긴 연습 환경입니다. <b>실전 모의고사</b>는 60분 동안 실제 시험처럼 풀고 제출 후 해설을 보며, <b>해설 모드</b>는 처음부터 문항마다 정답·해설·풀이 순서를 보며 공부합니다. 회차는 새 탭에서 열립니다.</div>
       </div>
     </div>
     <form id="gate" class="gate">
@@ -45,6 +45,8 @@
       <li>답안은 입력할 때마다 이 기기에 자동 저장되고, 시간이 끝나면 자동 제출됩니다.</li>
       <li>문제는 화면 오른쪽 <b>[문제]</b> 탭을 눌러 펼치고 닫습니다. 헷갈리는 문제는 ☆로 표시해 두세요.</li>
       <li>제출 후에는 결과표에서 문항을 눌러 <b>해설 보기</b>로 들어가, 해설과 AIDU 풀이 순서를 보면서 같은 화면에서 다시 따라 해 볼 수 있습니다.</li>
+      <li><b>해설 모드</b>는 시간 제한·제출 없이 처음부터 해설을 보며 푸는 공부용입니다. 답을 고르면 바로 채점되고, 오른쪽 위 [해설 숨기기]로 먼저 풀어 본 뒤 펼칠 수도 있습니다. 실전 모의고사 기록과는 따로 저장됩니다.</li>
+      <li>회차는 <b>새 탭</b>에서 열리므로, 이 회차 목록 탭으로 돌아와 다른 회차를 고를 수 있습니다.</li>
       <li>실제 AIDU와 같은 순서로 풀기: 데이터 가져오기 → 분석 → 가공·<b>가공데이터 저장</b> → 학습 → 모델 저장 → 활용.</li>
     </ul>
   </section>
@@ -77,18 +79,28 @@ function draw() {
   $('groups').innerHTML = groups.length ? groups.map(g => `
     <div class="hp-group"><div class="hp-gt">${esc(g.name)}<span>${g.items.length}회</span></div>${NOTE[g.name] ? `<p class="hp-gn">${esc(NOTE[g.name])}</p>` : ''}
       <div class="rnd-grid">${g.items.map(x => { const s = status(x.r); return `
-        <a class="rnd" href="exam.html?r=${x.r}" title="${esc(x.source || '')}">
+        <div class="rnd" title="${esc(x.source || '')}">
           <div class="rnd-h"><span class="rnd-n">${esc(x.label)}</span><span class="rnd-k ${x.task === 'classification' ? 'cls' : 'reg'}">${x.task === 'classification' ? '분류' : '회귀'}</span>
-            <span class="rnd-st ${s.k}">${s.t}</span></div>
+            <span class="rnd-st ${s.k}">${s.k ? s.t : ''}</span></div>
           <div class="rnd-t">${esc(x.title.replace(/\s*\((분류|회귀)\)$/, ''))}</div>
           <div class="rnd-m">${esc(x.file)} · ${Number(x.rows).toLocaleString()}행</div>
-        </a>`; }).join('')}</div></div>`).join('') : '<p class="foot">해당하는 회차가 없습니다.</p>';
+          <div class="rnd-go">
+            <a class="rnd-b exam" href="exam.html?r=${x.r}" target="_blank" rel="noopener">실전 모의고사<small>${s.k === 'done' ? '결과 보기' : s.k === 'ing' ? '이어 풀기' : '60분 · 제출 후 해설'}</small></a>
+            <a class="rnd-b study" href="exam.html?r=${x.r}&mode=study" target="_blank" rel="noopener">해설 모드<small>처음부터 해설 보며 공부</small></a>
+          </div>
+        </div>`; }).join('')}</div></div>`).join('') : '<p class="foot">해당하는 회차가 없습니다.</p>';
 }
 async function open() {
   $('gate').hidden = true; $('rounds').hidden = false; $('rules').hidden = false;
   rounds = await (await fetch('rounds/index.json', { cache: 'no-cache' })).json();
   draw();
 }
+// 회차는 새 탭에서 열린다. 새 탭은 sessionStorage를 물려받지 못하므로 링크를 누르는 순간 짧게 유효한 입장 표시를 남긴다
+const pass = e => { if (e.target.closest('.rnd-b') && sessionStorage.getItem(KEY) === 'ok') localStorage.setItem('aicebasic.entryPass', String(Date.now())); };
+['pointerdown', 'click', 'auxclick', 'contextmenu', 'keydown'].forEach(t => $('groups').addEventListener(t, pass));
+// 새 탭에서 풀고 돌아오면 진행 상태(이어 풀기·결과)를 다시 그린다
+window.addEventListener('focus', () => { if (rounds.length) draw(); });
+window.addEventListener('storage', () => { if (rounds.length) draw(); });
 document.querySelectorAll('.ft').forEach(b => b.onclick = () => {
   document.querySelectorAll('.ft').forEach(x => x.classList.toggle('on', x === b)); filter = b.dataset.f; draw();
 });

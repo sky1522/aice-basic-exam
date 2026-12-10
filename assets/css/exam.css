@@ -114,6 +114,8 @@ html.qd-on .aidu .a-body { margin-right: var(--qdw); }
 .qs-row { display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12.5px; }
 .qs-rk { flex: none; width: 38px; color: var(--sub); font-weight: 700; font-size: 11.5px; padding-top: 1px; }
 .qs-rvv.ans { color: #0f8a51; font-weight: 700; }
+.qs-study { margin-top: 12px; }
+.qs-rv.none { background: var(--bg); color: var(--sub); }
 .qs-exp { background: #f7f8fa; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; line-height: 1.6; word-break: keep-all; }
 .qs-exp ol { margin: 0; padding-left: 20px; } .qs-exp li { margin-bottom: 4px; }
 
@@ -173,7 +175,7 @@ body.result-mode .result { display: block; }
 .hp-gt span { font-weight: 500; color: var(--muted); font-size: 12.5px; }
 .rnd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .rnd { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--text); box-shadow: inset 0 -3px 0 var(--blue); background: #fff; }
-.rnd:hover { border-color: var(--blue-b); background: #fbfdff; }
+.rnd:hover { border-color: var(--blue-b); }
 .rnd-h { display: flex; align-items: center; gap: 8px; }
 .rnd-n { font-weight: 800; font-size: 16px; }
 .rnd-k { font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 1px 7px; } .rnd-k.cls { background: #efe9ff; color: #6b3fd6; } .rnd-k.reg { background: #e5f6ff; color: #0b7ab8; }
@@ -181,6 +183,11 @@ body.result-mode .result { display: block; }
 .rnd-st.done { color: var(--ok); } .rnd-st.ing { color: #b26b00; }
 .rnd-t { font-size: 14.5px; font-weight: 600; line-height: 1.45; }
 .rnd-m { font-size: 12.5px; color: var(--muted); }
+.rnd-go { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.rnd-b { display: flex; flex-direction: column; align-items: center; gap: 1px; border-radius: 6px; padding: 7px 6px; font-size: 13px; font-weight: 700; text-decoration: none; text-align: center; line-height: 1.3; }
+.rnd-b small { font-size: 10.5px; font-weight: 500; opacity: .85; }
+.rnd-b.exam { background: var(--blue); color: #fff; } .rnd-b.exam:hover { background: var(--blue-d); }
+.rnd-b.study { background: var(--blue-l); color: var(--blue); border: 1px solid var(--blue-b); } .rnd-b.study:hover { background: #dcebff; }
 .rules ul { margin: 0; padding-left: 18px; color: var(--sub); font-size: 13.5px; line-height: 1.8; }
 .foot { text-align: center; color: var(--muted); font-size: 12px; }
 
