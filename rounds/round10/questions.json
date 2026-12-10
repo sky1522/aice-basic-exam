@@ -105,7 +105,7 @@
    "text": "박스차트(Y=<code>defect_rate_pct</code>, X=<code>failure</code>)에서 <b>failure=1</b> 상자의 Q3를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
    "answer": 3.01,
    "area": "데이터 시각화",
-   "explain": "failure=1 상자의 q3 ≈ 3.0100 (q1 1.9950, median 2.5300). 상자의 윗변이 Q3이며 upper fence와 다르다.",
+   "explain": "failure=1 상자의 q3 ≈ 3.0100 (q1 1.9925, median 2.5300). 상자의 윗변이 Q3이며 upper fence와 다르다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>manufacturing_process.csv</code>",

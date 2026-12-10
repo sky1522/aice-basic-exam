@@ -30,8 +30,24 @@ def test_reapply_overwrites():
 
 
 def test_box_fence_clamped():
-    b = pyops.box_stats(df()["x"])
-    assert b["upperfence"] == 4.0 and b["max"] == 100.0 and b["lowerfence"] == 1.0
+    s = pd.Series([1.0, 2, 3, 4, 5, 6, 7, 8, 9, 100, np.nan])
+    b = pyops.box_stats(s)
+    assert (b["q1"], b["q3"]) == (3.0, 8.0)
+    assert b["upperfence"] == 9.0 and b["max"] == 100.0 and b["lowerfence"] == 1.0
+
+
+def test_box_quartile_matches_plotly():
+    # Plotly.js Lib.interp: 위치 = p*n - 0.5 (numpy 기본 (n-1)*p 와 다름)
+    b = pyops.box_stats(pd.Series([1.0, 3.0, 4.0, 100.0]))
+    assert (b["q1"], b["median"], b["q3"]) == (2.0, 3.5, 52.0)
+
+
+def test_box_fence_includes_boundary_value():
+    # 수학적으로 Q3+1.5*IQR과 같은 값은 부동소수 오차가 있어도 수염 안에 포함
+    v = pd.Series([0.1 * i for i in range(1, 9)] + [1.6])
+    b = pyops.box_stats(v)
+    fence = b["q3"] + 1.5 * (b["q3"] - b["q1"])
+    assert b["upperfence"] <= fence + 1e-9
 
 
 def test_signature_order():

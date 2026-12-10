@@ -107,9 +107,9 @@
    "points": 5,
    "type": "number",
    "text": "박스차트(X=<code>device_type</code>, Y=<code>monthly_income_10k</code>)에서 <b>Tablet</b> 그룹의 1사분위수(Q1)를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 324.7,
+   "answer": 324.58,
    "area": "데이터 시각화",
-   "explain": "Tablet 상자의 아래쪽 경계 q1 ≈ 324.7000. 수염 끝 lower fence(105.40)와 헷갈리지 않는다.",
+   "explain": "Tablet 상자의 아래쪽 경계 q1 ≈ 324.5750. 수염 끝 lower fence(105.40)와 헷갈리지 않는다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>customer_usage.csv</code>",
@@ -123,9 +123,9 @@
    "points": 5,
    "type": "number",
    "text": "박스차트(X=<code>high_value</code>, Y=<code>membership_months</code>)에서 우수 고객(1) 그룹의 <b>IQR(Q3 − Q1)</b>을 계산하여 쓰시오. (소수점이 있으면 셋째 자리에서 반올림하여 둘째 자리까지)",
-   "answer": 28.5,
+   "answer": 28.75,
    "area": "데이터 시각화",
-   "explain": "1 상자의 q3 55.5 − q1 27 = 28.5. 차트에 IQR이 직접 나오지 않으므로 직접 뺀다.",
+   "explain": "1 상자의 q3 55.75 − q1 27 = 28.75. 차트에 IQR이 직접 나오지 않으므로 직접 뺀다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>customer_usage.csv</code>",

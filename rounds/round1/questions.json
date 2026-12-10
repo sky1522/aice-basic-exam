@@ -60,7 +60,7 @@
    "points": 5,
    "type": "number",
    "text": "전체 데이터로 <code>vibration_mm_s</code>의 박스차트를 그렸을 때 <b>upper fence</b> 값을 차트에 마우스를 올렸을 때 표시되는 그대로(소수 셋째 자리) 쓰시오.",
-   "answer": 5.162,
+   "answer": 5.222,
    "tol": 0.0011,
    "explain": "박스차트에 마우스를 올리면 upper fence가 표시된다. Q3+1.5×IQR 이하인 실제 데이터 중 최댓값이다.",
    "id": "q6"

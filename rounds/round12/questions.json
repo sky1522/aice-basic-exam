@@ -112,7 +112,7 @@
    "text": "박스차트에서 Y=<code>interest_rate_pct</code>, X=<code>job_type</code>, Hue=<code>housing_type</code>로 놓았을 때 <b>무직 · 전세</b> 집단의 금리 <b>최솟값(min)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
    "answer": 6.23,
    "area": "데이터 시각화",
-   "explain": "무직 × 전세 상자의 min = 6.23 (lower fence 6.23). 상자 아래 경계(Q1 10.47)와 혼동하지 말 것.",
+   "explain": "무직 × 전세 상자의 min = 6.23 (lower fence 6.23). 상자 아래 경계(Q1 10.4675)와 혼동하지 말 것.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>loan_delinquency.csv</code>",

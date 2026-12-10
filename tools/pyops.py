@@ -67,11 +67,29 @@ def corr_matrix(df: pd.DataFrame, cols) -> dict:
     return {a: {b: _f(c.loc[a, b]) for b in cols} for a in cols}
 
 
+def plotly_quantile(v: np.ndarray, p: float) -> float:
+    """Plotly.js 박스차트(quartilemethod 'linear') 분위수: 위치 = p*n - 0.5 (Lib.interp). v는 정렬된 배열."""
+    n = len(v)
+    pos = p * n - 0.5
+    if pos < 0:
+        return float(v[0])
+    if pos > n - 1:
+        return float(v[-1])
+    lo = int(np.floor(pos))
+    frac = pos - lo
+    hi = int(np.ceil(pos))
+    return float(frac * v[hi] + (1 - frac) * v[lo])
+
+
 def box_stats(s: pd.Series) -> dict:
+    """박스차트에 마우스를 올렸을 때 보이는 값 (Plotly 계산 방식과 동일)."""
     v = np.sort(s.dropna().to_numpy(dtype=float))
-    q1, med, q3 = (float(np.quantile(v, p)) for p in (0.25, 0.5, 0.75))
+    q1, med, q3 = (plotly_quantile(v, p) for p in (0.25, 0.5, 0.75))
     iqr = q3 - q1
     lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    # 경계에 딱 걸리는 값(예: 수학적으로 fence = 5.222)이 부동소수 오차로 빠지지 않게 허용오차를 둔다 (Plotly 차트와 일치)
+    eps = 1e-9 * max(1.0, abs(lo), abs(hi))
+    lo, hi = lo - eps, hi + eps
     return {"q1": q1, "median": med, "q3": q3,
             "lowerfence": float(v[v >= lo].min()), "upperfence": float(v[v <= hi].max()),
             "min": float(v.min()), "max": float(v.max())}

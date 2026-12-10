@@ -64,7 +64,7 @@
    "text": "박스차트(Y=<code>screen_time_hour</code>, X 없음)에서 IQR 규칙으로 판단할 때, 화면 사용시간이 <b>몇 시간보다 크면 위쪽 이상치</b>인가? <b>Q3 + 1.5×IQR</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
    "answer": 11.85,
    "area": "데이터 시각화",
-   "explain": "q1 ≈ 5.3175, q3 ≈ 7.9300 → IQR = 2.6125 → Q3+1.5×IQR ≈ 11.8487. 이 값을 넘는 사람이 29명. 아래쪽 경계(Q1−1.5×IQR = 1.40)와 헷갈리지 말 것. 차트의 upper fence(11.77)는 기준 이하의 실제 최댓값이다.",
+   "explain": "q1 ≈ 5.3150, q3 ≈ 7.9300 → IQR = 2.6150 → Q3+1.5×IQR ≈ 11.8525. 이 값을 넘는 사람이 29명. 아래쪽 경계(Q1−1.5×IQR = 1.39)와 헷갈리지 말 것. 차트의 upper fence(11.77)는 기준 이하의 실제 최댓값이다.",
    "tol": 0.02,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>health_latent_risk.csv</code>",
@@ -79,9 +79,9 @@
    "points": 5,
    "type": "number",
    "text": "박스차트(X=<code>work_type</code>, Y=<code>avg_daily_steps</code>)에서 <b>Office</b> 그룹 걸음 수의 <b>IQR(Q3 − Q1)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
-   "answer": 2519.0,
+   "answer": 2520.0,
    "area": "데이터 시각화",
-   "explain": "Office 상자의 q1 = 5999.00, q3 = 8518.00 → IQR = 2519.00. 경계값(Q3+1.5×IQR)을 답하면 오답이다.",
+   "explain": "Office 상자의 q1 = 5998.25, q3 = 8518.25 → IQR = 2520.00. 경계값(Q3+1.5×IQR)을 답하면 오답이다.",
    "tol": 0.00501,
    "steps": [
     "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>health_latent_risk.csv</code>",

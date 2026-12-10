@@ -1,5 +1,6 @@
 """모의고사 회차 정의에 쓰는 공통 도구: 데이터 생성 보조, 문항 보조, 학습 결과 조회."""
 import json
+from decimal import Decimal, ROUND_HALF_UP
 import pathlib
 import sys
 
@@ -138,10 +139,14 @@ def Q(points, kind, text, answer, area, explain="", steps=None, **kw):
     return q
 
 
+def round_half_up(value, digits):
+    """문항 지시대로 '반올림'(사사오입). round()는 324.575 → 324.57(이진 부동소수 오차)이 되므로 쓰지 않는다."""
+    d = Decimal(f"{float(value):.10f}").quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    return int(d) if digits == 0 else float(d)
+
+
 def q_num(points, text, value, digits, area, explain="", steps=None, **kw):
-    v = round(float(value), digits) if digits is not None else value
-    if digits == 0:
-        v = int(round(float(value)))
+    v = round_half_up(value, digits) if digits is not None else value
     return Q(points, "number", text, v, area, explain, steps, tol=0 if digits == 0 else tol_of(digits), **kw)
 
 
