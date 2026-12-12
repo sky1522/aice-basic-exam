@@ -234,8 +234,11 @@ export function pageHeader(ic, title, sub, ...extra) {
 export function chip(text, ic = 'table') { return h('span', { class: 'chip' }, ic ? icon(ic) : null, text); }
 export function emptyState(text) { return h('div', { class: 'empty-st' }, text); }
 
-export function settingsCard(title, columns, { width } = {}) {
-  const card = h('section', { class: 'card set-card', style: width ? { width: width + 'px', flexBasis: width + 'px', minWidth: Math.round(width * 0.72) + 'px' } : null });
+// wide: 컬럼 목록이 든 2단 설정. 넓은 화면에선 컬럼 이름이 실제 AIDU처럼 11~13자 보이도록 넓게 두고,
+// 좁은 화면에선 예전 최소폭(277px, 385px 카드 기준)까지 줄어들어 결과 영역을 예전만큼 남긴다.
+export function settingsCard(title, columns, { width, wide = false } = {}) {
+  const minW = wide ? 277 : Math.round(width * 0.72);
+  const card = h('section', { class: 'card set-card' + (wide ? ' wide' : ''), style: width ? { width: width + 'px', flexBasis: width + 'px', minWidth: minW + 'px' } : null });
   const fold = h('button', { type: 'button', class: 'fold', title: '접기', onclick: () => {
     card.classList.toggle('folded');
     fold.replaceChildren(icon(card.classList.contains('folded') ? 'chevR' : 'chevL'));

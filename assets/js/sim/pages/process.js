@@ -181,5 +181,5 @@ export function render(el, ctx) {
   function draw() { drawC1(); drawC2(); drawStats(); drawRes(); }
   draw();
   el.append(h('div', { class: 'pg' }, pageHeader('factory', '데이터 가공', '결측값 처리, 이상치 처리 등 데이터 전처리를 수행합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('가공 설정', [c1, c2], { width: 385 }), h('div', { class: 'pg-stack' }, statsCard, resCard))));
+    h('div', { class: 'pg-body' }, settingsCard('가공 설정', [c1, c2], { width: 480, wide: true }), h('div', { class: 'pg-stack' }, statsCard, resCard))));
 }

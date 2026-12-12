@@ -39,5 +39,5 @@ export function render(el, ctx) {
   rc.body.append(emptyState(list.length ? '조회하기 버튼을 클릭하여 데이터를 조회하세요' : noDataText()));
   drawSet();
   el.append(h('div', { class: 'pg' }, pageHeader('list', '데이터 샘플 보기', '원본 데이터를 페이지 단위로 조회하고 탐색합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('조회 설정', [c1, c2], { width: 385 }), rc.el)));
+    h('div', { class: 'pg-body' }, settingsCard('조회 설정', [c1, c2], { width: 480, wide: true }), rc.el)));
 }

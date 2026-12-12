@@ -68,6 +68,7 @@
 .set-cols { display: grid; gap: 14px; align-items: start; }
 .set-col { min-width: 0; }
 .fold { position: absolute; right: -1px; top: 17.5px; width: 15.5px; height: 23.5px; border: 1px solid var(--a-blue-b); border-radius: 4px 0 0 4px; background: #fff; color: var(--a-blue); display: grid; place-items: center; cursor: pointer; padding: 0; font-size: 11.5px; }
+.set-card.wide ~ .pg-stack { min-width: 370.5px; } /* 넓힌 설정 카드가 결과 영역을 밀어내지 않게 */
 .set-card.folded { width: 43px !important; flex-basis: 43px !important; min-width: 43px !important; padding: 14px 0; overflow: hidden; }
 .set-card.folded .set-cols, .set-card.folded .card-t { visibility: hidden; }
 .res-card { flex: 1; min-width: 370.5px; padding: 14px 15.5px 15.5px; display: flex; flex-direction: column; }
@@ -308,6 +309,7 @@
   .pg-body { flex-direction: column; min-height: 0; }
   .set-card, .imp-l, .info-card { width: auto !important; flex-basis: auto !important; min-width: 0 !important; }
   .res-card { min-width: 0 !important; min-height: 360px; }
+  .set-card.wide ~ .pg-stack { min-width: 0; }
   .pg-body > .res-card > .rc-body { contain: none; }
   .a-top { padding: 0 8px; gap: 6px; }
   .a-logo { font-size: 16px; margin-right: 2px; }
