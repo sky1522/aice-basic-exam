@@ -163,5 +163,5 @@ export function render(el, ctx) {
   }
   empty(); draw(); drawInfo();
   el.append(h('div', { class: 'pg' }, pageHeader('rocket', 'AI 모델 활용', '학습된 모델을 활용하여 분석, 예측, 시뮬레이션 등을 수행합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('활용 설정', [c1, c2], { width: 385 }), infoCard, rc.el)));
+    h('div', { class: 'pg-body stk-l' }, settingsCard('활용 설정', [c1, c2], { width: 385 }), infoCard, rc.el)));
 }

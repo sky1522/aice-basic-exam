@@ -13,7 +13,7 @@ export function render(el, ctx) {
     pageHeader('home', '새로운 작업 만들기', '원하는 AI 작업유형에 따라 아래 버튼을 클릭하세요',
       h('div', { class: 'home-bs' }, btn('fileChart', '테이블 데이터 학습', true), btn('fileText', '텍스트 데이터 학습', false), btn('fileImg', '이미지 데이터 학습', false))),
     h('section', { class: 'card home-ws' },
-      h('div', { class: 'card-t' }, h('span', {}, '기존 작업 열기'), h('i', { class: 'vbar' }), h('span', { class: 'sort-t' }, '최종 수정일 기준', icon('chev')), h('span', { class: 'grow' }), h('span', { class: 'grid-b' }, icon('grid'))),
+      h('div', { class: 'card-t' }, h('span', {}, '기존 작업 열기'), h('span', { class: 'sort-t sepd' }, '최종 수정일 기준', icon('chev')), h('span', { class: 'grow' }), h('span', { class: 'grid-b' }, icon('grid'))),
       h('div', { class: 'ws-grid' }, h('div', { class: 'ws-card on', onclick: () => ctx.go('import') },
         h('div', { class: 'ws-h' }, h('span', { class: 'sq' }), h('b', {}, ctx.ws), h('span', { class: 'badge' }, '사용 중')),
         h('div', { class: 'ws-d' }, desc),

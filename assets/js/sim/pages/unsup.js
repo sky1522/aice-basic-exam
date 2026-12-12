@@ -25,5 +25,5 @@ export function render(el, ctx) {
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 비지도학습 분석을 시작하세요' : noDataText()));
   drawSet();
   el.append(h('div', { class: 'pg' }, pageHeader('area', '비지도학습 분석', '차원축소와 군집분석을 통해 데이터의 숨겨진 패턴을 발견합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('비지도학습 설정', [c1, c2], { width: 480, wide: true }), rc.el)));
+    h('div', { class: 'pg-body stk-s' }, settingsCard('비지도학습 설정', [c1, c2], { width: 480, wide: true }), rc.el)));
 }

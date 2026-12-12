@@ -45,7 +45,7 @@ export function render(el, ctx) {
   function drawRight() {
     const list = ctx.store.imported();
     right.replaceChildren(
-      h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록'), h('i', { class: 'vbar' }), chip(`대상 작업공간: ${ctx.ws}.ezx`)),
+      h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록'), h('span', { class: 'sepd' }, chip(`대상 작업공간: ${ctx.ws}.ezx`))),
       list.length ? h('div', { class: 'ds-grid' }, list.map(n => {
         const ds = ctx.store.dataset(n);
         const bytes = n === ctx.meta.file ? ctx.store.rawBytes : Math.round(ctx.store.rawBytes * (ds.columns.length / ctx.store.raw.columns.length));
@@ -56,5 +56,5 @@ export function render(el, ctx) {
       })) : emptyState('가져온 데이터가 없습니다'));
   }
   drawLeft(); drawRight();
-  el.append(h('div', { class: 'pg' }, pageHeader('download', '데이터 가져오기', 'AI 학습에 사용할 데이터를 AIDU 작업공간으로 가져옵니다'), h('div', { class: 'pg-body' }, left, right)));
+  el.append(h('div', { class: 'pg' }, pageHeader('download', '데이터 가져오기', 'AI 학습에 사용할 데이터를 AIDU 작업공간으로 가져옵니다'), h('div', { class: 'pg-body stk-s' }, left, right)));
 }

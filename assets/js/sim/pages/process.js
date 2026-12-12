@@ -61,7 +61,7 @@ export function render(el, ctx) {
   function drawStats() {
     const D = P.base ? work() : null;
     const c = D && P.col ? D.columns.find(x => x.name === P.col) : null;
-    statsCard.replaceChildren(h('div', { class: 'card-t' }, h('span', {}, '통계 정보'), c ? [h('i', { class: 'vbar' }), chip(`대상 컬럼: ${c.name}`)] : null),
+    statsCard.replaceChildren(h('div', { class: 'card-t' }, h('span', {}, '통계 정보'), c ? h('span', { class: 'sepd' }, chip(`대상 컬럼: ${c.name}`)) : null),
       c ? statCards(c.name, c.dtype, D.data[c.name], { chart: false }) : emptyState(list.length ? '컬럼을 선택하면 통계 정보가 표시됩니다' : noDataText()));
   }
   function drawRes() {
@@ -181,5 +181,5 @@ export function render(el, ctx) {
   function draw() { drawC1(); drawC2(); drawStats(); drawRes(); }
   draw();
   el.append(h('div', { class: 'pg' }, pageHeader('factory', '데이터 가공', '결측값 처리, 이상치 처리 등 데이터 전처리를 수행합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('가공 설정', [c1, c2], { width: 480, wide: true }), h('div', { class: 'pg-stack' }, statsCard, resCard))));
+    h('div', { class: 'pg-body stk-s' }, settingsCard('가공 설정', [c1, c2], { width: 480, wide: true }), h('div', { class: 'pg-stack' }, statsCard, resCard))));
 }

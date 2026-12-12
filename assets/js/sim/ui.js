@@ -255,7 +255,7 @@ export function resultCard(title) {
   const el = h('section', { class: 'card res-card' }, h('div', { class: 'card-t' }, h('span', {}, title), chipBox, act), body);
   return {
     el, body,
-    chip(text, ic) { chipBox.replaceChildren(...(text ? [h('i', { class: 'vbar' }), chip(text, ic)] : [])); },
+    chip(text, ic) { chipBox.replaceChildren(...(text ? [chip(text, ic)] : [])); },
     actions(...b) { act.replaceChildren(...b); },
   };
 }

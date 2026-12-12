@@ -41,7 +41,7 @@
 .r-i.sub .ic { font-size: 17.5px; }
 .r-i.grp.on { background: var(--a-blue-l); }
 .a-rail:not(:hover) .r-i.grp.on { background: var(--a-blue-l); }
-.a-main { flex: 1; overflow: auto; margin-left: 68px; min-width: 0; }
+.a-main { flex: 1; overflow: auto; margin-left: 68px; min-width: 0; container: amain / inline-size; }
 
 /* 페이지 */
 .pg { padding: 9.5px 11.5px 11.5px 9.5px; display: flex; flex-direction: column; gap: 9.5px; min-height: 100%; }
@@ -55,11 +55,14 @@
 /* 실제 AIDU: 결과 카드 높이 = 설정 카드 높이(최소 창 높이), 결과 내용은 카드 안에서만 스크롤 */
 .pg-body > .res-card > .rc-body { contain: size; }
 .pg-stack { flex: 1; display: flex; flex-direction: column; gap: 9.5px; min-width: 0; }
-.card-t { display: flex; align-items: center; gap: 11.5px; font-size: 17px; font-weight: 700; min-height: 35px; padding-bottom: 11.5px; border-bottom: 1px solid var(--a-line); margin-bottom: 14px; }
+.card-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 23px; overflow-x: clip; font-size: 17px; font-weight: 700; min-height: 35px; padding-bottom: 11.5px; border-bottom: 1px solid var(--a-line); margin-bottom: 14px; }
 .vbar { width: 1px; height: 17.5px; background: #d4d7dc; display: inline-block; }
 .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--a-blue-l); color: var(--a-blue); font-weight: 600; font-size: 15.5px; padding: 4px 11.5px; border-radius: 6px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .chip .ic { font-size: 18.5px; }
-.rc-chip { display: inline-flex; align-items: center; gap: 11.5px; min-width: 0; }
+.card-t > span:first-child { white-space: nowrap; }
+/* 제목 옆 칩: 구분선은 칩 왼쪽 간격 안에 그린다. 칩이 다음 줄로 내려가면 구분선이 카드 밖(왼쪽)으로 나가 잘린다. */
+.rc-chip, .sepd { position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
+.rc-chip:not(:empty)::before, .sepd::before { content: ''; position: absolute; left: -12px; top: 50%; width: 1px; height: 17.5px; margin-top: -8.75px; background: #d4d7dc; }
 .rc-act { margin-left: auto; display: inline-flex; gap: 8px; }
 .empty-st { color: var(--a-gray); text-align: center; font-size: 15.5px; padding: 39px 9.5px; }
 
@@ -304,12 +307,40 @@
 .sim-l { font-weight: 700; font-size: 14.5px; margin: 9.5px 0 6px; }
 .atbl td.pred { color: var(--a-blue); font-weight: 700; }
 
+/* 본문이 좁을 때(문제 패널이 열린 1024~1280 화면 등): 카드를 옆으로 늘어놓지 않고 위아래로 쌓는다.
+   stk-s/m/l = 옆으로 놓으려면 필요한 폭이 작은/중간/큰 화면 */
+@container amain (max-width: 960px) {
+  .pg-body.stk-l { flex-direction: column; min-height: 0; }
+  .pg-body.stk-l > * { width: auto !important; flex: none !important; min-width: 0 !important; }
+  .pg-body.stk-l > .res-card, .pg-body.stk-l > .pg-stack { min-height: max(460px, calc(100vh - 110px)); }
+  .pg-body.stk-l > .set-card .fold { display: none; }
+  .pg-body.stk-l > .set-card.folded { padding: 14px 14px 15.5px; overflow: visible; }
+  .pg-body.stk-l > .set-card.folded :is(.set-cols, .card-t) { visibility: visible; }
+}
+@container amain (max-width: 830px) {
+  .pg-body.stk-m { flex-direction: column; min-height: 0; }
+  .pg-body.stk-m > * { width: auto !important; flex: none !important; min-width: 0 !important; }
+  .pg-body.stk-m > .res-card, .pg-body.stk-m > .pg-stack { min-height: max(460px, calc(100vh - 110px)); }
+  .pg-body.stk-m > .set-card .fold { display: none; }
+  .pg-body.stk-m > .set-card.folded { padding: 14px 14px 15.5px; overflow: visible; }
+  .pg-body.stk-m > .set-card.folded :is(.set-cols, .card-t) { visibility: visible; }
+}
+@container amain (max-width: 700px) {
+  .pg-body.stk-s { flex-direction: column; min-height: 0; }
+  .pg-body.stk-s > * { width: auto !important; flex: none !important; min-width: 0 !important; }
+  .pg-body.stk-s > .res-card, .pg-body.stk-s > .pg-stack { min-height: max(460px, calc(100vh - 110px)); }
+  .pg-body.stk-s > .set-card .fold { display: none; }
+  .pg-body.stk-s > .set-card.folded { padding: 14px 14px 15.5px; overflow: visible; }
+  .pg-body.stk-s > .set-card.folded :is(.set-cols, .card-t) { visibility: visible; }
+}
+
 /* 좁은 화면 */
 @media (max-width: 640px) {
   .pg-body { flex-direction: column; min-height: 0; }
   .set-card, .imp-l, .info-card { width: auto !important; flex-basis: auto !important; min-width: 0 !important; }
   .res-card { min-width: 0 !important; min-height: 360px; }
   .set-card.wide ~ .pg-stack { min-width: 0; }
+  .pg-body[class*=stk] > :is(.res-card, .pg-stack) { min-height: 360px; }
   .pg-body > .res-card > .rc-body { contain: none; }
   .a-top { padding: 0 8px; gap: 6px; }
   .a-logo { font-size: 16px; margin-right: 2px; }

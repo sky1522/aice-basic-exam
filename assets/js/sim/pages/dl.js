@@ -134,5 +134,5 @@ export function render(el, ctx) {
   rc.body.append(emptyState(list.length ? '학습 시작 버튼을 클릭하여 딥러닝 학습을 시작하세요' : noDataText()));
   draw();
   el.append(h('div', { class: 'pg' }, pageHeader('brain', '딥러닝 학습', '딥러닝 모델을 구성하고 선택한 데이터로 학습을 수행합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('학습 설정', [c1, c2, c3], { width: 752 }), rc.el)));
+    h('div', { class: 'pg-body stk-l' }, settingsCard('학습 설정', [c1, c2, c3], { width: 752 }), rc.el)));
 }

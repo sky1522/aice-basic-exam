@@ -130,5 +130,5 @@ export function render(el, ctx) {
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 시각화하세요' : noDataText()));
   drawSet();
   el.append(h('div', { class: 'pg' }, pageHeader('candle', '시각화 분석', '다양한 차트와 그래프로 데이터를 시각적으로 분석합니다'),
-    h('div', { class: 'pg-body' }, settingsCard('시각화 설정', [c1, c2], { width: 480, wide: true }), rc.el)));
+    h('div', { class: 'pg-body stk-s' }, settingsCard('시각화 설정', [c1, c2], { width: 480, wide: true }), rc.el)));
 }

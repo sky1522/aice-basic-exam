@@ -7,7 +7,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
-body { font-family: var(--sans); color: var(--text); background: var(--bg); font-size: 14px; line-height: 1.55; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--sans); color: var(--text); background: var(--bg); font-size: 14px; line-height: 1.55; letter-spacing: -.01em; -webkit-font-smoothing: antialiased;
+  word-break: keep-all; overflow-wrap: break-word; } /* 한글은 글자 중간이 아니라 띄어쓰기에서 줄바꿈 */
 button, input, select { font: inherit; letter-spacing: inherit; }
 code { font-family: var(--sans); font-size: .95em; font-weight: 600; color: #0a4fbf; background: #edf4ff; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .muted { color: var(--muted); }
