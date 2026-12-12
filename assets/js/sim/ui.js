@@ -148,6 +148,11 @@ document.addEventListener('click', closeDd);
 document.addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('.dd-list'))) closeDd(); }, true);
 window.addEventListener('resize', closeDd);
 
+// 긴 이름(work_hours_per_week 등)을 '_' 뒤에서 줄바꿈할 수 있게 <wbr>을 끼운다. 글자 내용(textContent)은 그대로.
+export function brk(s) {
+  const parts = String(s).split('_');
+  return parts.flatMap((p, i) => (i < parts.length - 1 ? [p + '_', document.createElement('wbr')] : [p]));
+}
 export function dropdown(options, value, onChange, { disabled = false, placeholder = '' } = {}) {
   const opts = options.map(o => (Array.isArray(o) ? { v: o[0], l: o[1] ?? o[0], dis: o[2] } : { v: o, l: o }));
   let cur = value;
@@ -155,7 +160,7 @@ export function dropdown(options, value, onChange, { disabled = false, placehold
   const b = h('button', { type: 'button', class: 'dd' + (disabled ? ' dis' : ''), disabled }, lab, icon('chev', 'dd-c'));
   const setLabel = () => {
     const o = opts.find(x => String(x.v) === String(cur));
-    lab.textContent = o ? o.l : placeholder; b.classList.toggle('ph', !o); b.title = o ? o.l : '';
+    lab.replaceChildren(...brk(o ? o.l : placeholder)); b.classList.toggle('ph', !o); b.title = o ? o.l : '';
   };
   setLabel();
   b.addEventListener('click', e => {
@@ -167,7 +172,7 @@ export function dropdown(options, value, onChange, { disabled = false, placehold
       opts.map(o => h('div', {
         class: 'dd-o' + (String(o.v) === String(cur) ? ' on' : '') + (o.dis ? ' dis' : ''), title: o.l,
         onclick: ev => { ev.stopPropagation(); if (o.dis) return; cur = o.v; setLabel(); closeDd(); if (onChange) onChange(o.v); },
-      }, o.l)));
+      }, brk(o.l))));
     document.body.append(list);
     const lr = list.getBoundingClientRect();
     if (lr.bottom > window.innerHeight - 8) list.style.top = Math.max(8, r.top - lr.height - 4) + 'px';
@@ -201,7 +206,7 @@ export function colList({ items, mode = 'single', selected, onChange, footRight,
       else onChange(on && toggle ? null : it.name);
     } },
     mode === 'multi' ? h('span', { class: 'ck' + (on ? ' on' : '') }, on ? icon('check') : null) : null,
-    h('span', { class: 'cl-n' }, it.label ?? it.name),
+    h('span', { class: 'cl-n' }, brk(it.label ?? it.name)),
     it.dtype ? h('span', { class: 'dt' }, it.dtype) : null,
     extra && on ? extra(it) : null));
   }
@@ -236,8 +241,9 @@ export function emptyState(text) { return h('div', { class: 'empty-st' }, text);
 
 // wide: 컬럼 목록이 든 2단 설정. 넓은 화면에선 컬럼 이름이 실제 AIDU처럼 11~13자 보이도록 넓게 두고,
 // 좁은 화면에선 예전 최소폭(277px, 385px 카드 기준)까지 줄어들어 결과 영역을 예전만큼 남긴다.
-export function settingsCard(title, columns, { width, wide = false } = {}) {
-  const minW = wide ? 277 : Math.round(width * 0.72);
+// min: 최소폭을 직접 줄 때, cols: 칸 비율(grid-template-columns)을 직접 줄 때
+export function settingsCard(title, columns, { width, wide = false, min, cols } = {}) {
+  const minW = min ?? (wide ? 277 : Math.round(width * 0.72));
   const card = h('section', { class: 'card set-card' + (wide ? ' wide' : ''), style: width ? { width: width + 'px', flexBasis: width + 'px', minWidth: minW + 'px' } : null });
   const fold = h('button', { type: 'button', class: 'fold', title: '접기', onclick: () => {
     card.classList.toggle('folded');
@@ -245,7 +251,7 @@ export function settingsCard(title, columns, { width, wide = false } = {}) {
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
   } }, icon('chevL'));
   card.append(h('div', { class: 'card-t' }, h('span', {}, title)), fold,
-    h('div', { class: 'set-cols', style: { gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` } }, columns.map(c => h('div', { class: 'set-col' }, c))));
+    h('div', { class: 'set-cols', style: { gridTemplateColumns: cols ?? `repeat(${columns.length}, minmax(0, 1fr))` } }, columns.map(c => h('div', { class: 'set-col' }, c))));
   return card;
 }
 export function resultCard(title) {
